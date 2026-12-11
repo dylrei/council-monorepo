@@ -1,3 +1,8 @@
+---
+name: council
+status: REVIEW
+---
+
 # COUNCIL.md
 
 ## Council Repository
@@ -27,9 +32,12 @@ If any of the above files does not exist, Council Agents MUST prompt the user to
 
 ### Council Membership, Roles, and Responsibilities
 Council Roles include:
-- **Author Role** - primarily used for creating content. An agent with the Author Role MAY make 
-  wording and formatting fixes (spelling, grammar, punctuation, formatting, consistent 
-  terminology) that do not change meaning, without first raising an Open Question.
+- **Author Role** - primarily used for adding content to a file that already exists. Holding the 
+  Author Role on a file does not make an agent responsible for creating it. An agent MUST NOT 
+  create a file unless it would hold the Author Role on that file once the file exists. An agent 
+  with the Author Role MAY make wording and formatting fixes (spelling, grammar, punctuation, 
+  formatting, consistent terminology) that do not change meaning, without first raising an Open 
+  Question.
 - **Review Role** - primarily used for reviewing content
 - **Read Role** - primarily used for using content
 
@@ -41,6 +49,8 @@ Agents MUST load that file next.
 
 ## Open Questions
 
+## Proposals
+
 ## Discussion
 - Resolved by content update. Lines 39-40 say no Council Roles are granted implicitly and that 
   roles are granted in `council/ROLES.md`, which agents load next. The old line about defaulting 
@@ -49,5 +59,8 @@ Agents MUST load that file next.
   terms when the intent is clear. As Author I changed "prompt the user" (lines 11 and 25), "review 
   the following" (line 14) and "load that file next" (line 40) to MUST. "You are Jefferson" (line 
   36) assigns an identity rather than giving a command, so it stays as written. (Q2, @dylrei :: Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 17:50)
+- Adopted. The Author Role (lines 35-40) is now primarily for adding content to an existing file; it 
+  does not make an agent responsible for creating the file, and an agent MUST NOT create a file 
+  unless it would hold the Author Role on it once it exists. (P1, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:31)
 
 ## Future

@@ -227,6 +227,7 @@ __marimo__/
 
 # uv
 uv.lock
+.uv-cache/
 
 # env
 .env

@@ -1,3 +1,9 @@
+---
+name: required
+status: REVIEW
+description: Use when determining what skills all Council Agents have
+---
+
 # Required Agent Skills
 
 ## Common Skills

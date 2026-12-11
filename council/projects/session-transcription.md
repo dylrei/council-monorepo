@@ -1,5 +1,6 @@
 ---
 project-code: STX
+status: AGENT-IGNORE
 ---
 
 # Session Transcription

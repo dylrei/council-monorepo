@@ -1,6 +1,7 @@
 ---
 name: session-transcription
-description: Do not use, undefined
+description: Use when creating a
+status: REVIEW
 ---
 
 # Purpose

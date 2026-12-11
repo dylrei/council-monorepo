@@ -1,6 +1,7 @@
 ---
 name: council-bootstrap
 description: Use when establishing or configuring a Council Repository.
+status: REVIEW
 ---
 
 # Council Bootstrap Skill

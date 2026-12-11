@@ -1,6 +1,6 @@
 ---
 release: 0.1.0
-status: draft
+status: DRAFT
 ---
 
 

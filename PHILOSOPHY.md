@@ -1,5 +1,7 @@
 ---
 name: Philosophy
+description: Big-picture noodlings intended for humans
+status: AGENT-IGNORE
 ---
 
 ## Principles and Postulates

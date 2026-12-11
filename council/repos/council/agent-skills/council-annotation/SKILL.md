@@ -1,6 +1,7 @@
 ---
 name: council-annotation
 description: "Rules for the Open Questions, Proposals, Discussion and Future sections of Council .md files: when to add, classify, resolve and record questions and proposals. Use whenever reviewing or authoring a file in a Council Repository."
+status: REVIEW
 ---
 
 # Annotating Council Files
@@ -8,8 +9,8 @@ All Council Repository `.md` files SHOULD contain Annotation Sections, which are
 questions, suggestions, understandings, and future considerations about the file.
 
 ## Annotation Sections
-Each `.md` file SHOULD contain the following sections, which SHOULD be the last sections of the 
-file. Each Annotation Section MUST use an H2 (`##`) heading with the exact title shown below:
+Each `.md` file other than `README.md` and files under `council/repos/external/` SHOULD contain the 
+following sections, which SHOULD be the last sections of the file. Each Annotation Section MUST use an H2 (`##`) heading with the exact title shown below:
 
  - **Open Questions** - for capturing questions about the document that have not been resolved.
  - **Proposals** - for capturing agent-proposed changes that have not been adopted.
@@ -21,6 +22,24 @@ If a Council Agent with a Review or Author Role on a file observes that it is mi
 Annotation Section, that the sections are out of order, or that a section heading is not H2, the 
 agent MUST add, re-arrange, or correct the sections so that the file conforms with "Annotation 
 Sections". It is not necessary to ask permission before making these changes.
+
+## Document Status
+Annotation depends on the file's `status` (see `FRAMEWORK.md`):
+ - `ACTIVE`: Council Agents MUST NOT add, change, or re-arrange annotations or Annotation 
+   Sections. Content edits are still allowed when the agent's role permits them.
+ - `DRAFT`: Council Agents MUST NOT add, change, or re-arrange annotations or Annotation Sections 
+   unless the Operator requests it.
+ - `REVIEW`: annotation works as described in this skill.
+ - `AGENT-IGNORE`: Council Agents MUST NOT annotate the file (see `FRAMEWORK.md`, which says to 
+   ignore it entirely).
+ - `WIP` and `TESTING`: treated as `REVIEW`.
+ - `RELEASED` and `COMPLETED`: treated as `ACTIVE`.
+
+`README.md` files have no `status`. Council Agents MUST NOT add annotations or Annotation Sections 
+to them.
+
+Files under `council/repos/external/` are third-party content. Council Agents MUST NOT add 
+annotations or Annotation Sections to them.
 
 ## Annotation Process
 ### Questions
@@ -98,6 +117,19 @@ for the future. Proposals can also become obsolete because of code changes. Reco
 resolution of Proposals follows a process substantially similar to that for Open Questions.
 
 Only a Council Operator MAY adopt, reject, or table a Proposal.
+ - Adopted with the Operator's changes: the "no `status`" fallback was dropped (every file now 
+   needs frontmatter with a status), `ACTIVE` also blocks adding or re-arranging Annotation 
+   Sections, and content edits to `ACTIVE` files remain allowed when the role permits. 
+   (P8, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 10:20)
+ - Resolved by the Operator in session: READMEs are never annotated. "Annotation Sections" now 
+   excludes `README.md`, and "Document Status" says agents MUST NOT add annotations or Annotation 
+   Sections to READMEs. (Q28, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 10:32)
+ - Adopted. "Document Status" now lists `AGENT-IGNORE`: agents MUST NOT annotate such a file. 
+   (P9, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 10:52)
+ - Adopted. "Annotation Sections" and "Document Status" now exclude files under 
+   `council/repos/external/` from annotation, as with `README.md` files. (P10, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 11:43)
+ - Adopted. "Document Status" now treats `WIP` and `TESTING` as `REVIEW`, and `RELEASED` and 
+   `COMPLETED` as `ACTIVE`, as `METHODOLOGY.md` specifies. (P11, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:12)
 
 ## Future Items
 An item leaves Future when a Council Operator explicitly asks for it, or when an edit to the file 

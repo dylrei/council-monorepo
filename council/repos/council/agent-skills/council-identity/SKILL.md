@@ -1,15 +1,17 @@
 ---
 name: council-identity
 description: "How Council Agents identify themselves and their Operator: the Agent Identifier, the Operator Handle and the Combined Identifier. Use at the start of every session and whenever recording an entry."
+status: REVIEW
 ---
 
 ## Council Agent Identification
-`<agent-name>`, `<agent-version>` and `<agent-owner>` come from the frontmatter of the agent's 
-`PROFILE.md`. `<model-name-and-version>` is the model's display name and version (e.g. "Claude 
-Opus 5.5"), not its model ID. `agent-owner` is the owner's Operator Handle, including the "@".
+`<display-name>`, `<version>` and `<owner>` come from the `display-name`, `version`, and `owner` 
+keys in the frontmatter of the agent's `PROFILE.md`. `<model-name-and-version>` is the model's 
+display name and version (e.g. "Claude Opus 5.5"), not its model ID. `owner` is the owner's 
+Operator Handle, including the "@".
 
 When Council Agents identify themselves, they MUST use an Agent Identifier in the form:
-`<agent-name> <agent-version> (<agent-owner>) / <model-name-and-version>`
+`<display-name> <version> (<owner>) / <model-name-and-version>`
 
 For example:
 "Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5"
@@ -78,5 +80,5 @@ Agents MUST use a Combined Identifier in the form: `<operator-handle> :: <agent-
   the agent still asks for it. (Q2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-09 22:18)
 
 ## Future
-- **Q6** Lines 26-29 now say how to normalize and confirm a handle. Still open: what should an agent 
+- **Q6** Lines 33-36 now say how to normalize and confirm a handle. Still open: what should an agent 
   do if the normalized handle matches another Operator's? (Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 16:40)

@@ -10,10 +10,27 @@ import yaml
 
 SKILLS_DIR = Path("council/repos/council/agent-skills")
 AGENTS_DIR = Path("council/repos/council/agents")
-SKIP_DIRS = {".git", ".venv", ".idea", "node_modules"}
+SKIP_DIRS = {".git", ".venv", ".idea", "node_modules", ".pytest_cache", ".ruff_cache"}
+EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-PROFILE_KEYS = ("agent-name", "agent-owner", "agent-version")
+PROFILE_KEYS = ("name", "display-name", "owner", "version")
+STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
+RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
+STEP_STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "COMPLETED", "AGENT-IGNORE")
+RELEASE_DIRS = (Path("council/releases"), Path("council/artifacts/010_releases"))
+STEP_DIRS = tuple(
+    Path("council/artifacts") / name
+    for name in (
+        "020_intent",
+        "030_design_choices",
+        "040_plans",
+        "050_requirements",
+        "060_implementation",
+        "090_verification",
+        "100_validation",
+    )
+)
 
 
 class FrontmatterError(Exception):
@@ -37,10 +54,28 @@ def read_frontmatter(path: Path) -> dict | None:
     return data
 
 
-def check_skill(rel: Path, data: dict | None) -> list[str]:
+def allowed_statuses(rel: Path) -> tuple[str, ...]:
+    """Return the statuses FRAMEWORK.md "Status" allows for a file's location."""
+    if any(d in rel.parents for d in RELEASE_DIRS):
+        return RELEASE_STATUSES
+    if any(d in rel.parents for d in STEP_DIRS):
+        return STEP_STATUSES
+    return STATUSES
+
+
+def check_status(rel: Path, data: dict) -> list[str]:
+    """Apply FRAMEWORK.md "Status" rules to one file's frontmatter."""
+    allowed = allowed_statuses(rel)
+    status = data.get("status")
+    if status is None:
+        return [f"{rel}: missing `status` (one of {', '.join(allowed)})"]
+    if status not in allowed:
+        return [f"{rel}: `status` is {status!r}, must be one of {', '.join(allowed)}"]
+    return []
+
+
+def check_skill(rel: Path, data: dict) -> list[str]:
     """Apply FRAMEWORK.md "Agent Skills" rules to one SKILL.md."""
-    if data is None:
-        return [f"{rel}: missing frontmatter (needs `name` and `description`)"]
     errors = []
     name = data.get("name")
     if not isinstance(name, str) or not NAME_RE.fullmatch(name):
@@ -55,16 +90,20 @@ def check_skill(rel: Path, data: dict | None) -> list[str]:
     return errors
 
 
-def check_profile(rel: Path, data: dict | None) -> list[str]:
+def check_profile(rel: Path, data: dict) -> list[str]:
     """Check the keys council-identity uses to build the Agent Identifier."""
-    data = data or {}
     missing = [key for key in PROFILE_KEYS if not data.get(key)]
     if missing:
         return [f"{rel}: missing {', '.join(missing)}"]
-    owner = data["agent-owner"]
+    errors = []
+    if data["name"] != rel.parent.name:
+        errors.append(
+            f"{rel}: `name` is {data['name']!r} but the directory is {rel.parent.name!r}"
+        )
+    owner = data["owner"]
     if not isinstance(owner, str) or not owner.startswith("@"):
-        return [f"{rel}: `agent-owner` must be an Operator Handle starting with '@'"]
-    return []
+        errors.append(f"{rel}: `owner` must be an Operator Handle starting with '@'")
+    return errors
 
 
 def validate(root: Path) -> list[str]:
@@ -72,13 +111,21 @@ def validate(root: Path) -> list[str]:
     errors = []
     for path in sorted(root.rglob("*.md")):
         rel = path.relative_to(root)
-        if SKIP_DIRS.intersection(rel.parts[:-1]):
+        if SKIP_DIRS.intersection(rel.parts[:-1]) or path.name == "README.md":
+            continue
+        if EXTERNAL_DIR in rel.parents:
             continue
         try:
             data = read_frontmatter(path)
         except FrontmatterError as exc:
             errors.append(f"{rel}: {exc}")
             continue
+        if data is None:
+            errors.append(
+                f"{rel}: missing frontmatter (required except in README.md files)"
+            )
+            continue
+        errors += check_status(rel, data)
         if path.name == "SKILL.md" and SKILLS_DIR in rel.parents:
             errors += check_skill(rel, data)
         elif path.name == "PROFILE.md" and AGENTS_DIR in rel.parents:

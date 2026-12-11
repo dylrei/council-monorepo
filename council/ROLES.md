@@ -1,5 +1,6 @@
 ---
 name: Roles
+status: REVIEW
 ---
 
 ## Purpose / Rules
@@ -12,7 +13,50 @@ name: Roles
   grant that matches it only through a wildcard (`*` or `**`). If two wildcard grants match, the 
   one with the longer path before the wildcard applies.
 
+## Step-Specific Role Assignments
+
+Listed Agents are granted the specified role for each step. 
+
+If an Operator is listed for a step, that Operator is the Primary Operator Contact for that role 
+in that step (to be defined).
+
+If no Agent or Operator is listed for a role in a step, that role is Operator-only.
+
+| Step           | Author | Review | Approver |
+|----------------|---|---|---|
+| Intent         |  | Hamilton |  |
+| Design Choices |  | Hamilton |  |
+| Plans          | Hamilton |  |  |
+| Requirements   | Hamilton |  |  |
+| Implementation | Hamilton |  |  |
+| Verification   |  | Hamilton |  |
+| Validation     |  | Hamilton |  |
+
+"Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
+
+## Step-Specific Files
+
+Whatever role is granted to an agent for a specific step by the table above, they have that role 
+on the following files during the duration of the session.
+
+The step, and the Release, are determined by the name of the branch being worked on: 
+`agent/<release-tag>/<step>`, where `intent`, `design_choices`, `plans`, `requirements`, 
+`implementation`, `verification`, and `validation` name those steps, and a `prototype-<slug>` 
+branch is part of the Design Choices step (`METHODOLOGY.md`). If the step cannot be determined 
+from the branch name, the agent is not working in the context of a step, and its role is as 
+configured elsewhere in this file. A step grant applies only to that Release's documents in the 
+step's folder.
+
+- Intent: `council/artifacts/020_intent/**`
+- Design Choices: `council/artifacts/030_design_choices/**`
+- Plans: `council/artifacts/040_plans/**`
+- Requirements: `council/artifacts/050_requirements/**`
+- Implementation: `council/artifacts/060_implementation/**`
+- Verification: `council/artifacts/090_verification/**`
+- Validation: `council/artifacts/100_validation/**`
+
 ## Jefferson Roles
+
 If you are Jefferson, you are granted the following Council Roles on the indicated files:
 
  - Author Role:
@@ -22,8 +66,9 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - `council/repos/council/FRAMEWORK.md`
    - `council/repos/council/METHODOLOGY.md`
    - `council/repos/council/agent-skills/**`
+   - `council/repos/council/agents/**`
    - `src/council_monorepo/tests/**`
-    
+   
  - Review Role:
    - `council/repos/council/agent-skills/REQUIRED.md`
    - `council/repos/council/agents/jefferson/PROFILE.md`
@@ -32,10 +77,22 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - All files not named above
 
 ## All Other Council Agents
- - Read Role:
-   - All files in repo
+Except as configured above, you have Read Role on all files you are permitted to read.
 
 ## Open Questions
+- **Q9** [CLARIFY] Neither the table (lines 25-33) nor "Step-Specific Files" covers Release
+  Candidate or the Projects, Use Cases, and Releases stage from `METHODOLOGY.md`. Are those
+  intentionally left out? Also, the step names differ slightly from `METHODOLOGY.md` ("Plans" vs
+  "Plans & Schedules", "Requirements" vs "Requirements & Tests"); should they match exactly?
+  (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
+- **Q10** [CLARIFY] Line 35 says only "Author" and "Review" relate to Council Roles, so "Approver"
+  is not a Council Role, and its column is empty for every step (Operator-only under line 23). What
+  does the Approver do: is it the codeowner who approves the PR (`METHODOLOGY.md` line 136)?
+  (Related: Q3 in `METHODOLOGY.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
+- **Q17** [CLARIFY] Line 35 says "Author" and "Review" relate to the Council Roles "defined in
+  `METHODOLOGY.md`", but the Council Roles are defined in `COUNCIL.md` (lines 34-42);
+  `METHODOLOGY.md` only refers to them. Should line 35 point to `COUNCIL.md`? (Jefferson 0.1.0
+  (@dylrei) / Claude Opus 5.5 2026-12-11 11:32)
 
 ## Proposals
 
@@ -65,5 +122,40 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
 - The rule decided in Q8 is now on lines 11-13, along with a tie-breaker for two matching 
   wildcards. Under it, `agent-skills/REQUIRED.md` has Review Role and the other files under 
   `agent-skills/` have Author Role. (Q8, @dylrei :: Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 17:59)
+- Resolved by the Operator in session: Hamilton is not yet defined, but will be (with a 
+  `PROFILE.md`) before the step-specific grants are put into practice. (Q14, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:22)
+- Partly resolved by content update: the table now has an Implementation row (line 26). The 
+  steps not covered and the step names remain in Q9. (Q9, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:21)
+- Partly resolved by content update: the column is now "Review", matching the Council Role name. 
+  What "Approver" means remains in Q10. (Q10, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:21)
+- Resolved by content update. The table (lines 20-28) now lists Operators (@dylrei) as well as 
+  agents, and every cell is filled. Whether some Author entries match `METHODOLOGY.md` is Q15. 
+  (Q13, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:23)
+- Resolved by content update. Lines 18-23 say only listed Agents are granted roles; a listed 
+  Operator is the Primary Operator Contact for that role in that step (to be defined), and an empty 
+  cell means the role is Operator-only. Operators are no longer in the table, so lines 7 and 37 
+  ("Council Agents", "an agent") are accurate, and an Operator listing does not grant a Council 
+  Role. (Q16, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 08:53)
+- Partly resolved by content update. Line 35 relates only "Author" and "Review" to Council Roles, so 
+  "Approver" is not a Council Role. What the Approver does remains in Q10. (Q10, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 11:32)
+- Partly resolved by content update. Line 72 now gives agents Read Role on all files "except as 
+  configured above", so step grants override the default. What a step grant covers in older 
+  releases' documents remains in Q12. (Q12, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:43)
+- Partly resolved by content update. Outside a session working on its step, an agent has Read Role 
+  on that step's files (line 72). How a session knows its step remains in Q11. (Q11, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:43)
+- Resolved by the Operator in session. The step is determined by the name of the branch being worked 
+  on; if it cannot be determined from the branch name, the agent is not working in the context of a 
+  step. Writing this into the file is P1. (Q11, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:47)
+- Adopted; applied by the Operator. Lines 42-48 say the step and the Release are determined by the 
+  branch name (`agent/<release-tag>/<step>`, with prototype branches part of Design Choices); with 
+  no step in the branch name, the agent is not working in a step. (P1, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
+- Resolved by adopting P1. A step grant applies only to the documents of the Release named in the 
+  branch, so it does not cover earlier releases' documents in the same folder. (Q12, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
 
 ## Future
+- **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,
+  and Validation (no agent listed). That fits Intent, but `METHODOLOGY.md` says Design Choices,
+  Verification, and Validation documents are created by a Council Agent (lines 224, 256, 264), and
+  that Verification work is primarily performed by agents (line 114). Should the table or
+  `METHODOLOGY.md` change, or does Author here mean something other than creating the document?
+  (See P1 in `COUNCIL.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:23)

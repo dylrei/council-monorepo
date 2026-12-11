@@ -111,7 +111,7 @@ Review is not a separate step, but rather a process for establishing consensus t
 
 ### Verification
 
-This step evaluates if the Implementation conforms with the Design Choices. If not, Design Choices are revised and/or new work is Planned. By default, work is primarily performed by Council Agents, and reviewed by Council Operators.
+This step evaluates if the Implementation conforms with the Design Choices. It also evaluates whether the Release meets its Completion Criteria. If not, Design Choices are revised and/or new work is Planned. By default, work is primarily performed by Council Agents, and reviewed by Council Operators.
 
 ### Validation
 
@@ -161,10 +161,11 @@ Release documents are created by a Council Operator (or a Council Agent acting a
 
 A Release is planned in `council/releases/`. To start work on it, a Council Operator copies the plan to `010_releases/`. While the Release is in progress, updates are made to that copy, not to the plan, and the plan's status is WIP. When the Release is completed, the finalized information is stored in the original document in `council/releases/`, which then serves as the record of the Release rather than a plan, and its status is RELEASED.
 
-Each Release will contain two sections at the top:
+Each Release will contain three sections at the top:
 
 - Goals
 - Included Work
+- Completion Criteria (Definition of "Done")
 
 Filling in and maintaining these sections is primarily the responsibility of Council Operator(s) but a Council Agent with Author or Reviewer role MAY assist, as configured and/or requested.
 
@@ -175,6 +176,7 @@ Release documents contain several blank sections when created, which will hold s
 - Plans
 - Requirements
 - Implementation
+- Verification (at minimum, records the successful completion of Verification)
 - Release Candidate
 - Validation
 
@@ -276,7 +278,7 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   the PR (line 136), or both? Should "Reviewer" be "Review Role", the existing name? (Jefferson
   0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
 - **Q5** [DOWNSTREAM] Design Choices through Validation documents are created by a Council Agent
-  (e.g. line 224), but line 216 says `DRAFT` and `REVIEW` are set by an Operator. What status does
+  (e.g. line 226), but line 218 says `DRAFT` and `REVIEW` are set by an Operator. What status does
   an agent-created document start with? (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10
   19:00)
 - **Q6** [DOWNSTREAM] Verification can send work back to Design Choices (line 114). By then the
@@ -284,11 +286,11 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   revision, or is a new Design Choices document created? (Jefferson 0.1.0 (@dylrei) / Claude Opus
   5.5 2026-12-10 19:00)
 - **Q7** [DOWNSTREAM] Each step branch branches from the one above it, with `rc` at the top (lines
-  187-200), and the Release Candidate step gathers all work into the candidate (line 106). How does
+  189-202), and the Release Candidate step gathers all work into the candidate (line 106). How does
   finished work flow back up to `rc`: does each step merge into its parent, in order? (Jefferson
   0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
 - **Q8** [CLARIFY] "Accepted" means a PR approved by a codeowner (line 136), and agents set `ACTIVE`
-  when a document is Accepted (line 216). Does each step's PR target its parent branch? With stacked
+  when a document is Accepted (line 218). Does each step's PR target its parent branch? With stacked
   branches, is a document Accepted on approval or on merge? (Jefferson 0.1.0 (@dylrei) / Claude Opus
   5.5 2026-12-10 19:00)
 - **Q12** [CLARIFY] Use Cases have a folder (`025_use_cases/`) but no Mechanics section, and
@@ -296,7 +298,7 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   `council/projects/`)? How are they created and used by later steps, and is `000_events/` still
   part of the methodology? (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
 - **Q13** [CLARIFY] The Requirements & Tests step produces automated tests (line 98), but only a
-  Requirements document is described (lines 236-242). Where do the tests live (the code
+  Requirements document is described (lines 238-244). Where do the tests live (the code
   repository?), and does the Requirements document refer to them? (Jefferson 0.1.0 (@dylrei) /
   Claude Opus 5.5 2026-12-10 19:00)
 
@@ -345,9 +347,14 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
 - Adopted. The branch stack (lines 191-198) now ends with `agent/<release-tag>/verification` and 
   `agent/<release-tag>/validation` instead of the shared `v_and_v` branch, and Verification and 
   Validation documents are added in their own branches (lines 258 and 266). (P4, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:49)
+- Adopted, with the Operator's addition of a Verification section. Releases now have three top 
+  sections, adding "Completion Criteria (Definition of "Done")" (line 168); Verification also 
+  checks the Release against its Completion Criteria (line 114); and the Release's blank sections 
+  include Verification, which at minimum records its successful completion (line 179). 
+  (P5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:02)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the
   original document in `council/releases/` (line 162). Who does that: the Council Agent that sets
-  RELEASED when the release is tagged (line 183), or an Operator? Whoever it is needs a role on
+  RELEASED when the release is tagged (line 185), or an Operator? Whoever it is needs a role on
   files in `council/releases/`. (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:06)

@@ -24,11 +24,11 @@ If no Agent or Operator is listed for a role in a step, that role is Operator-on
 
 | Step           | Author | Review | Approver |
 |----------------|---|---|---|
-| Intent         |  | Hamilton |  |
-| Design Choices |  | Hamilton |  |
+| Intent         | Hamilton |  |  |
+| Design Choices | Hamilton | Hamilton |  |
 | Plans          | Hamilton |  |  |
-| Requirements   | Hamilton |  |  |
-| Implementation | Hamilton |  |  |
+| Requirements   |  | Hamilton |  |
+| Implementation |  | Hamilton |  |
 | Verification   |  | Hamilton |  |
 | Validation     |  | Hamilton |  |
 
@@ -67,6 +67,7 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - `council/repos/council/METHODOLOGY.md`
    - `council/repos/council/agent-skills/**`
    - `council/repos/council/agents/**`
+   - `council/projects/**`
    - `src/council_monorepo/tests/**`
    
  - Review Role:
@@ -151,11 +152,13 @@ Except as configured above, you have Read Role on all files you are permitted to
   no step in the branch name, the agent is not working in a step. (P1, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
 - Resolved by adopting P1. A step grant applies only to the documents of the Release named in the 
   branch, so it does not cover earlier releases' documents in the same folder. (Q12, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
+- Resolved by content update. Jefferson's grant is now `council/projects/**`, the folder where 
+  Project files live. (Q18, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,
   and Validation (no agent listed). That fits Intent, but `METHODOLOGY.md` says Design Choices,
-  Verification, and Validation documents are created by a Council Agent (lines 224, 256, 264), and
+  Verification, and Validation documents are created by a Council Agent (lines 226, 258, 266), and
   that Verification work is primarily performed by agents (line 114). Should the table or
   `METHODOLOGY.md` change, or does Author here mean something other than creating the document?
   (See P1 in `COUNCIL.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:23)

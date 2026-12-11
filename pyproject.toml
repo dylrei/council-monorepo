@@ -1,0 +1,31 @@
+[project]
+name = "council-monorepo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Dylan Reinhardt", email = "d@dylrei.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "ruff==0.16.7",
+]
+
+[project.scripts]
+council-monorepo = "council_monorepo:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+extend-exclude = ["council/repos/external"]

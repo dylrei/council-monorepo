@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PyCharm
+.idea
+
+# uv
+uv.lock
+.uv-cache/
+
+# env
+.env
+.env.local

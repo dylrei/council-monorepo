@@ -33,6 +33,16 @@ description: >-
  - Agent acts on approval and uses established process to complete a Release
 
 ## Intent
+Intent documents for METHOD, INFRA, and INTR are ACTIVE (`council/artifacts/020_intent/0_1_0-*.md`).
+ - METHOD: build an end-to-end process for completing a Release (tag, RELEASED, write-back to
+   `council/releases/`, step documents COMPLETED), started by @dylrei's approval via Slack; write
+   down, but do not build, a process for approving a step. Release 0.1.0 runs every step before
+   approval is requested.
+ - INFRA: receive and route Slack approval events only, without locking the design to that one
+   event; an Operator triggers the request. GitHub PR monitoring and Agent Dispatch are deferred.
+ - INTR: Slack Interaction Mechanic only, in one dedicated channel; only @dylrei's approval
+   counts; the agent confirms before acting, stops if approval does not come, and records the
+   outcome in this document.
 
 ## Design Choices
 

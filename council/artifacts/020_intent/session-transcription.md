@@ -1,6 +1,6 @@
 ---
 project-code: STX
-status: REVIEW
+status: AGENT-IGNORE
 ---
 
 ## Intent

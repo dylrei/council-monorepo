@@ -48,7 +48,10 @@ configured elsewhere in this file. A step grant applies only to that Release's d
 step's folder.
 
 - Intent: `council/artifacts/020_intent/**`
-- Design Choices: `council/artifacts/030_design_choices/**`, `src/council_monorepo/*`
+- Design Choices:
+  - `council/artifacts/030_design_choices/**`
+  - `src/council_monorepo/*`
+  - `council/projects/BOUNDARIES.md`
 - Plans: `council/artifacts/040_plans/**`
 - Requirements: `council/artifacts/050_requirements/**`
 - Implementation: `council/artifacts/060_implementation/**`

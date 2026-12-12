@@ -45,7 +45,7 @@ Intent documents for METHOD, INFRA, and INTR are ACTIVE (`council/artifacts/020_
    outcome in this document.
 
 ## Design Choices
-Design Choices for METHOD, INFRA, and INTR are in REVIEW 
+Design Choices for METHOD, INFRA, and INTR are Accepted and ACTIVE (2026-12-12) 
 (`council/artifacts/030_design_choices/0_1_0-*.md`).
  - INFRA: Python in this repo; Slack events through Socket Mode; a source-neutral Event and a
    Router, so new sources and event types are additions; no standing service in 0.1.0 (the agent

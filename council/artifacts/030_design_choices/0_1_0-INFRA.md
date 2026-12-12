@@ -100,8 +100,8 @@ that other events and sources can be added without rework.
   (e.g. one Slack thread).
 
 ## Prototypes
-- `agent/0.1.0/prototype-slack-roundtrip` (`src/council_monorepo/prototype_slack_roundtrip.py`), 
-  run 2026-12-12: does Socket Mode deliver thread replies with the author's Slack user ID, and can 
+- `agent/0.1.0/prototype-slack-roundtrip` (`src/council_monorepo/prototype_slack_roundtrip.py`, 
+  on that branch only), run 2026-12-12: does Socket Mode deliver thread replies with the author's Slack user ID, and can 
   the app post in the dedicated channel? Shared with INTR.
   - **Settled:** yes to both. The app posted in the dedicated channel. Over Socket Mode, a thread 
     reply arrived as a `message` event carrying the author's Slack user ID (`user`) and the request 
@@ -114,13 +114,16 @@ that other events and sources can be added without rework.
     subtype.
   - **Observed:** events sent while no listener was connected were delivered when the next one 
     connected: the app's own request message (posted just before the first run) and the 
-    Operator's edit (made after the first run ended). See Q1.
+    Operator's edit (made after the first run ended). Resolved as Q1 (D4).
   - **Run 2, Part A (listener connected, observing all events):** an off-thread message was 
     ignored; two thread replies counted; an edit between them was ignored as an edit. The request 
     message, posted just before the listener connected, arrived after the edit, so delivery order 
     is not guaranteed.
   - **Run 2, Part B (redelivery):** a thread reply posted while no listener was running was 
     delivered within seconds of the next connection and counted as a reply. This confirmed Q1.
+  - **Observed:** the python.org build of Python 3.14 on the Operator's machine has no CA 
+    certificates, so Slack calls failed certificate checks until `SSL_CERT_FILE` pointed at 
+    certifi's bundle. The Slack adapter will need to supply its own CA bundle.
   - **Not yet tested:** duplicate deliveries of the same Slack event ID (D7), and how long Slack 
     holds undelivered events.
 

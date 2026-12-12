@@ -49,16 +49,21 @@ Design Choices for METHOD, INFRA, and INTR are in REVIEW
 (`council/artifacts/030_design_choices/0_1_0-*.md`).
  - INFRA: Python in this repo; Slack events through Socket Mode; a source-neutral Event and a
    Router, so new sources and event types are additions; no standing service in 0.1.0 (the agent
-   runs a command that awaits the routed event); one Slack app for the Council.
+   runs a command that awaits the routed event, and may receive events sent before it started);
+   one Slack app for the Council.
  - INTR: one request message and thread in the dedicated channel; approvers checked by Slack user
    ID from `council/slack.yaml`; the agent judges the first reply, then acts only on an exact
    `confirm 0.1.0`; 60-minute default wait; outcome recorded in a new "Release Approval" section;
-   `post`, `await`, `record` commands. Refines the INFRA / INTR boundary.
+   `post`, `await`, `record` commands; `await` ignores messages older than the agent's latest
+   message in the thread. Refines the INFRA / INTR boundary.
  - METHOD: `make complete-release TAG=0.1.0` runs on `agent/0.1.0/rc` after the stack merges up,
    checks preconditions first and changes nothing if any fail, then commits and tags `0.1.0`; the
    Operator pushes. Step approval stays PR approval; the Slack process for it is written, not
    built.
- - Prototype planned: `agent/0.1.0/prototype-slack-roundtrip`, once the Slack app exists.
+ - Prototype `agent/0.1.0/prototype-slack-roundtrip` (run 2026-12-12): the app posts in the
+   channel; thread replies arrive over Socket Mode with the author's Slack user ID; off-thread
+   messages, edits, and the app's own messages are told apart; Slack redelivers events sent while
+   no listener is connected, not always in order.
 
 ## Plans
 

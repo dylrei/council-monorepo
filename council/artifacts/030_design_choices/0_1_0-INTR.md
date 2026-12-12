@@ -24,12 +24,17 @@ channel, with confirmation before acting and a record in the Release document.
 ### D2: Approvers are identified by Slack user ID
 - **Decision:** An approval MUST be checked against the Slack user ID of the message author. 
   `council/slack.yaml`, maintained by an Operator, MUST map each Operator Handle to a Slack user ID 
-  and give the dedicated channel's ID. It MUST NOT contain secrets; tokens stay in environment 
-  variables. Agents only read it. Display names MUST be ignored.
+  and give the dedicated channel's ID. It MUST list, under `approvers`, the Operator Handles whose 
+  approval counts, and the code MUST check approvals against that list rather than a hard-coded 
+  handle. It MUST NOT contain secrets; tokens stay in environment variables. Agents only read it. 
+  Display names MUST be ignored.
 - **Options considered:** Slack user ID via a handle map; display name or username.
 - **Rationale:** Display names can be changed or copied; user IDs cannot. Addresses "an approval 
   from anyone other than @dylrei does not count".
-- **Consequences:** The map must be kept current as Operators join. Easy to reverse.
+- **Consequences:** The map must be kept current as Operators join. An Operator can join the 
+  conversation without being able to approve. A future update is expected to move approvers into 
+  `council/ROLES.md` (the Approver column); the code SHOULD look up approvers in one place so only 
+  that lookup changes. Easy to reverse.
 
 ### D3: One request message, one thread
 - **Decision:** The agent MUST post one top-level request message in the dedicated channel, and the 
@@ -118,11 +123,12 @@ channel, with confirmation before acting and a record in the Release document.
 - **Approval:** the approver's reply that the agent classifies as authorizing completion.
 - **Confirmation:** the approver's exact `confirm <release-tag>` reply after the agent restates 
   what it will do. Only an approval followed by a confirmation authorizes completion.
-- **Approver:** in 0.1.0, @dylrei only, identified by Slack user ID.
+- **Approver:** an Operator listed under `approvers` in `council/slack.yaml` (in 0.1.0, @dylrei 
+  only), identified by Slack user ID.
 
 ## Prototypes
-- `agent/0.1.0/prototype-slack-roundtrip` (`src/council_monorepo/prototype_slack_roundtrip.py`), 
-  run 2026-12-12: does Socket Mode deliver thread replies with the author's Slack user ID, and can 
+- `agent/0.1.0/prototype-slack-roundtrip` (`src/council_monorepo/prototype_slack_roundtrip.py`, 
+  on that branch only), run 2026-12-12: does Socket Mode deliver thread replies with the author's Slack user ID, and can 
   the app post in the dedicated channel? Shared with INFRA.
   - **Settled:** yes to both. The app posted the request message in the dedicated channel. The 
     Operator's thread reply arrived with Slack user ID `U0CKLG30DRR`, matching the 
@@ -138,6 +144,10 @@ channel, with confirmation before acting and a record in the Release document.
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: yes. D2 now says `council/slack.yaml` lists the Operator 
+  Handles whose approval counts under `approvers`, and the code checks approvals against that list 
+  rather than a hard-coded handle; Terms defines Approver the same way. 
+  (Q2, @dylrei :: Hamilton 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-12 11:48)
 - Resolved by the Operator in session: yes. D8 now says `await` MUST ignore messages older than 
   the agent's latest message in the request thread, rather than older than the request message, 
   so a redelivered approval is not reported during the wait for the Confirmation. 

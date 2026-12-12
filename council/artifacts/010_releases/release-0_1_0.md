@@ -1,7 +1,7 @@
 ---
 name: release-0_1_0
 tag: 0.1.0
-status: REVIEW
+status: WIP
 description: >-
   The working copy for Release 0.1.0
 ---
@@ -45,6 +45,20 @@ Intent documents for METHOD, INFRA, and INTR are ACTIVE (`council/artifacts/020_
    outcome in this document.
 
 ## Design Choices
+Design Choices for METHOD, INFRA, and INTR are in REVIEW 
+(`council/artifacts/030_design_choices/0_1_0-*.md`).
+ - INFRA: Python in this repo; Slack events through Socket Mode; a source-neutral Event and a
+   Router, so new sources and event types are additions; no standing service in 0.1.0 (the agent
+   runs a command that awaits the routed event); one Slack app for the Council.
+ - INTR: one request message and thread in the dedicated channel; approvers checked by Slack user
+   ID from `council/slack.yaml`; the agent judges the first reply, then acts only on an exact
+   `confirm 0.1.0`; 60-minute default wait; outcome recorded in a new "Release Approval" section;
+   `post`, `await`, `record` commands. Refines the INFRA / INTR boundary.
+ - METHOD: `make complete-release TAG=0.1.0` runs on `agent/0.1.0/rc` after the stack merges up,
+   checks preconditions first and changes nothing if any fail, then commits and tags `0.1.0`; the
+   Operator pushes. Step approval stays PR approval; the Slack process for it is written, not
+   built.
+ - Prototype planned: `agent/0.1.0/prototype-slack-roundtrip`, once the Slack app exists.
 
 ## Plans
 

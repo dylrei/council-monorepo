@@ -48,12 +48,15 @@ configured elsewhere in this file. A step grant applies only to that Release's d
 step's folder.
 
 - Intent: `council/artifacts/020_intent/**`
-- Design Choices: `council/artifacts/030_design_choices/**`
+- Design Choices: `council/artifacts/030_design_choices/**`, `src/council_monorepo/*`
 - Plans: `council/artifacts/040_plans/**`
 - Requirements: `council/artifacts/050_requirements/**`
 - Implementation: `council/artifacts/060_implementation/**`
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`
+
+Any agent granted an Author Role above is also granted Author role on the Release working copy for 
+the current release located in `council/artifacts/010_releases/`.
 
 ## Jefferson Roles
 

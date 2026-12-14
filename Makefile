@@ -1,4 +1,4 @@
-.PHONY: check test test-gha hamilton rosalind
+.PHONY: check test test-gha complete-release hamilton rosalind
 
 check:
 	uv run ruff check .
@@ -22,6 +22,10 @@ test-gha:
 	uv run pre-commit run --all-files
 	uv run pytest $(RUNXFAIL) --cov=src --cov-report=xml
 
+
+complete-release:
+	@test -n "$(TAG)" || { echo "usage: make complete-release TAG=<release-tag>" >&2; exit 2; }
+	uv run python -m council_monorepo.complete_release $(TAG)
 
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 

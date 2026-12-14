@@ -179,6 +179,7 @@ Release documents contain several blank sections when created, which will hold s
 - Verification (at minimum, records the successful completion of Verification)
 - Release Candidate
 - Validation
+- Release Approval
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 

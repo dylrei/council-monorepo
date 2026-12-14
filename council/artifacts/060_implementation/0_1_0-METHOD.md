@@ -30,13 +30,15 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T3: complete (commits 3b2d1a5..this commit, tests: make test → exit 0 — 52 passed, 56 xfailed)
 - T1: Ruling: R2's test covers the template and the 0.1.0 working copy under one xfail marker, and only the working copy is within this step's grant. The marker now applies to the template case alone, so the working-copy case runs. Cost if wrong: none to behaviour; the test's assertions are unchanged.
 - T1: partial. The 0.1.0 working copy has a Release Approval section after Validation (R2, working copy). R1 and the template half of R2 wait on Q1.
+- T1: complete (commits de129c1..this commit, tests: make test → exit 0 — 95 passed, 13 xfailed). The Operator made the R1 and template edits (Q1); their tests were xfail before the edits and pass after.
+- T2: R3 complete (commits de129c1..this commit, tests: make test → exit 0 — 95 passed, 13 xfailed). The Operator added the `complete-release` target (Q1).
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
-| R1 | `test_r1_methodology_lists_release_approval_after_validation` | no | — |
-| R2 | `test_r2_release_approval_section_follows_validation` | working copy: yes; template: no | — |
-| R3 | `test_r3_make_target_runs_the_completion_through_uv`, `test_r3_make_target_without_tag_fails_and_changes_nothing` | no | — |
+| R1 | `test_r1_methodology_lists_release_approval_after_validation` | yes | — |
+| R2 | `test_r2_release_approval_section_follows_validation` | yes | — |
+| R3 | `test_r3_make_target_runs_the_completion_through_uv`, `test_r3_make_target_without_tag_fails_and_changes_nothing` | yes | — |
 | R4 | `test_r4_*` (one per check) | yes | — |
 | R5 | `test_r5_every_failed_check_is_reported` | yes | — |
 | R6 | `test_r6_working_copy_is_released` | yes | — |
@@ -54,16 +56,10 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 ### Deferred minors
 
 ## Open Questions
-- **Q1** [UPSTREAM] R1, R2, and R3 need changes to files on which the Implementation step grants
-  no role (`council/ROLES.md` gives it `060_implementation/**`, `src/council_monorepo/**`, and the
-  Release working copy): R1 adds "Release Approval" after "Validation" in the list of Release
-  sections in `council/repos/council/METHODOLOGY.md`; R2 adds an H2 "Release Approval" section
-  after Validation in `council/releases/.template.md`; R3 adds a `complete-release` target to
-  `Makefile`. The working-copy half of R2 is done. Who makes these edits: the Operator, as in the
-  canary, or a grant? (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 14:50)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: the Operator made the edits for R1 (`METHODOLOGY.md`), R2 (`council/releases/.template.md`), and R3 (`Makefile`). (Q1, @dylrei :: Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 15:20)
 
 ## Future

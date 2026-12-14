@@ -17,10 +17,6 @@ from council_monorepo.tests.method.release_repo import (
     build_release_repo,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="METHOD T2 not implemented yet (Requirements step)"
-)
-
 MAKEFILE = Path(__file__).resolve().parents[4] / "Makefile"
 
 
@@ -40,7 +36,6 @@ def repo(tmp_path):
     return build_release_repo(tmp_path)
 
 
-@NOT_IMPLEMENTED
 def test_r3_make_target_runs_the_completion_through_uv(repo):
     result = make(repo.root, "-n", "complete-release", f"TAG={TAG}")
 
@@ -49,7 +44,6 @@ def test_r3_make_target_runs_the_completion_through_uv(repo):
     assert f"-m council_monorepo.complete_release {TAG}" in result.stdout
 
 
-@NOT_IMPLEMENTED
 def test_r3_make_target_without_tag_fails_and_changes_nothing(repo):
     assert make(repo.root, "-n", "complete-release", f"TAG={TAG}").returncode == 0
     before = repo.snapshot()

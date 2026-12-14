@@ -18,10 +18,6 @@ from council_monorepo.tests.infra.fakes import (
     request,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="INFRA T2 not implemented yet (Requirements step)"
-)
-
 THREAD = "1700000001.000100"
 
 
@@ -52,7 +48,6 @@ def in_thread():
 # R6: tokens come from the environment; a missing token fails before connecting.
 
 
-@NOT_IMPLEMENTED
 def test_r6_tokens_are_read_from_the_environment(tokens):
     from council_monorepo.events.slack import await_first_event
 
@@ -62,7 +57,6 @@ def test_r6_tokens_are_read_from_the_environment(tokens):
     assert factory.calls == [("xapp-test", "xoxb-test")]
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize("missing", ["SLACK_BOT_TOKEN", "SLACK_APP_TOKEN"])
 @pytest.mark.parametrize("unset", [True, False], ids=["unset", "empty"])
 def test_r6_missing_token_fails_before_connecting(tokens, monkeypatch, missing, unset):
@@ -83,7 +77,6 @@ def test_r6_missing_token_fails_before_connecting(tokens, monkeypatch, missing, 
 # R7: every envelope is acknowledged, including dropped ones.
 
 
-@NOT_IMPLEMENTED
 def test_r7_every_envelope_is_acknowledged():
     adapter, _ = adapter_with_sink()
     client = FakeSocketModeClient()
@@ -104,7 +97,6 @@ def test_r7_every_envelope_is_acknowledged():
 # R8: conversion of a Slack message into an Event.
 
 
-@NOT_IMPLEMENTED
 def test_r8_message_becomes_slack_event():
     adapter, received = adapter_with_sink()
     slack_event = message(user="U_OPERATOR", text="approve", ts="1700000002.000200")
@@ -123,7 +115,6 @@ def test_r8_message_becomes_slack_event():
     assert event.raw == slack_event
 
 
-@NOT_IMPLEMENTED
 def test_r8_message_outside_a_thread_has_no_thread_ts():
     adapter, received = adapter_with_sink()
     adapter.handle(FakeSocketModeClient(), request(message(thread_ts=None)))
@@ -135,7 +126,6 @@ def test_r8_message_outside_a_thread_has_no_thread_ts():
 # R9: the app's own messages are dropped.
 
 
-@NOT_IMPLEMENTED
 def test_r9_own_messages_are_dropped():
     adapter, received = adapter_with_sink(bot_user_id="U_BOT")
     adapter.handle(
@@ -145,7 +135,6 @@ def test_r9_own_messages_are_dropped():
     assert received == []
 
 
-@NOT_IMPLEMENTED
 def test_r9_await_uses_auth_test_for_own_user_id(tokens):
     from council_monorepo.events.slack import await_first_event
 
@@ -167,7 +156,6 @@ def test_r9_await_uses_auth_test_for_own_user_id(tokens):
 # R10: every subtype is dropped except thread_broadcast.
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     "subtype", ["message_changed", "message_deleted", "channel_join", "bot_message"]
 )
@@ -178,7 +166,6 @@ def test_r10_subtypes_are_dropped(subtype):
     assert received == []
 
 
-@NOT_IMPLEMENTED
 def test_r10_thread_broadcast_is_converted():
     adapter, received = adapter_with_sink()
     adapter.handle(
@@ -194,7 +181,6 @@ def test_r10_thread_broadcast_is_converted():
 # R11: duplicate deliveries are dropped by Slack event ID.
 
 
-@NOT_IMPLEMENTED
 def test_r11_duplicate_event_id_is_dropped():
     adapter, received = adapter_with_sink()
     client = FakeSocketModeClient()
@@ -210,7 +196,6 @@ def test_r11_duplicate_event_id_is_dropped():
 # R12: TLS uses a CA bundle the adapter supplies.
 
 
-@NOT_IMPLEMENTED
 def test_r12_ssl_context_has_its_own_ca_bundle(monkeypatch, tmp_path):
     from council_monorepo.events.slack import ssl_context
 
@@ -229,7 +214,6 @@ def test_r12_ssl_context_has_its_own_ca_bundle(monkeypatch, tmp_path):
 # R13: one call returns the first matching Event, or None on timeout, and closes the connection.
 
 
-@NOT_IMPLEMENTED
 def test_r13_returns_first_matching_event_and_closes(tokens):
     from council_monorepo.events.slack import await_first_event
 
@@ -253,7 +237,6 @@ def test_r13_returns_first_matching_event_and_closes(tokens):
     assert client.closed
 
 
-@NOT_IMPLEMENTED
 def test_r13_timeout_returns_none_and_closes(tokens):
     from council_monorepo.events.slack import await_first_event
 
@@ -271,7 +254,6 @@ def test_r13_timeout_returns_none_and_closes(tokens):
 # R14: Events sent before the call started are routed; no ordering is assumed.
 
 
-@NOT_IMPLEMENTED
 def test_r14_redelivered_events_are_routed_in_delivery_order(tokens):
     from council_monorepo.events.slack import await_first_event
 
@@ -293,7 +275,6 @@ def test_r14_redelivered_events_are_routed_in_delivery_order(tokens):
 # R15: Events are not persisted.
 
 
-@NOT_IMPLEMENTED
 def test_r15_nothing_is_written_to_disk(tokens, monkeypatch, tmp_path):
     from council_monorepo.events.slack import await_first_event
 

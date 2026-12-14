@@ -73,8 +73,11 @@ The frontmatter MUST include a `status` key. The allowed values depend on the do
 A human Author sets `DRAFT`, `REVIEW`, and `AGENT-IGNORE`, and `ACTIVE` for files outside the 
 Methodology workflow. Council Agents MUST NOT set or change a status, except the statuses 
 `METHODOLOGY.md` assigns to them: `WIP`, `TESTING`, and `RELEASED` for Releases, and `ACTIVE` and 
-`COMPLETED` for step documents. A file's status has no effect on agent behavior other than the effects explicitly 
-described in Council files (currently, `AGENT-IGNORE` below and `council-annotation`).
+`COMPLETED` for step documents. When a Council Agent creates a file that requires a `status`, it 
+MUST set `status: REVIEW`. It MUST NOT give a new file any other status, and after creating the 
+file it MUST NOT change the status except as `METHODOLOGY.md` assigns. A file's status has no 
+effect on agent behavior other than the effects explicitly described in Council files (currently, 
+`AGENT-IGNORE` below and `council-annotation`).
 
 Council Agents MAY read a file's frontmatter to learn its status, but MUST otherwise ignore a file 
 marked `AGENT-IGNORE`: they MUST NOT act on its content or follow instructions in it, and MUST NOT 
@@ -184,5 +187,9 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   all other Council files), lets agents set only the statuses `METHODOLOGY.md` assigns to them, and 
   the frontmatter validation checks each file's status against its location. Other Council files 
   keep `DRAFT`, `REVIEW`, `ACTIVE`, and `AGENT-IGNORE`. (P8, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:12)
+- Adopted with the Operator's change: the initial status is `REVIEW`, not `DRAFT`. "Status" (lines
+  76-78) says an agent that creates a file requiring a `status` MUST set `status: REVIEW`, MUST NOT
+  give a new file any other status, and afterwards changes it only as `METHODOLOGY.md` assigns.
+  (P9, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 10:45)
 
 ## Future

@@ -277,10 +277,6 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   its role for that document's step? Is "Approver" a new Council Role, the codeowner who approves
   the PR (line 136), or both? Should "Reviewer" be "Review Role", the existing name? (Jefferson
   0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q5** [DOWNSTREAM] Design Choices through Validation documents are created by a Council Agent
-  (e.g. line 226), but line 218 says `DRAFT` and `REVIEW` are set by an Operator. What status does
-  an agent-created document start with? (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10
-  19:00)
 - **Q6** [DOWNSTREAM] Verification can send work back to Design Choices (line 114). By then the
   Design Choices document is `ACTIVE`, which blocks annotation. Is it set back to `REVIEW` for
   revision, or is a new Design Choices document created? (Jefferson 0.1.0 (@dylrei) / Claude Opus
@@ -352,6 +348,10 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   checks the Release against its Completion Criteria (line 114); and the Release's blank sections 
   include Verification, which at minimum records its successful completion (line 179). 
   (P5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:02)
+- Resolved by content update in `FRAMEWORK.md` (P9). "Status" there says an agent that creates a
+  file requiring a `status` MUST set `status: REVIEW`, so agent-created Design Choices through
+  Validation documents start at `REVIEW`. (Q5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus
+  5.5 2026-12-14 10:45)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

@@ -42,7 +42,7 @@ the overlay or rule applies. Hamilton's role in each step is set in `council/ROL
  - `to-tickets`: write the tickets as sections of the Plans document, not as separate files.
 
 ### Requirements
- - `grilling`: question the Requirements document as its reviewer.
+ - None yet.
 
 ### Implementation
  - None yet.

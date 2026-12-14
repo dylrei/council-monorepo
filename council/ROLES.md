@@ -22,15 +22,15 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author | Review | Approver |
-|----------------|---|---|---|
+| Step           | Author   | Review | Approver |
+|----------------|----------|---|---|
 | Intent         | Hamilton |  |  |
-| Design Choices | Hamilton | Hamilton |  |
+| Design Choices | Hamilton |  |  |
 | Plans          | Hamilton |  |  |
-| Requirements   |  | Hamilton |  |
-| Implementation |  | Hamilton |  |
-| Verification   |  | Hamilton |  |
-| Validation     |  | Hamilton |  |
+| Requirements   | Rosalind | Hamilton |  |
+| Implementation |          | Hamilton |  |
+| Verification   |          | Hamilton |  |
+| Validation     |          | Hamilton |  |
 
 "Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
 

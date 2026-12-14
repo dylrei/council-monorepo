@@ -45,14 +45,16 @@ issued, or git or `gh` fails to authenticate, the agent MUST stop and tell the O
 NOT fall back to other credentials.
 
 ## Watching for Approval
-After opening an acceptance PR, or pushing to one, the agent MUST watch the PR in the background 
-until a codeowner approves it, a codeowner requests changes, or the PR is closed or merged. The 
-watch polls the PR about every five minutes and mints a token for each poll, e.g. 
+Only an agent that holds the Author Role for the current step (`council/ROLES.md`, with the step 
+taken from the branch name) watches a PR; any other agent that commits and pushes MUST NOT watch 
+it. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
+background until a codeowner approves it, a codeowner requests changes, or the PR is closed or 
+merged. The watch polls the PR about every five minutes and mints a token for each poll, e.g. 
 `scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
 
 When the watch ends, the agent MUST tell the Operator what happened and act on it as 
 `METHODOLOGY.md` requires (e.g. setting `ACTIVE` when a document is Accepted). At the start of a 
-session on a step branch, the agent MUST check that branch's open PR the same way, because an 
+session on a step branch, that agent MUST check that branch's open PR the same way, because an 
 approval can arrive while no session is running.
 
 ## Merging Branches
@@ -132,5 +134,9 @@ into a parent branch is outside the scope of this skill.
   Role files, and MUST NOT merge into a parent branch or `main`, merge PRs, push to a parent
   branch, or prompt Operators to merge. (P6, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
   2026-12-14 10:23)
+- Adopted. "Watching for Approval" (lines 48-59) now says only an agent with the Author Role for
+  the current step watches the PR and checks it at the start of a session; any other agent that
+  commits and pushes MUST NOT watch it. (P7, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
+  2026-12-14 10:49)
 
 ## Future

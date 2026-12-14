@@ -165,8 +165,61 @@ def cmd_post(args: argparse.Namespace, ctx: Context) -> tuple[int, dict[str, Any
     }
 
 
+def agent_latest_ts(web: Any, channel: str, thread: str) -> float:
+    """The `ts` of the Council app's latest message in the thread, looked up in Slack (R8)."""
+    bot_user_id = web.auth_test()["user_id"]
+    own = [
+        float(m["ts"])
+        for m in thread_messages(web, channel, thread)
+        if m.get("user") == bot_user_id and m.get("ts")
+    ]
+    return max(own, default=float(thread))
+
+
 def cmd_await(args: argparse.Namespace, ctx: Context) -> tuple[int, dict[str, Any]]:
-    raise InteractionError("await is not implemented yet")
+    """Wait for the Operator's next message in the request thread (R7-R11)."""
+    from council_monorepo.events import Subscription
+    from council_monorepo.events import slack as slack_events
+
+    user_id = ctx.config.user_id(args.operator)
+    if args.expect is not None and not ctx.config.is_approver(user_id):
+        raise InteractionError(
+            f"--expect requires an approver; {args.operator} is not one"
+        )
+    if args.timeout <= 0:
+        raise InteractionError("--timeout MUST be a positive number of seconds")
+
+    channel, thread = ctx.config.channel_id, args.thread
+    after = agent_latest_ts(ctx.web, channel, thread)
+
+    def in_request_thread(event: Any) -> bool:
+        payload = event.payload
+        return (
+            payload.get("thread_ts") == thread
+            and payload.get("channel") == channel
+            and event.actor == user_id
+            and float(payload.get("ts") or 0) > after
+        )
+
+    subscription = Subscription("slack", "message", where=in_request_thread)
+    kwargs = {"client_factory": ctx.client_factory} if ctx.client_factory else {}
+    try:
+        event = slack_events.await_first_event(subscription, args.timeout, **kwargs)
+    except slack_events.MissingTokenError as error:
+        raise InteractionError(str(error)) from error
+
+    if event is None:
+        return TIMEOUT, {"ok": False, "timeout": True, "waited": args.timeout}
+    message = {
+        "text": event.payload.get("text", ""),
+        "user": event.actor,
+        "ts": event.payload.get("ts"),
+        "thread_ts": event.payload.get("thread_ts"),
+        "channel": event.payload.get("channel"),
+    }
+    if args.expect is not None and message["text"].strip() != args.expect:
+        return MISMATCH, {"ok": False, "expected": args.expect, **message}
+    return OK, {"ok": True, **message}
 
 
 OUTCOMES = {

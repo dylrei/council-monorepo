@@ -32,6 +32,9 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T1: complete (commits 173048c..this commit, tests: make test → exit 0 — 70 passed, 38 xfailed)
 - T3: Ruling: `record` requires `--reply` and `--confirmation` for approval, `--reply` and no `--confirmation` for refusal and request for changes, and neither for no reply; a `ts` that is not in the request thread is an error. Each run appends an H3 entry naming the outcome, the summary, the thread permalink, and each message as a block quote with its author's Slack user ID and UTC time. Cost if wrong: an agent recording a refusal that was later confirmed has to omit the confirmation.
 - T3: complete (commits 173048c..this commit, tests: make test → exit 0 — 70 passed, 38 xfailed)
+- T2: Ruling: the agent's latest message is the latest message in the thread whose author is the app's own user ID (`auth.test`); if there is none, the thread's own `ts` is the floor. A message counts only if its `ts` is later than that, its channel is the dedicated channel, and its author maps to `--from`. Cost if wrong: a reply posted in the same second as the agent's message, but earlier, is missed.
+- T2: Ruling: `--expect` is checked against approvers before anything is sent to Slack, and an unknown `--from` handle is an error; `--timeout` MUST be positive. A mismatch prints the reply with `"ok": false` and the expected text. Cost if wrong: none to the interface.
+- T2: complete (commits 1f310c4..this commit, tests: make test → exit 0 — 108 passed). Live checks LC1-LC3 are not yet performed.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -42,11 +45,11 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R4 | `test_r4_post_starts_a_request` | yes | LC1: — |
 | R5 | `test_r5_post_replies_in_the_thread` | yes | LC1: — |
 | R6 | `test_r6_every_message_names_the_agent` | yes | LC1: — |
-| R7 | `test_r7_returns_the_operators_next_thread_message` | no | LC2: — |
-| R8 | `test_r8_ignores_messages_older_than_the_agents_latest` | no | LC3: — |
-| R9 | `test_r9_timeout_is_reported_with_status_3`, `test_r9_default_wait_is_60_minutes` | no | — |
-| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver` | no | LC2: — |
-| R11 | `test_r11_await_is_built_on_an_infra_subscription` | no | — |
+| R7 | `test_r7_returns_the_operators_next_thread_message` | yes | LC2: — |
+| R8 | `test_r8_ignores_messages_older_than_the_agents_latest` | yes | LC3: — |
+| R9 | `test_r9_timeout_is_reported_with_status_3`, `test_r9_default_wait_is_60_minutes` | yes | — |
+| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver` | yes | LC2: — |
+| R11 | `test_r11_await_is_built_on_an_infra_subscription` | yes | — |
 | R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | yes | — |
 | R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | yes | — |
 | R14 | `test_r14_only_the_section_changes_and_entries_are_added` | yes | — |
@@ -63,8 +66,7 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - **Q1** [UPSTREAM] T4 delivers the approval procedure as an agent skill (R15-R16). Agent skills
   live in `council/repos/council/agent-skills/`, where the Implementation step grants no role, so
   this step cannot create the `SKILL.md`. Who creates it, and under what name: the Operator from
-  a draft this step supplies, as in the canary, or a grant? T2 also waits on INFRA Q1 (the
-  `slack-sdk` and `certifi` dependencies). (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14
+  a draft this step supplies, as in the canary, or a grant? (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14
   14:55)
 
 ## Proposals

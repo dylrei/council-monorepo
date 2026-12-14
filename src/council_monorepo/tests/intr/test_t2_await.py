@@ -23,10 +23,6 @@ from council_monorepo.tests.intr.fakes import (
     thread_message,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="INTR T2 not implemented yet (Requirements step)"
-)
-
 AGENT_LATEST = "1765000500.000100"  # the agent's latest message in the thread
 
 
@@ -67,7 +63,6 @@ def socket(*requests) -> RecordingFactory:
     return RecordingFactory(FakeSocketModeClient(list(requests), bot_user_id=BOT_USER))
 
 
-@NOT_IMPLEMENTED
 def test_r7_returns_the_operators_next_thread_message(root, capsys):
     sock = socket(
         reply(OTHER, "I approve too", "1765000601.000100", event_id="Ev1"),
@@ -90,7 +85,6 @@ def test_r7_returns_the_operators_next_thread_message(root, capsys):
     assert output["ts"] == "1765000603.000100"
 
 
-@NOT_IMPLEMENTED
 def test_r8_ignores_messages_older_than_the_agents_latest(root, capsys):
     web = web_with_agent_latest()
     sock = socket(
@@ -110,7 +104,6 @@ def test_r8_ignores_messages_older_than_the_agents_latest(root, capsys):
     assert "conversations_replies" in web.client.calls
 
 
-@NOT_IMPLEMENTED
 def test_r9_timeout_is_reported_with_status_3(root, capsys):
     sock = socket(reply(OTHER, "not the operator", "1765000601.000100", event_id="Ev1"))
 
@@ -124,7 +117,6 @@ def test_r9_timeout_is_reported_with_status_3(root, capsys):
     assert status == 3
 
 
-@NOT_IMPLEMENTED
 def test_r9_default_wait_is_60_minutes(root, capsys, monkeypatch):
     import council_monorepo.events.slack as infra_slack
 
@@ -146,7 +138,6 @@ def test_r9_default_wait_is_60_minutes(root, capsys, monkeypatch):
     assert seen["timeout"] == 60 * 60
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     "text", ["confirm 0.1.0", "  confirm 0.1.0\n"], ids=["exact", "spaced"]
 )
@@ -164,7 +155,6 @@ def test_r10_expect_accepts_the_exact_text(root, capsys, text):
     assert output["text"] == text
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     "text", ["Confirm 0.1.0", "confirm 0.1.0.", "confirm  0.1.0", "stop"]
 )
@@ -182,7 +172,6 @@ def test_r10_expect_returns_any_other_reply_with_status_4(root, capsys, text):
     assert output["text"] == text
 
 
-@NOT_IMPLEMENTED
 def test_r10_expect_requires_an_approver(root, capsys):
     web = web_with_agent_latest()
     sock = socket(reply(OTHER, "confirm 0.1.0", "1765000601.000100", event_id="Ev1"))
@@ -200,7 +189,6 @@ def test_r10_expect_requires_an_approver(root, capsys):
     assert sock.calls == []
 
 
-@NOT_IMPLEMENTED
 def test_r10_await_without_expect_may_wait_for_a_non_approver(root, capsys):
     sock = socket(reply(OTHER, "a question", "1765000601.000100", event_id="Ev1"))
 
@@ -215,7 +203,6 @@ def test_r10_await_without_expect_may_wait_for_a_non_approver(root, capsys):
     assert output["user"] == OTHER
 
 
-@NOT_IMPLEMENTED
 def test_r11_await_is_built_on_an_infra_subscription(root, capsys, monkeypatch):
     import council_monorepo.events.slack as infra_slack
     from council_monorepo.events import Event, Subscription

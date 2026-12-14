@@ -21,7 +21,8 @@ All of these MUST hold. If any does not, the agent MUST stop and tell the Operat
 ## Commands
 Every command prints one JSON object. Exit statuses: 0 success; 1 error; 3 `await` timed out;
 4 `await --expect` received a different reply. On exit status 1 the agent MUST stop and tell the
-Operator.
+Operator. Every `post` MUST pass `--agent "<agent-identifier>"`, including replies in the 
+request thread, and the agent MUST NOT start an `await` until the `post` before it has succeeded.
 
 ## Procedure
 1. **Set the deadline.** The wait is set now: 60 minutes unless the Operator gives another.

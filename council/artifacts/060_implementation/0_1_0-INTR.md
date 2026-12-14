@@ -41,6 +41,9 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 
 - Live checks INFRA LC1-LC2 and INTR LC1-LC3: performed by @dylrei in the dedicated channel on 2026-12-14; all passed. In INTR LC2, the messages `await` should ignore (an off-thread post) were sent before the Operator's thread reply, so that `await` was still listening when they arrived; LC2 also refused `Confirm 0.1.0` with exit status 4 before accepting `confirm 0.1.0`.
 
+- Live check INTR LC4: rehearsed by @dylrei on 2026-12-14 in a throwaway repository (test Release 9.9.9, rebuilt for each run), with an agent session following the `release-approval` skill. Five runs, all passed: (1) unclear reply → the agent asked again; approval → restatement; exact Confirmation → approval recorded and committed, Release completed and tagged. (2) Approval, then `confirm 9.9.8` refused with the exact phrase asked for again, then `confirm 9.9.9` → completed and tagged; the record holds only the exact Confirmation. (3) Refusal, (4) request for changes, and (5) no reply (2-minute wait) each recorded the outcome with no commit, no tag, and no status changed.
+- T4: Ruling: LC4 found that the skill writes thread replies as `post --thread <ts>` without `--agent`, but `post` requires `--agent` on every call. R6 requires every posted message to name the agent, so the command stands and the skill is corrected: every `post` passes `--agent`, and an `await` starts only after the `post` before it succeeded. Runs 3-5 were started with that instruction. The skill file is outside this step's grant, so the Operator makes the edit. Cost if wrong: none to behaviour; the skill text grows by two sentences.
+
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
@@ -58,8 +61,8 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | yes | — |
 | R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | yes | — |
 | R14 | `test_r14_only_the_section_changes_and_entries_are_added` | yes | — |
-| R15 | — | — | LC4: — |
-| R16 | — | — | LC4: — |
+| R15 | — | — | LC4: 2026-12-14, pass (one finding, T4 Ruling), @dylrei |
+| R16 | — | — | LC4: 2026-12-14, pass (one finding, T4 Ruling), @dylrei |
 
 ## Final Review
 

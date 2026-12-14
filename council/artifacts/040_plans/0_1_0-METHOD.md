@@ -53,18 +53,11 @@ approving a step (`METHOD D8`) is written, not built, and needs no ticket.
   working refusal path. `INTR T4` is blocked by `T3`.
 
 ## Dependencies
-- `T1` edits `METHODOLOGY.md` (Release sections) and the Release plan template, where Hamilton has 
-  no role; an Operator or Jefferson makes those edits. The 0.1.0 working copy is in Hamilton's 
-  grant.
-- Running the completion for real needs an agent with Author Role on `agent/0.1.0/rc`, the Release 
-  working copy, the plan in `council/releases/`, and every step document, and someone to set 
-  `TESTING` after Verification (`METHOD D2`; Q1 in the Design Choices document, tabled). Building 
-  and testing `T2` and `T3` does not need these grants.
+- `T1` changes the Release document format in `METHODOLOGY.md` and the Release plan template, as 
+  well as the 0.1.0 working copy.
 - The stack MUST be merged up to `agent/0.1.0/rc` before completion (`METHOD D6`).
 
 ## Risks
-- Until the completion grants are decided, the last Completion Criterion ("Agent acts on 
-  approval") cannot be met.
 - A completion bug is hard to undo once the tag is pushed; testing on a throwaway repository 
   reduces this.
 

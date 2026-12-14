@@ -67,9 +67,6 @@ complete Release 0.1.0 through Slack.
 
 ## Dependencies
 - `T2` is blocked by `INFRA T2`; `T3` by `METHOD T1`; `T4` by `METHOD T3`.
-- `T4` creates a skill under `council/repos/council/agent-skills/`, where Hamilton has no role; an 
-  Operator or Jefferson creates or authors it.
-- Running the completion at the end of `T4` needs the grants in `METHOD` Plans Dependencies.
 
 ## Risks
 - Classifying the first reply depends on agent judgment (`INTR D7`); unclear replies cost extra 

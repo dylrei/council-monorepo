@@ -72,8 +72,6 @@ Plans for METHOD, INFRA, and INTR are in REVIEW (`council/artifacts/040_plans/0_
    T4 the approval procedure as an agent skill (last).
  - METHOD: T1 Release Approval section; T2 `complete-release` checks; T3 `complete-release`
    actions.
- - Completing the Release for real still needs the completion grants (METHOD Design Choices Q1,
-   tabled).
 
 ## Requirements
 

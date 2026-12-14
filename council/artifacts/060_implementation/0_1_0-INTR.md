@@ -35,6 +35,9 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T2: Ruling: the agent's latest message is the latest message in the thread whose author is the app's own user ID (`auth.test`); if there is none, the thread's own `ts` is the floor. A message counts only if its `ts` is later than that, its channel is the dedicated channel, and its author maps to `--from`. Cost if wrong: a reply posted in the same second as the agent's message, but earlier, is missed.
 - T2: Ruling: `--expect` is checked against approvers before anything is sent to Slack, and an unknown `--from` handle is an error; `--timeout` MUST be positive. A mismatch prints the reply with `"ok": false` and the expected text. Cost if wrong: none to the interface.
 - T2: complete (commits 1f310c4..this commit, tests: make test → exit 0 — 108 passed). Live checks LC1-LC3 are not yet performed.
+- T4: Ruling: the procedure records an approval too, not only the other outcomes, because INTR D6 requires the verbatim approval and Confirmation in the Release Approval section, while R15's wording ("run the completion, or record the outcome") leaves it out. `record` changes the working copy and `complete-release` requires a clean tree, so on Confirmation the agent records the approval, commits that one file locally without pushing, and then runs `make complete-release`. The approval record is then part of the RELEASED working copy and the plan. Cost if wrong: one extra local commit before the completion commit.
+- T4: Ruling: one deadline is set when the request is posted (60 minutes by default, INTR D5), and every later `await` gets the time left as `--timeout`, so asking again after an unclear reply does not extend the wait. Cost if wrong: an Operator who needs several rounds may run out of time and has to start a new request.
+- T4: the Operator created `council/repos/council/agent-skills/release-approval/SKILL.md` from the draft (Q1), in commits 1f1f8aa..this commit. R15 and R16 are verified only by live check LC4, not yet performed.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -63,14 +66,10 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 ### Deferred minors
 
 ## Open Questions
-- **Q1** [UPSTREAM] T4 delivers the approval procedure as an agent skill (R15-R16). Agent skills
-  live in `council/repos/council/agent-skills/`, where the Implementation step grants no role, so
-  this step cannot create the `SKILL.md`. Who creates it, and under what name: the Operator from
-  a draft this step supplies, as in the canary, or a grant? (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14
-  14:55)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: the skill is named `release-approval`; Rosalind drafts it in chat and the Operator creates the file. (Q1, @dylrei :: Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 15:35)
 
 ## Future

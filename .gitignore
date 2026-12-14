@@ -232,3 +232,5 @@ uv.lock
 # env
 .env
 .env.local
+
+.agent-auth/

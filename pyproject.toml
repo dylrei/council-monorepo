@@ -15,6 +15,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit",
+    "pyjwt[crypto]>=2.15.1",
     "pytest",
     "pytest-cov",
     "ruff==0.16.7",

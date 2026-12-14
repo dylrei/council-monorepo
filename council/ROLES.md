@@ -59,7 +59,9 @@ branch with the `start-step` skill. The Release is taken from the branch the ses
 - Requirements:
   - `council/artifacts/050_requirements/**`
   - `src/council_monorepo/tests/**`
-- Implementation: `council/artifacts/060_implementation/**`
+- Implementation: 
+  - `council/artifacts/060_implementation/**`
+  - `src/council_monorepo/**`
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`
 

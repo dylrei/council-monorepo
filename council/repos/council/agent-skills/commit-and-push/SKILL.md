@@ -10,6 +10,7 @@ unit/tranche of work has been performed.
 
 Events that SHOULD trigger a commit and push include:
  - When an Operator asks for one
+ - When a step is completed and the next step is Operator review
  - All step-related artifacts (e.g., Intent document) have resolved all Open Questions
 
 Performing a commit and push does not require additional permission from the Operator; the agent 

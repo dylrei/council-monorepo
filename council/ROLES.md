@@ -52,9 +52,13 @@ STEP=requirements` on `agent/0.1.0/plans`) holds that step's role only to create
 branch with the `start-step` skill. The Release is taken from the branch the session starts on.
 
 - Intent: `council/artifacts/020_intent/**`
-- Design Choices: `council/artifacts/030_design_choices/**`, `src/council_monorepo/*`
+- Design Choices: 
+  - `council/artifacts/030_design_choices/**`
+  - `src/council_monorepo/*`
 - Plans: `council/artifacts/040_plans/**`
-- Requirements: `council/artifacts/050_requirements/**`
+- Requirements:
+  - `council/artifacts/050_requirements/**`
+  - `src/council_monorepo/tests/**`
 - Implementation: `council/artifacts/060_implementation/**`
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`

@@ -75,6 +75,24 @@ Plans for METHOD, INFRA, and INTR are Accepted and ACTIVE (2026-12-14)
    actions.
 
 ## Requirements
+Requirements for METHOD, INFRA, and INTR are Accepted and ACTIVE (2026-12-14)
+(`council/artifacts/050_requirements/0_1_0-*.md`), with one requirement test each in
+`src/council_monorepo/tests/{infra,method,intr}/`, marked `xfail(strict=True)` until Implementation
+makes it pass and removes the marker. Tests use fakes and temporary repositories (no network or
+tokens); Slack behaviour a fake cannot show also has live checks performed by the Operator.
+ - INFRA (R1-R15): `Event`, `Subscription`, `Router` in `council_monorepo.events`; a Slack adapter
+   that acks every envelope, keeps only plain messages and thread broadcasts, drops its own
+   messages and duplicate event IDs, and supplies its own CA bundle; `await_first_event` returns
+   the first matching Event or `None` on timeout.
+ - METHOD (R1-R12): a Release Approval section after Validation; `make complete-release TAG=`
+   runs seven named checks and reports every failure before changing anything, then sets the
+   statuses, writes back the plan, makes one commit and an annotated tag, never pushes, and
+   restores everything if a later step fails.
+ - INTR (R1-R16): `post`, `await`, `record` under `python -m council_monorepo.interaction`;
+   approvers come from one lookup in `council/slack.yaml`; `await` ignores messages older than the
+   agent's latest, and `--expect` requires an approver and an exact match; `record` fetches
+   verbatim messages from Slack and appends entries; the approval skill is checked by a live
+   rehearsal.
 
 ## Implementation
 

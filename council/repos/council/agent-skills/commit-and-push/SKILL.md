@@ -55,6 +55,16 @@ When the watch ends, the agent MUST tell the Operator what happened and act on i
 session on a step branch, the agent MUST check that branch's open PR the same way, because an 
 approval can arrive while no session is running.
 
+## Merging Branches
+Changes flow down the branch stack, never up. An agent MAY bring its branch up to date by merging 
+(not rebasing) its parent branch, or any branch above it in the stack, into it, e.g. merging 
+`agent/<release-tag>/design_choices` into `agent/<release-tag>/plans`. If that merge has conflicts 
+in files the agent may not edit (Read Role), the agent MUST stop and tell the Operator.
+
+An agent MUST NOT merge its branch, or any other branch, into a parent branch or `main`: it MUST 
+NOT merge PRs, push to a parent branch, or prompt Operators to merge on its behalf. Merging changes 
+into a parent branch is outside the scope of this skill.
+
 ## Open Questions
 
 ## Proposals
@@ -114,5 +124,13 @@ approval can arrive while no session is running.
   or requests changes or the PR is closed or merged, and checks the branch's open PR at the start
   of each session on a step branch. (P5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
   2026-12-14 10:10)
+- Resolved by the Operator in session. Changes flow in one direction only: a branch MAY pull in
+  changes made upstream, but MUST NOT merge changes into its parents. Writing this into "Merging
+  Branches" is P6. (Q10, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 10:22)
+- Adopted. "Merging Branches" (lines 59-66) says changes flow down the branch stack, never up: an
+  agent MAY merge (not rebase) a parent or higher branch into its own, stops on conflicts in Read
+  Role files, and MUST NOT merge into a parent branch or `main`, merge PRs, push to a parent
+  branch, or prompt Operators to merge. (P6, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
+  2026-12-14 10:23)
 
 ## Future

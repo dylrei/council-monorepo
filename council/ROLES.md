@@ -28,7 +28,7 @@ If no Agent or Operator is listed for a role in a step, that role is Operator-on
 | Design Choices | Hamilton |  |  |
 | Plans          | Hamilton |  |  |
 | Requirements   | Rosalind | Hamilton |  |
-| Implementation |          | Hamilton |  |
+| Implementation | Rosalind | Hamilton |  |
 | Verification   |          | Hamilton |  |
 | Validation     |          | Hamilton |  |
 

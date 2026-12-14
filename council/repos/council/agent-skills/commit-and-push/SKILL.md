@@ -40,7 +40,7 @@ PR comments and the PR description MUST be signed with the Combined Identifier
 Council Agents authenticate to GitHub as the Council GitHub App, never with an Operator's 
 credentials. git needs no extra step: agent sessions configure `scripts/github_app_token.py` as 
 git's credential helper. `gh` MUST be given the App's token on each call, e.g. 
-`GH_TOKEN=$(uv run python scripts/github_app_token.py) gh pr create ...`. If a token cannot be 
+`scripts/agent-gh pr create ...`. If a token cannot be 
 issued, or git or `gh` fails to authenticate, the agent MUST stop and tell the Operator, and MUST 
 NOT fall back to other credentials.
 
@@ -48,7 +48,7 @@ NOT fall back to other credentials.
 After opening an acceptance PR, or pushing to one, the agent MUST watch the PR in the background 
 until a codeowner approves it, a codeowner requests changes, or the PR is closed or merged. The 
 watch polls the PR about every five minutes and mints a token for each poll, e.g. 
-`GH_TOKEN=$(uv run python scripts/github_app_token.py) gh pr view <number> --json state,reviewDecision,latestReviews`.
+`scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
 
 When the watch ends, the agent MUST tell the Operator what happened and act on it as 
 `METHODOLOGY.md` requires (e.g. setting `ACTIVE` when a document is Accepted). At the start of a 

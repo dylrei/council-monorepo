@@ -18,10 +18,6 @@ from council_monorepo.tests.intr.fakes import (
     run,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="INTR T1 not implemented yet (Requirements step)"
-)
-
 PACKAGE = Path(__file__).resolve().parents[2]
 
 
@@ -33,7 +29,6 @@ def root(tmp_path, monkeypatch):
     return tmp_path
 
 
-@NOT_IMPLEMENTED
 def test_r1_config_is_read_and_never_written(root, capsys):
     from council_monorepo.interaction import load_config
 
@@ -47,7 +42,6 @@ def test_r1_config_is_read_and_never_written(root, capsys):
     assert (root / "council/slack.yaml").read_text() == CONFIG
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     ("config", "named"),
     [
@@ -70,7 +64,6 @@ def test_r1_incomplete_config_fails_before_contacting_slack(
     assert web.client.calls == []
 
 
-@NOT_IMPLEMENTED
 def test_r2_one_approver_lookup(root):
     from council_monorepo.interaction import load_config
 
@@ -88,7 +81,6 @@ def test_r2_one_approver_lookup(root):
         assert "U0CKLG30DRR" not in source, path
 
 
-@NOT_IMPLEMENTED
 def test_r3_bot_token_comes_from_the_environment(root, capsys):
     web = WebClientFactory()
 
@@ -98,7 +90,6 @@ def test_r3_bot_token_comes_from_the_environment(root, capsys):
     assert web.tokens == ["xoxb-test"]
 
 
-@NOT_IMPLEMENTED
 def test_r3_missing_bot_token_fails_before_contacting_slack(root, capsys, monkeypatch):
     monkeypatch.delenv("SLACK_BOT_TOKEN")
     web = WebClientFactory()
@@ -110,7 +101,6 @@ def test_r3_missing_bot_token_fails_before_contacting_slack(root, capsys, monkey
     assert web.tokens == []
 
 
-@NOT_IMPLEMENTED
 def test_r4_post_starts_a_request(root, capsys):
     web = WebClientFactory()
 
@@ -126,7 +116,6 @@ def test_r4_post_starts_a_request(root, capsys):
     assert output["ts"] == posted["ts"]
 
 
-@NOT_IMPLEMENTED
 def test_r5_post_replies_in_the_thread(root, capsys):
     web = WebClientFactory()
 
@@ -142,7 +131,6 @@ def test_r5_post_replies_in_the_thread(root, capsys):
     assert web.client.posted[0]["thread_ts"] == THREAD
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize("thread", [None, THREAD], ids=["request", "reply"])
 def test_r6_every_message_names_the_agent(root, capsys, thread):
     web = WebClientFactory()

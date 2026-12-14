@@ -26,24 +26,30 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | `T4` | `T1`-`T3`, `METHOD T3` | the three commands' arguments and exit statuses; `make complete-release TAG=<release-tag>` | The skill uses the interfaces in the two Requirements documents; no conflict. |
 
 ## Ledger
+- T1: Ruling: committing T1 alone would fail `make test`. With `record` stubbed to refuse, the strict-xfail test `test_r13_approval_without_confirmation_fails_and_writes_nothing` passes vacuously. T1 and T3 are committed together. `record` was written before its markers came off, so its tests were run against the stub first and seen to fail (6 of 7; the seventh is the vacuous one) before the real code went back in. Cost if wrong: one commit covers two tickets.
+- T1: Ruling: a message `post` sends reads `<agent-identifier>: <text>`, the form the test fakes use for the agent's messages. Cost if wrong: a cosmetic change to the message format.
+- T1: Ruling: on an error, a command prints `{"ok": false, "error": ...}` on standard output (the one JSON object every command prints) and the same message on standard error, and exits 1. Argument errors exit 1 too, not argparse's 2, since the interface reserves 2 for nothing. Cost if wrong: callers parsing exit 2 for usage errors.
+- T1: complete (commits 173048c..this commit, tests: make test → exit 0 — 70 passed, 38 xfailed)
+- T3: Ruling: `record` requires `--reply` and `--confirmation` for approval, `--reply` and no `--confirmation` for refusal and request for changes, and neither for no reply; a `ts` that is not in the request thread is an error. Each run appends an H3 entry naming the outcome, the summary, the thread permalink, and each message as a block quote with its author's Slack user ID and UTC time. Cost if wrong: an agent recording a refusal that was later confirmed has to omit the confirmation.
+- T3: complete (commits 173048c..this commit, tests: make test → exit 0 — 70 passed, 38 xfailed)
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
-| R1 | `test_r1_config_is_read_and_never_written`, `test_r1_incomplete_config_fails_before_contacting_slack` | no | — |
-| R2 | `test_r2_one_approver_lookup` | no | — |
-| R3 | `test_r3_bot_token_comes_from_the_environment`, `test_r3_missing_bot_token_fails_before_contacting_slack` | no | — |
-| R4 | `test_r4_post_starts_a_request` | no | LC1: — |
-| R5 | `test_r5_post_replies_in_the_thread` | no | LC1: — |
-| R6 | `test_r6_every_message_names_the_agent` | no | LC1: — |
+| R1 | `test_r1_config_is_read_and_never_written`, `test_r1_incomplete_config_fails_before_contacting_slack` | yes | — |
+| R2 | `test_r2_one_approver_lookup` | yes | — |
+| R3 | `test_r3_bot_token_comes_from_the_environment`, `test_r3_missing_bot_token_fails_before_contacting_slack` | yes | — |
+| R4 | `test_r4_post_starts_a_request` | yes | LC1: — |
+| R5 | `test_r5_post_replies_in_the_thread` | yes | LC1: — |
+| R6 | `test_r6_every_message_names_the_agent` | yes | LC1: — |
 | R7 | `test_r7_returns_the_operators_next_thread_message` | no | LC2: — |
 | R8 | `test_r8_ignores_messages_older_than_the_agents_latest` | no | LC3: — |
 | R9 | `test_r9_timeout_is_reported_with_status_3`, `test_r9_default_wait_is_60_minutes` | no | — |
 | R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver` | no | LC2: — |
 | R11 | `test_r11_await_is_built_on_an_infra_subscription` | no | — |
-| R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | no | — |
-| R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | no | — |
-| R14 | `test_r14_only_the_section_changes_and_entries_are_added` | no | — |
+| R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | yes | — |
+| R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | yes | — |
+| R14 | `test_r14_only_the_section_changes_and_entries_are_added` | yes | — |
 | R15 | — | — | LC4: — |
 | R16 | — | — | LC4: — |
 
@@ -54,6 +60,12 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 ### Deferred minors
 
 ## Open Questions
+- **Q1** [UPSTREAM] T4 delivers the approval procedure as an agent skill (R15-R16). Agent skills
+  live in `council/repos/council/agent-skills/`, where the Implementation step grants no role, so
+  this step cannot create the `SKILL.md`. Who creates it, and under what name: the Operator from
+  a draft this step supplies, as in the canary, or a grant? T2 also waits on INFRA Q1 (the
+  `slack-sdk` and `certifi` dependencies). (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14
+  14:55)
 
 ## Proposals
 

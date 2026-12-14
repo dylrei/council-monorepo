@@ -52,6 +52,12 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 ### Deferred minors
 
 ## Open Questions
+- **Q1** [UPSTREAM] T2 needs `slack-sdk` (Socket Mode client, `SocketModeResponse`, `WebClient`)
+  and `certifi` (the CA bundle R12 requires the adapter to supply; the prototype needed certifi's
+  bundle) in the project's dependencies, as the Plans' Dependencies section says. That changes
+  `pyproject.toml` and `uv.lock`, where the Implementation step grants no role. Who adds them: the
+  Operator, as in the canary, or a grant? (Rosalind 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14
+  14:55)
 
 ## Proposals
 

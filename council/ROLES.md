@@ -58,6 +58,12 @@ step's folder.
 Any agent granted an Author Role above is also granted Author role on the Release working copy for 
 the current release located in `council/artifacts/010_releases/`.
 
+## Git Access
+Council Agents MAY use the `commit-and-push` skill only to commit, push, and
+open pull requests for changes to files on which they hold the Author Role or the Review Role. 
+An agent with only the Read Role on every changed file MUST NOT commit, push, or open a pull 
+request. Agents MUST NOT push to `main`.
+
 ## Jefferson Roles
 
 If you are Jefferson, you are granted the following Council Roles on the indicated files:
@@ -157,6 +163,10 @@ Except as configured above, you have Read Role on all files you are permitted to
   branch, so it does not cover earlier releases' documents in the same folder. (Q12, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
 - Resolved by content update. Jefferson's grant is now `council/projects/**`, the folder where 
   Project files live. (Q18, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
+- Adopted; applied by the Operator. "Git Access" (lines 61-66) limits the `commit-and-push` skill 
+  and the GitHub access in `GITHUB-SETUP.md` to changes to files on which the agent holds the Author 
+  or Review Role, and forbids pushing to `main`. Enforcement beyond `main` relies on agents 
+  following the rule. (P2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-13 09:20)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

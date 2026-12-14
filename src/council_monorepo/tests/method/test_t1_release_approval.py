@@ -43,10 +43,12 @@ def test_r1_methodology_lists_release_approval_after_validation():
     assert items.index("Release Approval") == items.index("Validation") + 1
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     "path",
-    [RELEASE_TEMPLATE, WORKING_COPY_0_1_0],
+    [
+        pytest.param(RELEASE_TEMPLATE, marks=NOT_IMPLEMENTED),
+        WORKING_COPY_0_1_0,
+    ],
     ids=["template", "working-copy-0.1.0"],
 )
 def test_r2_release_approval_section_follows_validation(path):

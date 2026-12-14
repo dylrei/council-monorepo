@@ -102,6 +102,8 @@ tokens); Slack behaviour a fake cannot show also has live checks performed by th
 
 ## Validation
 
+## Release Approval
+
 ## Open Questions
 
 ## Proposals

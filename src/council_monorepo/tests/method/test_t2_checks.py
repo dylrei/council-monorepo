@@ -98,21 +98,18 @@ def refused(repo) -> dict[str, str]:
     return failed_checks(result.stderr)
 
 
-@NOT_IMPLEMENTED
 def test_r4_working_tree_must_be_clean(repo):
     repo.write(READMES[0], "# Step folder, edited and not committed\n")
 
     assert set(refused(repo)) == {"working-tree-clean"}
 
 
-@NOT_IMPLEMENTED
 def test_r4_branch_must_be_rc(repo):
     repo.git("switch", "-q", "-c", f"agent/{TAG}/plans")
 
     assert set(refused(repo)) == {"on-rc-branch"}
 
 
-@NOT_IMPLEMENTED
 def test_r4_working_copy_must_be_testing(repo):
     set_status(repo, WORKING_COPY, "TESTING", "WIP")
     repo.commit_all("Working copy back to WIP")
@@ -120,7 +117,6 @@ def test_r4_working_copy_must_be_testing(repo):
     assert set(refused(repo)) == {"working-copy-testing"}
 
 
-@NOT_IMPLEMENTED
 def test_r4_every_step_document_must_be_active(repo):
     not_active = [STEP_DOCUMENTS[1], STEP_DOCUMENTS[3]]
     for relative in not_active:
@@ -136,7 +132,6 @@ def test_r4_every_step_document_must_be_active(repo):
         assert relative not in failed["step-documents-active"]
 
 
-@NOT_IMPLEMENTED
 def test_r4_documents_that_are_not_step_documents_are_not_checked(repo):
     # `.template.md` carries `release: 9.8.7` but is REVIEW, and `notes.md` has no `release`;
     # neither is a step document of the Release, so neither blocks the completion.
@@ -149,14 +144,12 @@ def test_r4_documents_that_are_not_step_documents_are_not_checked(repo):
     assert result.returncode == 0, result.stderr
 
 
-@NOT_IMPLEMENTED
 def test_r4_tag_must_not_exist(repo):
     repo.git("tag", TAG)
 
     assert set(refused(repo)) == {"tag-absent"}
 
 
-@NOT_IMPLEMENTED
 def test_r4_working_copy_must_exist(repo):
     repo.git("rm", "-q", WORKING_COPY)
     repo.git("commit", "-q", "-m", "Remove the working copy")
@@ -168,7 +161,6 @@ def test_r4_working_copy_must_exist(repo):
     assert failed <= {"working-copy-exists", "working-copy-testing"}
 
 
-@NOT_IMPLEMENTED
 def test_r4_plan_must_exist(repo):
     repo.git("rm", "-q", PLAN)
     repo.git("commit", "-q", "-m", "Remove the plan")
@@ -176,7 +168,6 @@ def test_r4_plan_must_exist(repo):
     assert set(refused(repo)) == {"plan-exists"}
 
 
-@NOT_IMPLEMENTED
 def test_r5_every_failed_check_is_reported(repo):
     set_status(repo, STEP_DOCUMENTS[0], "ACTIVE", "REVIEW")
     repo.commit_all("A step document back to REVIEW")

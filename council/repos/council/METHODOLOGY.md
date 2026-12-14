@@ -199,6 +199,10 @@ This branch creates the basis for a "stack" of branches, with each branch on the
 - `agent/<release-tag>/verification`
 - `agent/<release-tag>/validation`
 
+From Design Choices on, each step branch is created by the Council Agent that holds the Author 
+Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
+`intent` branches are created by a Council Operator.
+
 These branches are "stacked" with the intention that branches for "later" steps in the process will be able to pull in changes from the previous process without requiring the prior work be merged. This stacking strategy allows us to easily separate work by phases and assign phase-based roles.
 
 Prototype branches sit outside the stack. A prototype built during the Design Choices step branches from `agent/<release-tag>/design_choices` and is named `agent/<release-tag>/prototype-<slug>`. It is never merged into a step branch. The Design Choices document points to the prototype branch and records what the prototype settled. For role purposes, a prototype branch is part of the Design Choices step.
@@ -352,6 +356,10 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   file requiring a `status` MUST set `status: REVIEW`, so agent-created Design Choices through
   Validation documents start at `REVIEW`. (Q5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus
   5.5 2026-12-14 10:45)
+- Adopted. Lines 202-204 say that from Design Choices on, each step branch is created by the
+  step's Author once the step above it is Accepted (`start-step` skill), and that a Council
+  Operator creates the `rc` and `intent` branches. (P6, @dylrei :: Jefferson 0.1.0 (@dylrei) /
+  Claude Opus 5.5 2026-12-14 11:15)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

@@ -47,6 +47,10 @@ from the branch name, the agent is not working in the context of a step, and its
 configured elsewhere in this file. A step grant applies only to that Release's documents in the 
 step's folder.
 
+An agent started for a named step whose branch does not exist yet (e.g. `make rosalind 
+STEP=requirements` on `agent/0.1.0/plans`) holds that step's role only to create the step's 
+branch with the `start-step` skill. The Release is taken from the branch the session starts on.
+
 - Intent: `council/artifacts/020_intent/**`
 - Design Choices: `council/artifacts/030_design_choices/**`, `src/council_monorepo/*`
 - Plans: `council/artifacts/040_plans/**`
@@ -62,8 +66,11 @@ the current release located in `council/artifacts/010_releases/`.
 Council Agents MAY use the `commit-and-push` skill when they hold the Author Role or the Review 
 Role on at least one changed file. When they use it, they MUST commit every changed file in the 
 working tree, including files on which they hold only the Read Role (e.g. an Operator's edits). 
-An agent with only the Read Role on every changed file MUST NOT commit, push, or open a pull 
-request. Agents MUST NOT push to `main`.
+An agent that holds the Author Role for a step MAY create and push that step's branch, 
+`agent/<release-tag>/<step>`, as the `start-step` skill describes. It MUST NOT create or push any 
+other branch, except prototype branches in the Design Choices step. An agent with only the Read 
+Role on every changed file MUST NOT commit, push, or open a pull request. Agents MUST NOT push to 
+`main`.
 
 ## Jefferson Roles
 
@@ -173,6 +180,15 @@ Except as configured above, you have Read Role on all files you are permitted to
   `commit-and-push` when it holds the Author or Review Role on at least one changed file, and then
   requires it to commit every changed file in the working tree, including Read Role files such as
   an Operator's edits. (P3, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 09:47)
+- Adopted. Part (2) is applied: "Git Access" (lines 65-67) lets the Author for a step create and
+  push that step's branch as `start-step` describes, and no other branch except prototype
+  branches. Part (1) gives an agent a step's role before the step's branch exists, which is a
+  grant, so the Operator applies it; P4 stays in Proposals until then. (P4, @dylrei :: Jefferson
+  0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 11:15)
+- Part (1) applied by the Operator. Lines 50-52 say an agent started for a named step whose branch
+  does not exist yet holds that step's role only to create the branch with `start-step`, and takes
+  the Release from the branch the session starts on. P4 is fully applied. (P4, @dylrei ::
+  Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 11:17)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

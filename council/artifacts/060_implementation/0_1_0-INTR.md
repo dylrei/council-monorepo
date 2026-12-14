@@ -34,10 +34,12 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T3: complete (commits 173048c..this commit, tests: make test → exit 0 — 70 passed, 38 xfailed)
 - T2: Ruling: the agent's latest message is the latest message in the thread whose author is the app's own user ID (`auth.test`); if there is none, the thread's own `ts` is the floor. A message counts only if its `ts` is later than that, its channel is the dedicated channel, and its author maps to `--from`. Cost if wrong: a reply posted in the same second as the agent's message, but earlier, is missed.
 - T2: Ruling: `--expect` is checked against approvers before anything is sent to Slack, and an unknown `--from` handle is an error; `--timeout` MUST be positive. A mismatch prints the reply with `"ok": false` and the expected text. Cost if wrong: none to the interface.
-- T2: complete (commits 1f310c4..this commit, tests: make test → exit 0 — 108 passed). Live checks LC1-LC3 are not yet performed.
+- T2: complete (commits 1f310c4..this commit, tests: make test → exit 0 — 108 passed).
 - T4: Ruling: the procedure records an approval too, not only the other outcomes, because INTR D6 requires the verbatim approval and Confirmation in the Release Approval section, while R15's wording ("run the completion, or record the outcome") leaves it out. `record` changes the working copy and `complete-release` requires a clean tree, so on Confirmation the agent records the approval, commits that one file locally without pushing, and then runs `make complete-release`. The approval record is then part of the RELEASED working copy and the plan. Cost if wrong: one extra local commit before the completion commit.
 - T4: Ruling: one deadline is set when the request is posted (60 minutes by default, INTR D5), and every later `await` gets the time left as `--timeout`, so asking again after an unclear reply does not extend the wait. Cost if wrong: an Operator who needs several rounds may run out of time and has to start a new request.
 - T4: the Operator created `council/repos/council/agent-skills/release-approval/SKILL.md` from the draft (Q1), in commits 1f1f8aa..this commit. R15 and R16 are verified only by live check LC4, not yet performed.
+
+- Live checks INFRA LC1-LC2 and INTR LC1-LC3: performed by @dylrei in the dedicated channel on 2026-12-14; all passed. In INTR LC2, the messages `await` should ignore (an off-thread post) were sent before the Operator's thread reply, so that `await` was still listening when they arrived; LC2 also refused `Confirm 0.1.0` with exit status 4 before accepting `confirm 0.1.0`.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -45,13 +47,13 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R1 | `test_r1_config_is_read_and_never_written`, `test_r1_incomplete_config_fails_before_contacting_slack` | yes | — |
 | R2 | `test_r2_one_approver_lookup` | yes | — |
 | R3 | `test_r3_bot_token_comes_from_the_environment`, `test_r3_missing_bot_token_fails_before_contacting_slack` | yes | — |
-| R4 | `test_r4_post_starts_a_request` | yes | LC1: — |
-| R5 | `test_r5_post_replies_in_the_thread` | yes | LC1: — |
-| R6 | `test_r6_every_message_names_the_agent` | yes | LC1: — |
-| R7 | `test_r7_returns_the_operators_next_thread_message` | yes | LC2: — |
-| R8 | `test_r8_ignores_messages_older_than_the_agents_latest` | yes | LC3: — |
+| R4 | `test_r4_post_starts_a_request` | yes | LC1: 2026-12-14, pass, @dylrei |
+| R5 | `test_r5_post_replies_in_the_thread` | yes | LC1: 2026-12-14, pass, @dylrei |
+| R6 | `test_r6_every_message_names_the_agent` | yes | LC1: 2026-12-14, pass, @dylrei |
+| R7 | `test_r7_returns_the_operators_next_thread_message` | yes | LC2: 2026-12-14, pass, @dylrei |
+| R8 | `test_r8_ignores_messages_older_than_the_agents_latest` | yes | LC3: 2026-12-14, pass, @dylrei |
 | R9 | `test_r9_timeout_is_reported_with_status_3`, `test_r9_default_wait_is_60_minutes` | yes | — |
-| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver` | yes | LC2: — |
+| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver` | yes | LC2: 2026-12-14, pass, @dylrei |
 | R11 | `test_r11_await_is_built_on_an_infra_subscription` | yes | — |
 | R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | yes | — |
 | R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | yes | — |

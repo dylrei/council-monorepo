@@ -50,10 +50,20 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R12 | `test_r12_failure_after_checks_restores_everything` | yes | — |
 
 ## Final Review
+Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the whole branch, `b16b484..1d72586`, against the three Requirements documents and the ledgers' Ruling lines; verdict "With fixes": 0 Critical, 3 Important, 10 Minor, and 7 behaviours declined to judge. One finding (posting to an unknown thread) was re-graded from Minor to Important because it breaks a MUST (INTR R5). Fixes were made in one pass, each with a test seen to fail first. This review does not replace the Review Role.
+- Final: fixed: an interrupt (Ctrl-C) or unexpected exception after the files were written skipped the restore, leaving the Release half-completed (Important) — `complete()` now restores on any exception and re-raises — `test_interrupt_after_checks_restores_everything[commit]`, `[tag]`, and `test_unexpected_error_after_checks_restores_and_is_reported` RED→GREEN, suite 120/120.
+- Final: fixed: `restore()` ignored its own git failures, so a failed restore was reported as the original error alone (Important) — it now returns what it could not restore, and the error says to repair by hand — `test_failed_restore_is_reported` RED→GREEN, suite 120/120.
 
 ### Rulings I made
+- T2: Ruling: committing T2 alone would fail `make test`. With the checks built and the actions not, a passing run refuses after the checks and changes nothing, so the strict-xfail R12 test passes vacuously. T2 and T3 are committed together, and R12 was shown to fail with the restore step disabled before it counted. Cost if wrong: one commit covers two tickets.
+- T1: Ruling: R2's test covers the template and the 0.1.0 working copy under one xfail marker, and only the working copy is within this step's grant. The marker now applies to the template case alone, so the working-copy case runs. Cost if wrong: none to behaviour; the test's assertions are unchanged.
+- Final: Ruling: the release tag argument is not validated (reviewer: declined to judge) — the Operator supplies it, and the `on-rc-branch` check already requires `agent/<tag>/rc` to be checked out — cost if wrong: an odd tag fails a check rather than being refused up front.
+- Final: Ruling: a repository pre-commit hook that changes files other than the completion's is not undone by the restore (reviewer: declined to judge) — those changes are the hook's own, outside what the completion wrote — cost if wrong: a hook's side effects remain after a failed completion.
 
 ### Deferred minors
+- Final: minor (deferred): `complete_release.py` reads and writes documents with newline translation, so a CRLF in a document body would become LF (R9's byte-for-byte rule).
+- Final: minor (deferred): malformed YAML frontmatter in a step folder raises a traceback instead of a named check failure; nothing is changed.
+- Final: minor (deferred): `Makefile` passes `$(TAG)` unquoted (Operator file).
 
 ## Open Questions
 

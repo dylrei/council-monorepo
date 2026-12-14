@@ -151,6 +151,13 @@ def cmd_post(args: argparse.Namespace, ctx: Context) -> tuple[int, dict[str, Any
     """Start a request message, or reply in its thread; name the speaking agent (R4-R6)."""
     if not args.agent.strip():
         raise InteractionError("--agent MUST be the speaking agent's Agent Identifier")
+    if args.thread:
+        # Slack posts at the top level when thread_ts names no message; never post outside (R5).
+        parent = ctx.web.conversations_replies(
+            channel=ctx.config.channel_id, ts=args.thread, limit=1
+        ).get("messages", [])
+        if not parent or parent[0].get("ts") != args.thread:
+            raise InteractionError(f"--thread {args.thread} is not a request thread")
     response = ctx.web.chat_postMessage(
         channel=ctx.config.channel_id,
         text=f"{args.agent}: {args.text}",
@@ -370,6 +377,11 @@ def main(
     except (ArgumentError, InteractionError) as error:
         print(f"error: {error}", file=sys.stderr)
         status, output = ERROR, {"ok": False, "error": str(error)}
+    # Slack API, network, or any other failure: still one JSON object and exit 1.
+    except Exception as error:  # noqa: BLE001
+        message = f"{type(error).__name__}: {error}"
+        print(f"error: {message}", file=sys.stderr)
+        status, output = ERROR, {"ok": False, "error": message}
     print(json.dumps(output))
     return status
 

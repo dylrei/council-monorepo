@@ -95,6 +95,23 @@ tokens); Slack behaviour a fake cannot show also has live checks performed by th
    rehearsal.
 
 ## Implementation
+Implementation for METHOD, INFRA, and INTR is complete and in review (PR #5;
+`council/artifacts/060_implementation/0_1_0-*.md`). All 108 requirement tests pass with their
+xfail markers removed, plus 12 tests from the final review (120 in all), and every live check
+passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).
+ - INFRA: `council_monorepo.events` (Event, Subscription, Router) and
+   `council_monorepo.events.slack` (Socket Mode adapter, certifi CA bundle, `await_first_event`).
+ - METHOD: `make complete-release TAG=<release-tag>` (`python -m
+   council_monorepo.complete_release`): seven named checks, then status changes, write-back, one
+   commit and an annotated tag, never pushed, restored on any later failure or interrupt. The
+   Release Approval section is in `METHODOLOGY.md`, the plan template, and this document.
+ - INTR: `python -m council_monorepo.interaction` `post`, `await`, `record`, and the
+   `release-approval` agent skill. An approval is recorded and committed locally before the
+   completion runs. LC4 found that the skill omitted `--agent` on thread replies; the skill now
+   requires it on every `post`.
+ - Final whole-branch review by a fresh reviewer: 4 Important findings fixed (Slack and network
+   errors reported as JSON; posting only into an existing thread; restore on interrupt; failed
+   restores reported); 13 minors deferred, listed in the Implementation documents.
 
 ## Verification
 

@@ -50,10 +50,19 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R15 | `test_r15_nothing_is_written_to_disk` | yes | — |
 
 ## Final Review
+Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the whole branch, `b16b484..1d72586`, against the three Requirements documents and the ledgers' Ruling lines; verdict "With fixes": 0 Critical, 3 Important, 10 Minor, and 7 behaviours declined to judge. One finding (posting to an unknown thread) was re-graded from Minor to Important because it breaks a MUST (INTR R5). Fixes were made in one pass, each with a test seen to fail first. This review does not replace the Review Role.
+- No findings in this Project's code needed fixing.
 
 ### Rulings I made
+- T2: Ruling: the CA bundle is certifi's, set on the `WebClient` as its `ssl` context; `slack_sdk`'s built-in Socket Mode client opens its websocket with `web_client.ssl`, so one context covers both connections. Cost if wrong: the websocket falls back to system CAs on some `slack_sdk` versions; LC1 shows it.
+- T2: Ruling: a `message` event with no `user` is dropped, like the app's own messages, since the actor would be unknown. Cost if wrong: a user message without `user` (not seen in the prototype) is missed.
+- T2: Ruling: the first matching Event is handed over under a lock, because Socket Mode MAY call listeners from several threads. Cost if wrong: none; the fake delivers on one thread.
+- Final: Ruling: a reply posted in the second or two between an agent's `post` and the next `await` connecting reaches `await` only through Slack's redelivery to the next connection (reviewer: declined to judge) — this is the INFRA D4 design, R14 requires such Events to be routed, and LC2 showed redelivery works; closing the gap (scan the thread after connecting) is a change for a later Release — cost if wrong: a reply in that gap is seen only on a later `await`.
+- Final: Ruling: when two matching replies arrive out of order, `await_first_event` returns the first delivered, not the earliest by `ts` (reviewer: declined to judge) — R14 forbids assuming order, and two replies from the approver within a moment are rare — cost if wrong: the agent acts on the later of two near-simultaneous replies.
+- Final: Ruling: the set of seen Slack event IDs grows without limit (reviewer: declined to judge) — it lives only for one command run — cost if wrong: none in practice.
 
 ### Deferred minors
+- Final: minor (deferred): `events/slack.py` — if `client.close()` raises in `finally`, it masks the original exception.
 
 ## Open Questions
 

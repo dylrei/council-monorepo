@@ -211,20 +211,40 @@ def complete(release: Release) -> None:
         run_git(root, "add", "--", *paths)
         run_git(root, "commit", "-q", "-m", f"Complete Release {release.tag}")
         run_git(root, "tag", "-a", release.tag, "-m", f"Release {release.tag}")
-    except (CompletionError, OSError) as error:
-        restore(root, original_head, originals)
-        if isinstance(error, CompletionError):
+    except (
+        BaseException
+    ) as error:  # including Ctrl-C: never leave the repository half-changed
+        problems = restore(root, original_head, originals)
+        if problems:
+            raise CompletionError(
+                f"{error}; restore also failed, repair by hand: {'; '.join(problems)}"
+            ) from error
+        if isinstance(error, CompletionError) or not isinstance(error, Exception):
             raise
-        raise CompletionError(str(error)) from error
+        raise CompletionError(f"{type(error).__name__}: {error}") from error
 
 
-def restore(root: Path, original_head: str, originals: dict[Path, bytes]) -> None:
-    """Put HEAD, the index, and the files back as they were before the completion (METHOD R12)."""
+def restore(root: Path, original_head: str, originals: dict[Path, bytes]) -> list[str]:
+    """Put HEAD, the index, and the files back as they were before the completion (METHOD R12).
+
+    Returns what could not be restored, if anything.
+    """
+    problems = []
     if git(root, "rev-parse", "HEAD").stdout.strip() != original_head:
-        git(root, "reset", "-q", "--soft", original_head)
-    git(root, "reset", "-q", "--", *(str(path) for path in originals))
+        result = git(root, "reset", "-q", "--soft", original_head)
+        if result.returncode != 0:
+            problems.append(
+                f"HEAD not reset to {original_head}: {result.stderr.strip()}"
+            )
+    result = git(root, "reset", "-q", "--", *(str(path) for path in originals))
+    if result.returncode != 0:
+        problems.append(f"index not reset: {result.stderr.strip()}")
     for path, data in originals.items():
-        (root / path).write_bytes(data)
+        try:
+            (root / path).write_bytes(data)
+        except OSError as error:
+            problems.append(f"{path} not restored: {error}")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:

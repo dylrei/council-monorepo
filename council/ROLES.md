@@ -59,8 +59,9 @@ Any agent granted an Author Role above is also granted Author role on the Releas
 the current release located in `council/artifacts/010_releases/`.
 
 ## Git Access
-Council Agents MAY use the `commit-and-push` skill only to commit, push, and
-open pull requests for changes to files on which they hold the Author Role or the Review Role. 
+Council Agents MAY use the `commit-and-push` skill when they hold the Author Role or the Review 
+Role on at least one changed file. When they use it, they MUST commit every changed file in the 
+working tree, including files on which they hold only the Read Role (e.g. an Operator's edits). 
 An agent with only the Read Role on every changed file MUST NOT commit, push, or open a pull 
 request. Agents MUST NOT push to `main`.
 
@@ -167,6 +168,11 @@ Except as configured above, you have Read Role on all files you are permitted to
   and the GitHub access in `GITHUB-SETUP.md` to changes to files on which the agent holds the Author 
   or Review Role, and forbids pushing to `main`. Enforcement beyond `main` relies on agents 
   following the rule. (P2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-13 09:20)
+- Adopted with the Operator's change ("every changed file in the working tree" instead of "every
+  file that changed during the session"). "Git Access" (lines 62-66) lets an agent use
+  `commit-and-push` when it holds the Author or Review Role on at least one changed file, and then
+  requires it to commit every changed file in the working tree, including Read Role files such as
+  an Operator's edits. (P3, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 09:47)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

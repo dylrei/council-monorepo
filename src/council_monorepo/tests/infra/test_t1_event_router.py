@@ -7,10 +7,6 @@ from datetime import UTC, datetime
 
 import pytest
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="INFRA T1 not implemented yet (Requirements step)"
-)
-
 
 def make_event(source: str = "slack", type: str = "message", **payload):
     from council_monorepo.events import Event
@@ -25,7 +21,6 @@ def make_event(source: str = "slack", type: str = "message", **payload):
     )
 
 
-@NOT_IMPLEMENTED
 def test_r1_event_carries_all_fields():
     from council_monorepo.events import Event
 
@@ -43,7 +38,6 @@ def test_r1_event_carries_all_fields():
         event.source = "other"
 
 
-@NOT_IMPLEMENTED
 def test_r2_event_for_a_non_slack_source():
     from council_monorepo.events import Event
 
@@ -59,7 +53,6 @@ def test_r2_event_for_a_non_slack_source():
     assert event.type == "tick"
 
 
-@NOT_IMPLEMENTED
 def test_r3_router_delivers_by_source_and_type():
     from council_monorepo.events import Router, Subscription
 
@@ -77,7 +70,6 @@ def test_r3_router_delivers_by_source_and_type():
     assert reactions == []
 
 
-@NOT_IMPLEMENTED
 def test_r3_unmatched_event_is_dropped_without_error():
     from council_monorepo.events import Router, Subscription
 
@@ -90,7 +82,6 @@ def test_r3_unmatched_event_is_dropped_without_error():
     assert received == []
 
 
-@NOT_IMPLEMENTED
 def test_r4_narrowed_subscription_gets_only_matching_events():
     from council_monorepo.events import Router, Subscription
 
@@ -112,7 +103,6 @@ def test_r4_narrowed_subscription_gets_only_matching_events():
     assert in_thread == [match]
 
 
-@NOT_IMPLEMENTED
 def test_r5_new_source_and_type_need_only_a_subscription():
     from council_monorepo.events import Router, Subscription
 

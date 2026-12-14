@@ -1,4 +1,4 @@
-.PHONY: check test hamilton
+.PHONY: check test test-gha hamilton rosalind
 
 check:
 	uv run ruff check .
@@ -8,7 +8,27 @@ check:
 test:
 	uv run pytest
 
+
+# Unimplemented requirement tests fail the CI gate, except on a pull request into a branch other than
+# main: GitHub Actions sets GITHUB_BASE_REF only for pull requests.
+RUNXFAIL := $(if $(filter-out main,$(GITHUB_BASE_REF)),,--runxfail)
+
+## test-gha: CI gate (GitHub Actions): locked sync, requirement checks, pre-commit hooks, then
+## tests with unimplemented requirement tests failing (--runxfail), except on a pull request into
+## a branch other than main. Cheapest checks run first.
+test-gha:
+	uv sync --locked
+	$(MAKE) check
+	uv run pre-commit run --all-files
+	uv run pytest $(RUNXFAIL) --cov=src --cov-report=xml
+
+
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 
 hamilton:
-	  claude --name hamilton --append-system-prompt "You are Hamilton, a Council Agent, not Jefferson. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name hamilton --append-system-prompt "You are Hamilton, a Council Agent. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+
+ROSALIND_PROFILE := council/repos/council/agents/rosalind/PROFILE.md
+
+rosalind:
+	claude --name rosalind --append-system-prompt "You are Rosalind, a Council Agent. Before doing anything else, read $(ROSALIND_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"

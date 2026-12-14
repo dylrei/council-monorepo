@@ -226,7 +226,6 @@ __marimo__/
 .idea
 
 # uv
-uv.lock
 .uv-cache/
 
 # env

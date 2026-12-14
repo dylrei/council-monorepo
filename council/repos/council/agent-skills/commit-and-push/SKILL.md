@@ -44,6 +44,17 @@ git's credential helper. `gh` MUST be given the App's token on each call, e.g.
 issued, or git or `gh` fails to authenticate, the agent MUST stop and tell the Operator, and MUST 
 NOT fall back to other credentials.
 
+## Watching for Approval
+After opening an acceptance PR, or pushing to one, the agent MUST watch the PR in the background 
+until a codeowner approves it, a codeowner requests changes, or the PR is closed or merged. The 
+watch polls the PR about every five minutes and mints a token for each poll, e.g. 
+`GH_TOKEN=$(uv run python scripts/github_app_token.py) gh pr view <number> --json state,reviewDecision,latestReviews`.
+
+When the watch ends, the agent MUST tell the Operator what happened and act on it as 
+`METHODOLOGY.md` requires (e.g. setting `ACTIVE` when a document is Accepted). At the start of a 
+session on a step branch, the agent MUST check that branch's open PR the same way, because an 
+approval can arrive while no session is running.
+
 ## Open Questions
 
 ## Proposals
@@ -98,5 +109,10 @@ NOT fall back to other credentials.
   `make check` and `make test` MUST NOT be committed, so the rule covers commits that change only
   documents. As Author I changed "doesn't" to "don't" to match the plural subject and rewrapped
   lines 19-21. (Q9, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 10:02)
+- Adopted. The new "Watching for Approval" section (line 47) says the agent watches its PR in the
+  background after opening or pushing to it, tells the Operator and acts when a codeowner approves
+  or requests changes or the PR is closed or merged, and checks the branch's open PR at the start
+  of each session on a step branch. (P5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
+  2026-12-14 10:10)
 
 ## Future

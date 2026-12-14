@@ -66,7 +66,8 @@ Design Choices for METHOD, INFRA, and INTR are Accepted and ACTIVE (2026-12-12)
    no listener is connected, not always in order.
 
 ## Plans
-Plans for METHOD, INFRA, and INTR are in REVIEW (`council/artifacts/040_plans/0_1_0-*.md`).
+Plans for METHOD, INFRA, and INTR are Accepted and ACTIVE (2026-12-14)
+(`council/artifacts/040_plans/0_1_0-*.md`).
  - INFRA: T1 Event, Router, Subscription; T2 Slack adapter and await-first-Event.
  - INTR: T1 Slack config and `post`; T2 `await` (after INFRA T2); T3 `record` (after METHOD T1);
    T4 the approval procedure as an agent skill (last).

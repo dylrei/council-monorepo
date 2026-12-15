@@ -14,25 +14,36 @@ Verifies the Accepted Implementation `060_implementation/0_1_0-INFRA.md` against
 Choices `030_design_choices/0_1_0-INFRA.md` (the binding authority), and the Release's Completion
 Criteria, on `agent/0.1.0/verification` at `64a91c4` (tagged `0.1.0-rc.1`). `make check` passes;
 `make test`: 124 passed, no `xfail` markers. Each reviewer assesses on its own
-(`verify-design-choices`).
+(`verify-design-choices`). Hamilton assessed at `2a372f7`; `src/`, `Makefile`, and `pyproject.toml`
+are unchanged since `64a91c4`.
 
 ## Conformance
 | Design Choice | Reviewer | Conforms | Evidence |
 |---|---|---|---|
 | D1 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `src/council_monorepo/events/`; run through uv (`pyproject.toml`, `uv.lock`) and `make test` |
+| D1 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `src/council_monorepo/events/`; `slack_sdk` and `certifi` in `pyproject.toml`; tests run by `make test` (124 passed at `2a372f7`) |
 | D2 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `events/slack.py` `default_client_factory` builds `slack_sdk`'s `SocketModeClient`; INFRA LC1, LC2 pass (2026-12-14) |
+| D2 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `default_client_factory` builds a `SocketModeClient` on a `WebClient` with `ssl_context()`; `events/slack.py` has no HTTP endpoint and does not poll |
 | D3 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `events/__init__.py` `Event(source, type, actor, payload, received_at, raw)`, `Router` delivers by (source, type); `SlackAdapter` is the one adapter; `test_r1`-`test_r5` (`tests/infra/test_t1_event_router.py`) |
+| D3 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `Event` has D3's six fields; `Subscription.matches` checks (source, type), then the optional `where`; `Router.route`. Approval replies are Slack `message` Events narrowed by a Subscription condition, as Requirements INFRA chose, not a separate type; `test_r5_new_source_and_type_need_only_a_subscription` |
 | D4 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `await_first_event` connects, routes, returns the first match or `None`, and closes in `finally` (`events/slack.py`); no listener outlives the call; redelivery routed (`test_r14_redelivered_events_are_routed_in_delivery_order`, LC2) |
+| D4 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `await_first_event` creates the client, Router, and adapter inside the call and closes the client in `finally`; returns `None` on timeout; redelivered Events are routed (`test_r14`); the gap between `post` and connecting relies on redelivery (Implementation ruling, Final) |
 | D5 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | One app; tokens only from `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` (`events/slack.py` `token`); `test_r6_*`; `council/slack.yaml` holds no secrets |
+| D5 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | Tokens are read only by `token()` from the environment; `council/slack.yaml` holds the channel, operators, and approvers only |
 | D6 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `council_monorepo.events` holds Socket Mode, the adapter, Event, and Router; `interaction.py` holds posting and the handle map, and `await` is built on a `Subscription`; the refinement is recorded in `council/projects/BOUNDARIES.md` under `INFRA / INTR` (Q1) |
+| D6 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `BOUNDARIES.md` `INFRA / INTR` holds the refinement; `council_monorepo.events` does not post; `interaction.py` posts (`cmd_post`) and holds the map (`Config.operators`); `cmd_await` builds a `Subscription` |
 | D7 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `SlackAdapter.handle` drops the app's own user ID (from `auth.test`), every subtype except `thread_broadcast` (`KEPT_SUBTYPES`; widened from edits by the Operator, Requirements INFRA Q4), and repeated event IDs; nothing persisted (`test_r9`-`test_r11`, `test_r15_nothing_is_written_to_disk`). It also drops messages with no `user`, which D7 does not name (Implementation ruling, T2) |
+| D7 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `SlackAdapter.convert` drops non-`message` events, every subtype but `thread_broadcast`, and messages whose `user` is missing or is the app's; `handle` drops a repeated `event_id` under a lock; seen IDs live in memory only. Dropping every subtype is wider than D7's "edits" (Requirements INFRA Q4), which conforms |
 
 ## Completion Criteria
 | Criterion | Reviewer | Met | Evidence |
 |---|---|---|---|
 | Agent begins a Council Interaction via Slack to obtain approval for a Release | Rosalind 0.1.0 / Claude Opus 5.5 | not yet testable | Shown for Release 0.1.0 only when its approval is requested; INFRA has no part in posting (D6) |
+| Agent begins a Council Interaction via Slack to obtain approval for a Release | Hamilton 0.1.0 / Claude Opus 5.5 | not yet testable | Agree: only the real 0.1.0 approval shows it; INFRA delivers the reply as an Event with the author's Slack user ID (LC1, LC2) |
 | @dylrei approves Release via Slack | Rosalind 0.1.0 / Claude Opus 5.5 | not yet testable | The reply reaches the agent as an Event carrying @dylrei's Slack user ID (INFRA LC1, LC2; INTR LC4 rehearsal); shown for 0.1.0 only by its real approval |
+| @dylrei approves Release via Slack | Hamilton 0.1.0 / Claude Opus 5.5 | not yet testable | Agree: only the real 0.1.0 approval shows it; INFRA delivers the reply as an Event with the author's Slack user ID (LC1, LC2) |
 | Agent acts on approval and uses established process to complete a Release | Rosalind 0.1.0 / Claude Opus 5.5 | not yet testable | No INFRA part beyond delivering the Confirmation; INTR LC4 completed a test Release |
+| Agent acts on approval and uses established process to complete a Release | Hamilton 0.1.0 / Claude Opus 5.5 | not yet testable | Agree: only the real 0.1.0 approval shows it; INFRA delivers the reply as an Event with the author's Slack user ID (LC1, LC2) |
 
 ## Open Questions
 

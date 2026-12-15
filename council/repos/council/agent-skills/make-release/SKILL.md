@@ -1,7 +1,7 @@
 ---
 name: make-release
 status: REVIEW
-description: Use when deciding whether a Release is complete, to check that every feature the Release identifies, including features added or removed during development, has been implemented.
+description: Use when a Release's Implementation is Approved, to check that every feature the Release identifies, including features added or dropped during development, has been implemented, and if so to tag the commit as a release candidate.
 ---
 
 # Make Release Skill
@@ -9,7 +9,14 @@ A Council Agent uses this skill to determine whether every feature identified fo
 been implemented. A Release's scope can change while it is developed: later steps can add features
 the Release document did not list, and Operators can drop or defer listed ones. The skill builds
 the Release's current feature list from every step's documents, then checks each feature against
-the Implementation.
+the Implementation. If every feature has been implemented, the agent tags the commit as a release
+candidate.
+
+## When It Runs
+The skill runs when the Release's Implementation is Approved: a codeowner approves the
+Implementation step's acceptance PR. The agent that watches that PR (`commit-and-push`, "Watching
+for Approval"), which holds the Author Role for the Implementation step, runs it as part of acting
+on the approval. It checks the approved commit, the head of `agent/<release-tag>/implementation`.
 
 ## Inputs
 For the Release (`<release-tag>`), the agent reads:
@@ -45,36 +52,56 @@ A feature is implemented when all of these hold:
 A dropped feature needs no implementation, but its decision MUST be recorded.
 
 ## Recording the Result
-The agent records a "Feature Coverage" table in the Release working copy:
+The agent records a "Feature Coverage" table in the "Release Candidate" section of the Release
+working copy:
 
 | Feature | Origin | Decided by | Traces to | Implemented | Evidence |
 |---|---|---|---|---|---|
 | <feature> | listed / added / dropped | <Discussion entry or document> | D<n>, T<n>, R<n> | yes / no / n/a | <tests, ledger lines, live checks> |
 
-The Release is complete when every feature is either implemented or a decided drop, and no
-feature is left not decided. The agent then tells the Operator the result, listing every feature
-that is not implemented or not decided.
+The agent also updates the working copy's "Included Work", so that the Release's record shows
+what it delivered:
+ - an added feature is added under its Project, followed by "(added in <step>; <decision>)"
+ - a dropped feature is struck through (`~~<feature>~~`), followed by "(dropped in <step>;
+   <decision>)"
+
+where `<decision>` points to the Discussion entry or document that records the Operator's
+decision. Features not decided are not changed until the Operator decides them.
+
+All release-related work has been implemented when every feature is either implemented or a
+decided drop, and no feature is left not decided.
+
+## Tagging the Release Candidate
+If all release-related work has been implemented, the agent tags the approved commit as a release
+candidate and pushes the tag:
+ 1. `git fetch --tags origin`
+ 2. Find the highest existing `<release-tag>-rc.<n>` tag; the new serial is `n + 1`, or `1` if
+    there is none.
+ 3. `git tag -a <release-tag>-rc.<serial> -m "Release candidate <release-tag>-rc.<serial>"
+    <approved-commit>`
+ 4. `git push origin <release-tag>-rc.<serial>`
+
+The agent then tells the Operator the tag it created.
+
+If any feature is not implemented or not decided, the agent MUST NOT tag. It tells the Operator
+the result, listing every feature that is not implemented or not decided.
 
 ## Open Questions
-- **Q1** [UPSTREAM] Which step runs this skill, and with which role? The Release Candidate step
-  ("establishing whether all release-related work has been merged", `METHODOLOGY.md`) fits, but
-  it has no branch, documents, or roles in `council/ROLES.md` yet. Before Verification is another
-  option, or as a precondition of `release-approval`. (@dylrei :: Jefferson 0.1.0 / Claude Opus
-  5.5 2026-12-14 20:41)
-- **Q2** [DOWNSTREAM] Where does "Feature Coverage" go: the Release working copy's "Release
-  Candidate" section, or a document of its own? Writing to the Release working copy needs the
-  Author Role on it (`council/ROLES.md`). (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14
-  20:41)
-- **Q3** [CLARIFY] Should the Release working copy's "Included Work" be updated to add the added
-  features and strike the dropped ones, so that the record in `council/releases/` shows what the
-  Release delivered, or does "Feature Coverage" alone record the change? (@dylrei :: Jefferson
-  0.1.0 / Claude Opus 5.5 2026-12-14 20:41)
-- **Q4** [OTHER] The name `make-release` is close to `make complete-release`, which tags the
-  Release and is a different action. Should the skill be named for what it does (e.g.
-  `release-coverage`)? (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:41)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: the skill runs when Implementation is Approved, and if all
+  release-related work has been implemented, the commit is tagged `<release>-rc.<serial_id>`. The
+  new "When It Runs" section has the Implementation PR's watching agent run it on the approved
+  commit, and "Tagging the Release Candidate" creates and pushes the next `-rc.<n>` tag. Pushing a
+  tag needs a grant (P7 in `council/ROLES.md`). (Q1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:55)
+- Resolved by content update, as the Operator decided in session. "Recording the Result" puts
+  the "Feature Coverage" table in the Release working copy's "Release Candidate" section. (Q2,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Resolved by content update, as the Operator decided in session. "Recording the Result" now
+  updates "Included Work": added features are added with "(added in <step>; <decision>)", and
+  dropped ones are struck through with "(dropped in <step>; <decision>)". (Q3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Resolved by the Operator in session: the skill keeps the name `make-release`. (Q4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
 
 ## Future

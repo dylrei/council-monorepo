@@ -258,6 +258,8 @@ Implementation documents are created by a Council Agent during the Implementatio
 
 Implementations are added to `060_implementation/` in the `agent/<release-tag>/implementation` branch.
 
+When the Implementation step's acceptance PR is Approved, the Council Agent that holds the Author Role for the step checks that every feature of the Release, including features added or dropped during development, has been implemented (`make-release` skill). If so, it tags the approved commit as a release candidate, `<release-tag>-rc.<serial>`.
+
 ### Verification
 
 A Verification document exists to propose, discuss, refine, plan, and memorialize verification activities and choices necessary to establish the Implementation fulfills the Design Choices for the indicated Project in the indicated Release.
@@ -378,6 +380,9 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   from the Release's "Validation" section and defaults to UAT, and in UAT the Validation Author
   writes and walks an Operator through the test (`user-acceptance-testing`), committing and pushing
   when it has passed and `make check` passes. (P11, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. Under "Mechanics" → "Implementation", when the Implementation PR is Approved, the
+  step's Author runs `make-release` and, if every feature has been implemented, tags the approved
+  commit `<release-tag>-rc.<serial>`. (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

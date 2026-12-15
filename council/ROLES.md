@@ -88,9 +88,11 @@ changed file in the working tree, including files on which they hold only the Re
 Operator's edits). 
 An agent that holds the Author Role for a step MAY create and push that step's branch, 
 `agent/<release-tag>/<step>`, as the `start-step` skill describes. It MUST NOT create or push any 
-other branch, except prototype branches in the Design Choices step. An agent with only the Read 
-Role on every changed file MUST NOT commit, push, or open a pull request. Agents MUST NOT push to 
-`main`.
+other branch, except prototype branches in the Design Choices step. An agent that holds the 
+Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
+`<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
+delete, or push any other tag. An agent with only the Read Role on every changed file MUST NOT 
+commit, push, or open a pull request. Agents MUST NOT push to `main`.
 
 ## Special Roles
 Two Council Agents have special roles: Jefferson and Enoch.
@@ -233,6 +235,9 @@ Except as configured above, you have Read Role on all files you are permitted to
 - Adopted. After the step grants, the Verification step's Review Role agents hold the Author
   Role on that Release's Verification documents and on the Release working copy's Verification
   section, and MAY create the step branch and the Verification documents. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. "Git Access" now lets the Implementation step's Author create and push an annotated
+  `<release-tag>-rc.<serial>` tag as `make-release` describes, and agents MUST NOT create, move,
+  delete, or push any other tag. (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

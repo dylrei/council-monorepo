@@ -208,8 +208,16 @@ def cmd_await(args: argparse.Namespace, ctx: Context) -> tuple[int, dict[str, An
             and float(payload.get("ts") or 0) > after
         )
 
+    def earlier_replies() -> list[dict[str, Any]]:
+        # Replies posted between the agent's latest message and the connection (R8).
+        return [
+            {"channel": channel, **m} for m in thread_messages(ctx.web, channel, thread)
+        ]
+
     subscription = Subscription("slack", "message", where=in_request_thread)
-    kwargs = {"client_factory": ctx.client_factory} if ctx.client_factory else {}
+    kwargs: dict[str, Any] = {"backlog": earlier_replies}
+    if ctx.client_factory:
+        kwargs["client_factory"] = ctx.client_factory
     try:
         event = slack_events.await_first_event(subscription, args.timeout, **kwargs)
     except slack_events.MissingTokenError as error:

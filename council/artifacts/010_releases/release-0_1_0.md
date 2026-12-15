@@ -17,6 +17,9 @@ description: >-
 ### METHOD
  - Establish a process for completing a Release
  - Establish a process for approving the completion of a Release step
+ - ~~The agent that obtains the Confirmation completes the Release, under a grant the Operator
+   adds to `council/ROLES.md` (METHOD D2)~~ (dropped in Design Choices; tabled by the Operator in
+   session 2026-12-11 15:51, `030_design_choices/0_1_0-METHOD.md` Future Q1)
 
 ### INFRA
  - Establish a capability for receiving and routing events
@@ -116,6 +119,22 @@ passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).
 ## Verification
 
 ## Release Candidate
+`make-release` was run on the approved Implementation, the head of `agent/0.1.0/implementation`
+(`64a91c4`), and tagged it `0.1.0-rc.1` (2026-12-14). Every feature is implemented or a decided
+drop. INTR T4's completion is its LC4 ledger line, as the Operator decided (Q1).
+
+### Feature Coverage
+| Feature | Origin | Decided by | Traces to | Implemented | Evidence |
+|---|---|---|---|---|---|
+| METHOD: a process for completing a Release | listed | Release document | METHOD D1, D3-D7; METHOD T1-T3; METHOD R1-R12 | yes | `make test` 124 passed, no `xfail` markers (`tests/method/`); METHOD ledger T1, T2, T3 complete; INTR LC4 completed test Release 9.9.9 |
+| METHOD: a process for approving the completion of a step | listed | Release document; Intent METHOD ("written, not built") | METHOD D8; no ticket (Plans METHOD Context) | yes (written) | `030_design_choices/0_1_0-METHOD.md` D8 |
+| METHOD: the agent completes the Release under an Operator-added grant | dropped | Operator, in session 2026-12-11 15:51 (`030_design_choices/0_1_0-METHOD.md` Future Q1) | METHOD D2 | n/a | — |
+| INFRA: a capability for receiving and routing events | listed | Release document | INFRA D1-D7; INFRA T1-T2; INFRA R1-R15 | yes | `tests/infra/` pass; INFRA ledger T1, T2 complete; INFRA LC1, LC2 pass (2026-12-14, @dylrei) |
+| INFRA: approval events first, not constrained to them | listed | Release document | INFRA D3, D4; INFRA T1; INFRA R2, R4, R5 | yes | `test_r2_event_for_a_non_slack_source`, `test_r5_new_source_and_type_need_only_a_subscription` |
+| INTR: Slack Interaction Mechanic | listed | Release document | INTR D1-D9; INTR T1-T4; INTR R1-R16 | yes (T4 by its LC4 ledger line, Q1) | `tests/intr/` pass; INTR ledger T1, T2, T3 complete; INTR LC1-LC4 pass (2026-12-14, @dylrei) |
+| Completion Criterion: agent begins a Council Interaction via Slack to obtain approval | listed | Release document | INTR D3, D8; INTR T1, T4; INTR R4-R6, R15 | yes | INTR LC1, LC4 |
+| Completion Criterion: @dylrei approves the Release via Slack | listed | Release document | INTR D2, D4, D7; INTR T2, T4; INTR R7-R10, R16 | yes | INTR LC2, LC4 |
+| Completion Criterion: agent acts on approval and completes the Release | listed | Release document | METHOD D1, D6, D7, INTR D4; METHOD T3, INTR T4; METHOD R6-R12, INTR R16 | yes | INTR LC4 runs 1-2 |
 
 ## Validation
 
@@ -126,5 +145,8 @@ passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: the INTR ledger's LC4 line counts as T4's completion, so
+  `0.1.0-rc.1` stands. Release Candidate and Feature Coverage updated. (Q1, @dylrei :: Rosalind
+  0.1.0 / Claude Opus 5.5 2026-12-14 21:09)
 
 ## Future

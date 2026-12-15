@@ -64,7 +64,7 @@ agents re-assess the affected Design Choices.
 When no Verification document for the Release has an Open Question, the agent commits and pushes
 with `commit-and-push` and awaits codeowner approval.
 
-When the PR is Accepted, the agent that watches it sets each Verification document to `ACTIVE`,
+When the PR is Accepted, the agent that watches it sets each Verification document to `WIP`,
 records the outcome in the Release working copy's "Verification" section, and sets the Release
 working copy to `TESTING` (`METHODOLOGY.md`).
 

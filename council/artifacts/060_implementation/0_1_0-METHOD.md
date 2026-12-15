@@ -1,6 +1,6 @@
 ---
 name: 0_1_0-METHOD
-status: ACTIVE
+status: WIP
 project: METHOD
 release: 0.1.0
 description: >-

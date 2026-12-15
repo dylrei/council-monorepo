@@ -68,7 +68,7 @@ def test_r9_only_the_status_value_changes(repo):
     assert repo.read(WORKING_COPY) == with_status(working_copy, "TESTING", "RELEASED")
     assert repo.read(PLAN) == with_status(working_copy, "TESTING", "RELEASED")
     for path, text in steps.items():
-        assert repo.read(path) == with_status(text, "ACTIVE", "COMPLETED"), path
+        assert repo.read(path) == with_status(text, "WIP", "COMPLETED"), path
 
 
 def test_r10_one_commit_then_an_annotated_tag(repo):

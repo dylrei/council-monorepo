@@ -15,12 +15,18 @@ EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 HANDLE_RE = re.compile(r"@[A-Za-z0-9_]+")
+STEPS = (
+    "rc|intent|design_choices|plans|requirements|implementation|verification|validation"
+    "|prototype-[a-z0-9-]+"
+)
+BRANCH_RE = re.compile(rf"agent/[^/\s]+/(?:{STEPS})")
 PROFILE_KEYS = ("name", "display-name", "version")
 STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
-STEP_STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "COMPLETED", "AGENT-IGNORE")
+STEP_STATUSES = ("DRAFT", "REVIEW", "WIP", "COMPLETED", "AGENT-IGNORE")
 RELEASE_DIRS = (Path("council/releases"), Path("council/artifacts/010_releases"))
 RELEASED_DIR = Path("council/releases/released")
+TASKS_DIR = Path("council/artifacts/000_tasks")
 STEP_DIRS = tuple(
     Path("council/artifacts") / name
     for name in (
@@ -58,7 +64,7 @@ def read_frontmatter(path: Path) -> dict | None:
 
 def allowed_statuses(rel: Path) -> tuple[str, ...]:
     """Return the statuses FRAMEWORK.md "Status" allows for a file's location."""
-    if RELEASED_DIR in rel.parents:
+    if RELEASED_DIR in rel.parents or TASKS_DIR in rel.parents:
         return STEP_STATUSES
     if any(d in rel.parents for d in RELEASE_DIRS):
         return RELEASE_STATUSES
@@ -147,6 +153,14 @@ def check_owner(rel: Path, data: dict, agents: set[str]) -> list[str]:
     return errors
 
 
+def check_task(rel: Path, data: dict) -> list[str]:
+    """Apply FRAMEWORK.md "Frontmatter" rules to a Task's `branch` key."""
+    branch = data.get("branch")
+    if not isinstance(branch, str) or not BRANCH_RE.fullmatch(branch):
+        return [f"{rel}: `branch` is {branch!r}, must be `agent/<release-tag>/<step>`"]
+    return []
+
+
 def validate(root: Path) -> list[str]:
     """Return a list of problems found under root."""
     errors = []
@@ -169,6 +183,8 @@ def validate(root: Path) -> list[str]:
             continue
         errors += check_status(rel, data)
         errors += check_owner(rel, data, agents)
+        if TASKS_DIR in rel.parents:
+            errors += check_task(rel, data)
         if path.name == "SKILL.md" and SKILLS_DIR in rel.parents:
             errors += check_skill(rel, data)
         elif path.name == "PROFILE.md" and AGENTS_DIR in rel.parents:

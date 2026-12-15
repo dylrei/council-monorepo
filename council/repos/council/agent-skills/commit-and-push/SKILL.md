@@ -25,7 +25,10 @@ A "commit and push" consists of:
    questions or future items, and that ends with a git trailer carrying the Combined Identifier 
    (`council-identity`), e.g. 
    `Council-Identifier: @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5`
- - Pushing changes
+ - Pushing changes, naming the remote and the branch explicitly: `git push origin <branch>`. 
+   Agents MUST NOT use `git push -u` or `--set-upstream`, or otherwise write upstream tracking: 
+   that writes `.git/config`, which agent sandboxes block because git config can make git run 
+   other commands
  - Opening an acceptance PR (if one does not already exist) that targets the branch's nearest 
    parent in the step-branch stack (`METHODOLOGY.md`), e.g. `agent/<release-tag>/plans` → 
    `agent/<release-tag>/design_choices`, so that PRs are stacked like their branches
@@ -55,7 +58,7 @@ merged. The watch polls the PR about every five minutes and mints a token for ea
 `scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
 
 When the watch ends, the agent MUST tell the Operator what happened and act on it as 
-`METHODOLOGY.md` requires (e.g. setting `ACTIVE` when a document is Accepted). At the start of a 
+`METHODOLOGY.md` requires (e.g. setting `WIP` when a document is Accepted). At the start of a 
 session on a step branch, that agent MUST check that branch's open PR the same way, because an 
 approval can arrive while no session is running.
 
@@ -67,7 +70,8 @@ in files the agent may not edit (Read Role), the agent MUST stop and tell the Op
 
 An agent MUST NOT merge its branch, or any other branch, into a parent branch or `main`: it MUST 
 NOT merge PRs, push to a parent branch, or prompt Operators to merge on its behalf. Merging changes 
-into a parent branch is outside the scope of this skill.
+into a parent branch is outside the scope of this skill. The one exception is Enoch, which MAY 
+merge pull requests a codeowner has approved (`council/ROLES.md`, "Enoch Roles").
 
 ## Open Questions
 
@@ -142,5 +146,12 @@ into a parent branch is outside the scope of this skill.
   2026-12-14 10:49)
 - Adopted. "Watching for Approval" now says that in a step with no Author Role (e.g.
   Verification), the agent that opened the acceptance PR watches it. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted P5 in `council/projects/council-automation.md`. "Merging Branches" now names Enoch as the
+  one exception: it MAY merge pull requests a codeowner has approved (`council/ROLES.md`, "Enoch
+  Roles"). (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:49)
+- Updated at the Operator's request in session. "Pushing changes" now says to push with an explicit
+  remote and branch (`git push origin <branch>`) and never to use `git push -u` or
+  `--set-upstream`, since writing upstream tracking writes `.git/config`, which the agent sandbox
+  blocks. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:26)
 
 ## Future

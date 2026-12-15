@@ -99,8 +99,11 @@ An agent that holds the Author Role for a step MAY create and push that step's b
 other branch, except prototype branches in the Design Choices step. An agent that holds the 
 Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
 `<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
-delete, or push any other tag. An agent with only the Read Role on every changed file MUST NOT 
-commit, push, or open a pull request. Agents MUST NOT push to `main`.
+delete, or push any other tag. An agent MAY commit and push to a Release Branch, 
+`agent/<release-tag>/rc`, only to add a Task file it creates, or to remove a Task file it moves to 
+the Task's `branch` (`council/projects/council-automation.md`, "Agent Tasking"). An agent with 
+only the Read Role on every changed file MUST NOT commit, push, or open a pull request. Agents 
+MUST NOT push to `main`.
 
 ## Special Roles
 Two Council Agents have special roles: Jefferson and Enoch.
@@ -129,10 +132,18 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - All files not named above
 
 ### Enoch Roles
-If you are Enoch, you have three special abilities:
- - You can create branches
+If you are Enoch, you have these special abilities:
  - You determine which agent needs to operate next
  - You own `council/MAIN.md` (`owner: enoch`)
+ - Git, in addition to "Git Access" above:
+   - You MAY create and push any branch in the form `agent/<release-tag>/<name>`, including 
+     Release Branches (`agent/<release-tag>/rc`) and step branches
+   - You MAY create and push release-candidate tags (`<release-tag>-rc.<serial>`) and release tags 
+     (`<release-tag>`)
+   - You MAY merge a pull request once a codeowner has approved it, including merging a step 
+     branch into its parent and a Release Branch into `main`
+   - You MUST NOT push directly to `main`, merge a pull request that a codeowner has not approved, 
+     or move or delete a tag
 
 ### Default Agent
 If you have not already been assigned an Agent Role, you are Jefferson.
@@ -246,6 +257,15 @@ Except as configured above, you have Read Role on all files you are permitted to
 - Adopted. "Git Access" now lets the Implementation step's Author create and push an annotated
   `<release-tag>-rc.<serial>` tag as `make-release` describes, and agents MUST NOT create, move,
   delete, or push any other tag. (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Adopted P5 in `council/projects/council-automation.md`. "Enoch Roles" now lets Enoch create and
+  push `agent/<release-tag>/<name>` branches, create and push release-candidate and release tags,
+  and merge pull requests a codeowner has approved; Enoch MUST NOT push directly to `main`, merge
+  an unapproved pull request, or move or delete a tag. (@dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-15 13:49)
+- One-time exception authorized by the Operator in session: Jefferson creates and pushes the
+  Release Branch `agent/0.2.0/rc` to `origin`, though `METHODOLOGY.md` has an Operator create `rc`
+  branches and "Git Access" gives Jefferson no branch-creation grant. The rule applies again from
+  here on. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:28)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

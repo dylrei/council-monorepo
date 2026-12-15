@@ -187,7 +187,7 @@ Release documents contain several blank sections when created, which will hold s
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 
-Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by a Council Agent when Design Choices step is started, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
+Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
 
 With regard to annotation, WIP and TESTING have the same meaning as REVIEW; RELEASED has the same meaning as ACTIVE. In the future, these statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
@@ -222,11 +222,13 @@ Intent documents are added to `020_intent/` in the `agent/<release-tag>/intent` 
 
 There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins.
 
-The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> ACTIVE -> COMPLETED. 
+The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
-DRAFT and REVIEW statuses are set by Operator and ACTIVE status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
+DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
 
-With regard to annotation, COMPLETED has the same meaning as ACTIVE. In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
+When a Council Operator decides that scope added to a Release is new work to be integrated with existing Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing step document of that Release from WIP to REVIEW: all existing Release work is no longer approved. No special process is needed to integrate the new work: reviews are conducted again as the most-upstream scope passes into each step, integrating with (and updating) everything that came before. Downstream work does not advance until every step document upstream of it is WIP again. The Release returns to WIP the usual way.
+
+With regard to annotation, WIP and COMPLETED step documents are treated as ACTIVE (`council-annotation`). In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
 ### Design Choices
 
@@ -389,6 +391,16 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   features unrelated to the Completion Criteria are added after a Validation has passed, an
   Operator MAY waive further Validation testing, recorded in the Validation document; otherwise
   Validation is performed again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+- Adopted P13 in `council/projects/council-automation.md`. Line 190 now says Enoch sets a Release
+  to `WIP` when a Council Operator finalizes it, before the Intent step, instead of a Council Agent
+  setting it when Design Choices starts. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  13:53)
+- Adopted P8 in `council/projects/council-automation.md`. Step documents now follow DRAFT -> REVIEW
+  -> WIP -> COMPLETED (line 225), with WIP set when a document is Accepted. A new paragraph says
+  that when an Operator marks new work by setting the Release to a status other than WIP or
+  TESTING, Enoch sets every existing step document of the Release to REVIEW, reviews are conducted
+  again as the most-upstream scope reaches each step, and downstream work waits until everything
+  upstream of it is WIP again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

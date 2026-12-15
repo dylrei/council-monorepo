@@ -32,6 +32,9 @@ contradictions are identified:
    existing Methodology are encountered and add a Proposal instead.
  - Where there are questions that relate to understanding or disambiguating intent, add Open 
    Questions as usual.
+ - For **this project only** when intent is refined (e.g. by answering a question or rejecting a 
+   proposal), don't record that in Discussion only - add a proposal to make that intention more 
+   obvious in the content being reviewed.
 
 ## Features Needed
 ### Devcontainer
@@ -57,10 +60,21 @@ contradictions are identified:
 ### Agent Tasking
  - Define a "Task" artifact that is created by an Operator or agent (owner), assigned to a specific 
    agent (author) and reviewable by one or more agents (reviewers). 
- - Task frontmatter should include `owner` (str), `author` (str), and `reviewers` (array of str).
+ - Task frontmatter should include `owner` (str), `author` (str), `reviewers` (array of str), and 
+   `branch` (str): the branch where the Task's work is done, e.g. 
+   `agent/<release-tag>/implementation`.
+ - A Task's `owner`, `author`, and `reviewers` pertain only to the Task file itself and to who is 
+   notified, informed, or prompted with next steps. A Task grants no other role or permission, 
+   through its frontmatter or its content. An agent that lacks the role or permission to do a 
+   Task's work MUST report that failure (e.g. to the Task's `owner`, as it reports review results).
+ - Every Task belongs to a Release. Work that does not concern a Release is done in CLI sessions 
+   that do not create Tasks.
  - Task artifacts are added to `council/artifacts/000_tasks/<author-name>/`
    - The Task artifact file name is in the form: `<release-tag>-<task-identifier>`
-   - When a Task is created:
+   - When a Task is created, it is committed and pushed to the Release Branch, 
+     `agent/<release-tag>/rc`, so that any session can discover it there without checking that 
+     branch out (e.g. `git fetch`, then `git ls-tree origin/agent/<release-tag>/rc 
+     council/artifacts/000_tasks/<author-name>/`). Also:
      - Agent Code is determined by the `agent-code` setting in the agent `PROFILE.md` or (if 
        none exists) by using the first three letters of the agent's name. If two agents have the 
        same first three letters (e.g., Hamilton and Hambone) and neither has an agent-code 
@@ -71,9 +85,15 @@ contradictions are identified:
    - When a Task is first reviewed by the Author agent:
      - Task Identifier is updated to `<agent-code>-T<serial-identifier>`
      - Task file name is changed accordingly
+     - The Task is removed from the Release Branch and added, under its new name, to the branch 
+       its `branch` key names. All later edits and status changes happen on that branch. When 
+       that branch is merged up into the Release Branch, the Task arrives there under its new 
+       name.
+ - For now, Enoch runs one agent session at a time, so two agents do not push Tasks to the 
+   Release Branch at once.
  - Task serial identifiers are not repeated for a given agent, but the name numbers MAY be used 
    for different agents, e.g.: HAM-T10 and ENO-T10 are fine
- - Task artifacts follow a DRAFT -> REVIEW -> ACTIVE -> COMPLETED workflow as follows:
+ - Task artifacts follow a DRAFT -> REVIEW -> WIP -> COMPLETED workflow as follows:
    - Owner (Operator or Agent) creates a Task with status DRAFT
    - Author discovers (or is instructed to look at) new DRAFT Task, sets its status to REVIEW and 
      reviews the document, adding annotations as normal. When review is completed, it notifies 
@@ -89,7 +109,7 @@ contradictions are identified:
      and instructs Author agent how to proceed. In the case of an agent owner, such instructions 
      will take the form of an additional DRAFT Task. Author agent reviews new instructions and 
      asks new questions as-needed, notifying owner of new questions/proposals as before.
-   - When Author is able to proceed on a Task, its status is set to ACTIVE and work begins. 
+   - When Author is able to proceed on a Task, its status is set to WIP and work begins. 
    - When Author has completed the work described by a Task and there are no Open Questions or 
      Proposals, author sets Task `status` COMPLETED.
    - Once a Task has been set to COMPLETED, no agent may modify it.
@@ -100,19 +120,44 @@ Enoch is the agent that conducts work orchestration. Enoch's primary responsibil
  - Branch creation and management, including:
    - Creating branches
    - Tagging branches (rc and release)
-   - Merging PRs
- - Determining work capacity (e.g., checking if tokens available before starting work)
+   - Merging PRs, once a codeowner has approved them; Enoch never pushes directly to `main`
+ - Determining work capacity: Enoch is started by a launcher that checks Claude usage for the 
+   current period and asks the Operator for permission when usage is above 95%
  - Prompting agents to do specific work (e.g., creating Tasks for Review Role agents to conduct 
    Verification on an rc) and report back directly
- - Prompting agents to advance general work - review all DRAFT / REVIEW / ACTIVE Task artifacts 
+ - Prompting agents to advance general work - review all DRAFT / REVIEW / WIP Task artifacts 
    and advance work in each until further input or external action is needed
+
+### Usage Check
+Claude Code gives plan usage only to a running session: its statusline command receives 
+`rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. 
+No CLI command or API reports it to a script before launch. So:
+ - A statusline script (`scripts/usage-cache`), set in every devcontainer's Claude settings, writes 
+   the `rate_limits` object and the time to a usage cache file for that Claude login (e.g. 
+   `$COUNCIL_USAGE_CACHE`), at no token cost
+ - A launcher (`scripts/launch-agent <agent>`, used by `make enoch` and by Dispatch) reads the cache 
+   and takes the highest `used_percentage` among windows whose `resets_at` has not passed
+ - Above 95%, the launcher asks the Operator for permission before starting: at the terminal when 
+   there is one, otherwise in Slack with INTR's `post` and `await`. A refusal or no reply means the 
+   agent does not start
+ - With no cache, or only expired windows, the launcher starts the agent: the session's first 
+   response refreshes the cache, and a session that hits its limit stops with a usage-limit error
+ - The cache is only as fresh as the last session's statusline update; check whether headless 
+   (`claude -p`) sessions update it
 
 ### Slack Listener and Dispatch
 Update the Slack "Listener" to make it robust and long-running. 
  - Run Listener as a long-running process, not in an agent session
- - Run Dispatch as a long-running process (MCP service?), not in an agent session
- - Launch Listener and Dispatch with devcontainer startup
- - Implement a "health" endpoint for both and restart either if they fail 
+ - Run exactly one Listener, in its own container (or one designated container), not one per 
+   devcontainer: Slack Socket Mode spreads events across open connections, so each event would 
+   reach only one of several Listeners
+ - Run Dispatch as a plain long-running process, not in an agent session and not as an MCP 
+   service: agents call MCP servers, while Dispatch starts agents, as headless sessions 
+   (`claude -p`) in a devcontainer
+ - Launch Listener and Dispatch when the devcontainers are started (e.g. as services in the same 
+   docker-compose file)
+ - Give both a health check, and restart either if it fails, using the container runtime's 
+   health check and restart policy
 
 ### Build Workflow
  - Operator creates Project document(s) in `council/projects`
@@ -120,7 +165,7 @@ Update the Slack "Listener" to make it robust and long-running.
  - Enoch proposes how to add/update Release document(s)
  - Operator acts on proposals
  - Operator and Enoch refine Release documents
- - Release documents are finalized (set ACTIVE)
+ - Operator finalizes Release documents, and Enoch sets their status to WIP
  - Enoch tracks progress of methodology steps taken on Releases and creates Tasks to prompt 
    Author and Reviewer agents to take needed action for each open step
 
@@ -131,6 +176,16 @@ Update the Slack "Listener" to make it robust and long-running.
    - Enoch should limit/de-prioritize any downstream work on the Release
    - Enoch should prioritize work necessary to allow work on the new scope to "catch up" to the 
      existing state of work.
+ - When an Operator decides that the new scope is new work to be integrated with existing 
+   Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release 
+   document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing 
+   step document of the Release from WIP to REVIEW: all existing Release work is no longer 
+   approved
+ - No special process is needed to integrate new assumptions: reviews are conducted again as the 
+   most-upstream scope passes into each step, integrating with (and updating) everything that came 
+   before
+ - The Release and each step document return to WIP the usual way. Downstream work continues once 
+   every step document upstream of it is WIP again
  - It's conceivable that there could be boluses of work underway for a given Release at several 
    different steps at once. The general process is:
    - Don't continue "downstream" work if "upstream" work is in progress
@@ -165,59 +220,6 @@ Update the Slack "Listener" to make it robust and long-running.
 ## Open Questions
 
 ## Proposals
-- **P2** Give Tasks their own status rules: a row in `FRAMEWORK.md` "Status" for
-  `council/artifacts/000_tasks/` (`DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE`), and
-  let agents set the Task statuses as lines 76-95 describe. Today agents set only the statuses
-  `METHODOLOGY.md` assigns and create files at `REVIEW` (`FRAMEWORK.md` "Status"). (@dylrei ::
-  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 12:08)
-- **P3** Give a Task's `author` and `reviewers` roles on the work the Task describes, not only on
-  the Task file (which P1 covers): e.g. the Author Role on the files the Task names, or on its
-  step's files, in `council/ROLES.md`. Roles now come only from the branch name and named grants,
-  so a Task assignment gives no role on the files the work changes. (@dylrei :: Jefferson 0.1.0 /
-  Claude Opus 5.5 2026-12-15 13:18)
-- **P4** Keep Tasks in one place all sessions share, e.g. a dedicated `agent/tasks` branch or
-  `main`, with `commit-and-push` rules for it. A Task committed on a step branch is invisible to
-  sessions on other branches and devcontainers, so discovery (line 78) fails. (@dylrei :: Jefferson
-  0.1.0 / Claude Opus 5.5 2026-12-15 12:08)
-- **P5** Give Enoch the Git grants its role needs (lines 100-103): creating branches and tags beyond
-  the current step and release-candidate rules, and merging approved PRs, as carve-outs in
-  `council/ROLES.md` "Git Access" and `commit-and-push` "Merging Branches", which now forbid agents
-  from merging PRs or into parent branches. Merging to `main` still needs codeowner approval under
-  the branch ruleset. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 12:08)
-- **P6** Use a Release status for "finalized" (line 123). Releases have no `ACTIVE` status
-  (`DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`); either add one, or define finalized as an
-  existing value (e.g. Accepted `REVIEW`, before `WIP`). (@dylrei :: Jefferson 0.1.0 / Claude Opus
-  5.5 2026-12-15 12:08)
-- **P7** Run exactly one Listener (lines 111-114), in its own container or a designated one, not one
-  per devcontainer: Slack Socket Mode spreads events across open connections, so each event reaches
-  only one of several Listeners. Run Dispatch as a plain long-running process that starts headless
-  agent sessions (`claude -p`) in a devcontainer, rather than an MCP service (agents call MCP
-  servers; Dispatch starts agents), and use the container runtime's health check and restart policy
-  for line 115. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 12:08)
-- **P8** Support revising Accepted documents and naming boluses (lines 127-159). Stacked branches
-  already carry new upstream work down, but a step document is `ACTIVE` once Accepted and cannot be
-  revised (`METHODOLOGY.md` Q6). Define how an `ACTIVE` document is reopened (or a new document per
-  bolus, e.g. a suffix), and how Enoch identifies a bolus and knows when two have merged. (@dylrei
-  :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 12:08)
-- **P9** Check Claude usage before starting Enoch (line 104). Claude Code gives plan usage only to
-  a running session: its statusline command receives `rate_limits.five_hour` and
-  `rate_limits.seven_day`, each with `used_percentage` and `resets_at`
-  (code.claude.com/docs/en/statusline); no CLI command or API reports it to a script before launch.
-  So:
-  - A statusline script (`scripts/usage-cache`), set in every devcontainer's Claude settings,
-    writes the `rate_limits` object and the time to a usage cache file for that Claude login (e.g.
-    `$COUNCIL_USAGE_CACHE`), at no token cost.
-  - A launcher (`scripts/launch-agent enoch`, used by `make enoch` and by Dispatch) reads the cache
-    and takes the highest `used_percentage` among windows whose `resets_at` has not passed.
-  - Above 95%, the launcher asks the Operator for permission before starting: at the terminal when
-    there is one, otherwise in Slack with INTR's `post` and `await`. A refusal or no reply means
-    Enoch does not start.
-  - With no cache, or only expired windows, the launcher starts Enoch: the session's first response
-    refreshes the cache, and a session that hits its limit stops with a usage-limit error anyway.
-  - Limits: the data is only as fresh as the last session's statusline update, and whether headless
-    (`claude -p`) sessions update it is not documented. The same launcher can guard every agent,
-    not only Enoch. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:10)
-
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
   file name prefix (line 62) always applies. Work that does not concern a Release is done in CLI
@@ -239,5 +241,70 @@ Update the Slack "Listener" to make it robust and long-running.
   it; files without `owner` follow `council/ROLES.md`. Changed: `COUNCIL.md`, `council/ROLES.md`
   "Owned Files", `FRAMEWORK.md` "Frontmatter", `council-annotation`, and the frontmatter
   validation, with tests. (P1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:22)
+- Adopted. `FRAMEWORK.md` "Status" keeps the default that agents MUST NOT change a status and adds
+  the Task cases: Tasks in `council/artifacts/000_tasks/` use the step-document statuses; an agent
+  owner creates a Task at `DRAFT`; the `author` moves it to `REVIEW`, `ACTIVE`, and `COMPLETED`;
+  and no agent changes a `COMPLETED` Task, even with the Owner Role. The frontmatter validation
+  matches, with a test. (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:27)
+- Rejected by the Operator in session. A Task's `owner`, `author`, and `reviewers` pertain only to
+  the Task file itself and to who is notified, informed, or prompted with next steps; a Task grants
+  no other role or permission, in its frontmatter or its content. An agent that lacks the role or
+  permission to do a Task's work reports that failure. (P3, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 13:31)
+- Adopted. "Agent Tasking" (line 69) now says every Task belongs to a Release, and work that does
+  not concern a Release is done in CLI sessions that do not create Tasks. (P10, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted. "Enoch" (line 113) now says Enoch is started by a launcher that checks Claude usage for
+  the current period and asks the Operator for permission above 95%; P9 holds the mechanism. (P11,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted. "Agent Tasking" (lines 64-67) now says a Task's `owner`, `author`, and `reviewers`
+  pertain only to the Task file and to who is notified or prompted, a Task grants no other role or
+  permission, and an agent that lacks the role or permission for a Task's work MUST report that
+  failure. (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted, with the Operator's assumption that Enoch runs one agent session at a time for now.
+  "Agent Tasking" adds a `branch` key; a new Task is committed to `agent/<release-tag>/rc` for
+  discovery, and when its Author renames it, it moves to the branch its `branch` key names, where
+  all later work on it happens. `council/ROLES.md` "Git Access" lets agents add and remove Task
+  files on the Release Branch, and the frontmatter validation checks `branch`. Push races are in
+  Future. (P4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:47)
+- Adopted. `council/ROLES.md` "Enoch Roles" lets Enoch create and push `agent/<release-tag>/<name>`
+  branches and release-candidate and release tags, and merge pull requests a codeowner has
+  approved; `commit-and-push` "Merging Branches" names Enoch as the exception to its no-merge rule.
+  "Enoch" (line 123) now says merges wait for codeowner approval and Enoch never pushes directly to
+  `main`. (P5, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:49)
+- Adopted with the Operator's change: for Releases, `WIP` already means what "finalized" meant, so
+  no new `ACTIVE` status is added. The Build Workflow (line 144) now says Release documents are
+  finalized by setting `WIP`. Task uses of `ACTIVE` are Task statuses (P2) and stay. When a Release
+  becomes `WIP` is P13. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:52)
+- Adopted, with Enoch setting `WIP`. `METHODOLOGY.md` line 190 now says Enoch sets a Release to
+  `WIP` when an Operator finalizes it, before the Intent step, and the Build Workflow (line 144)
+  says the Operator finalizes Release documents and Enoch sets them to `WIP`. (P13, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:53)
+- Adopted. "Slack Listener and Dispatch" (lines 132-143) now runs exactly one Listener in its own
+  or a designated container, runs Dispatch as a plain long-running process that starts headless
+  agent sessions in a devcontainer (not an MCP service), launches both with the devcontainers (e.g.
+  as docker-compose services), and uses the container runtime's health check and restart policy.
+  (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:55)
+- Adopted. The new "Usage Check" section (lines 131-147) describes the mechanism behind
+  "Determining work capacity" (line 124): a statusline script caches plan usage, and a launcher
+  used by `make enoch` and Dispatch asks the Operator for permission above 95%, at the terminal or
+  in Slack. (P9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:56)
+- Resolved by the Operator in session: the `DRAFT` -> `REVIEW` -> `WIP` -> `COMPLETED` workflow
+  applies to Tasks and other documents that memorialize steps or operations, but not to files such
+  as skills that, outside canary projects, do not change during a project. Folded into P8. (Q5,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:11)
+- Adopted. Step documents, archived step documents, and Tasks now use `WIP` where they used
+  `ACTIVE` (`METHODOLOGY.md`, `FRAMEWORK.md`, `council-annotation`, the `start-step`,
+  `commit-and-push`, and `verify-design-choices` skills, the frontmatter validation, and "Agent
+  Tasking"); other Council files keep `ACTIVE`. When an Operator marks new work by setting the
+  Release to a status other than WIP or TESTING, Enoch sets every existing step document of the
+  Release to REVIEW, and reviews are conducted again as the most-upstream scope reaches each step
+  ("Use Case: Incorporating Upstream Changes"). `make complete-release` still checks for `ACTIVE`;
+  changing it is code work for a Release. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 14:17)
 
 ## Future
+- Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task
+  additions or removals to `agent/<release-tag>/rc` at once, and one push is rejected. Handle this
+  (e.g. fetch, merge, and retry) before running sessions in parallel. (@dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 13:47)

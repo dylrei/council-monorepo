@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run gh as the Council GitHub App.
+GH_TOKEN=$(uv run --quiet python "$(dirname "$0")/github_app_token.py") || exit 1
+export GH_TOKEN
+exec gh "$@"

@@ -1,0 +1,12 @@
+# Operator-maintained. Agents read this file; they MUST NOT edit it.
+# No secrets: tokens come from SLACK_BOT_TOKEN and SLACK_APP_TOKEN.
+
+channel:
+  name: council            # for people reading this file; the code uses the id
+  id: C0CS0R73ATU
+
+operators:                 # Operator Handle -> Slack user ID (INTR D2)
+  "@dylrei": U0CKLG30DRR
+
+approvers:                 # who may approve completing a Release (Intent: only @dylrei)
+  - "@dylrei"

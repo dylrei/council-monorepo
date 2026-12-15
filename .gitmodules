@@ -1,0 +1,6 @@
+[submodule "council/repos/external/mattpocock-skills"]
+	path = council/repos/external/mattpocock-skills
+	url = https://github.com/mattpocock/skills
+[submodule "council/repos/external/superpowers"]
+	path = council/repos/external/superpowers
+	url = https://github.com/obra/superpowers

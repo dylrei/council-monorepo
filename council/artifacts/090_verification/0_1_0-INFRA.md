@@ -21,7 +21,8 @@ Re-verification at `0.1.0-rc.2` (`7b7b94f`, merged here in `fb88bfe`; `make test
 Validation sent an `await` defect back to Implementation (Validation, Discussion Q1). The fix
 touches `events/slack.py` and `interaction.py` only. Rosalind re-assessed the Design Choices it
 reaches, INFRA D3, D4, D6 and INTR D3, D8, D9; they still conform, and their rows below are
-updated. Hamilton's rows are from `0.1.0-rc.1`.
+updated. Hamilton's rows are from `0.1.0-rc.1`, except INFRA D4 and INTR D8, which Hamilton
+re-assessed at `0.1.0-rc.2` (131 passed).
 
 ## Conformance
 | Design Choice | Reviewer | Conforms | Evidence |
@@ -33,7 +34,7 @@ updated. Hamilton's rows are from `0.1.0-rc.1`.
 | D3 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `events/__init__.py` `Event(source, type, actor, payload, received_at, raw)`, `Router` delivers by (source, type); `SlackAdapter` is the one adapter; `test_r1`-`test_r5` (`tests/infra/test_t1_event_router.py`) |
 | D3 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `Event` has D3's six fields; `Subscription.matches` checks (source, type), then the optional `where`; `Router.route`. Approval replies are Slack `message` Events narrowed by a Subscription condition, as Requirements INFRA chose, not a separate type; `test_r5_new_source_and_type_need_only_a_subscription` |
 | D4 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `await_first_event` connects, routes, returns the first match or `None`, and closes in `finally` (`events/slack.py`); no listener outlives the call; redelivery routed (`test_r14_redelivered_events_are_routed_in_delivery_order`, LC2). At rc.2, a caller MAY pass a `backlog` that is read after connecting, and the earliest match by `ts` wins, so a reply sent between `post` and `await` is not lost, as D4's Consequences intend. The backlog goes through the same `SlackAdapter.convert` and `Router` (D3) (`tests/infra/test_validation_fixes.py`; INTR LC5, 2026-12-15) |
-| D4 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `await_first_event` creates the client, Router, and adapter inside the call and closes the client in `finally`; returns `None` on timeout; redelivered Events are routed (`test_r14`); the gap between `post` and connecting relies on redelivery (Implementation ruling, Final) |
+| D4 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | At `0.1.0-rc.2`: `await_first_event` still creates the client, Router, and adapter inside the call and closes the client in `finally`; `None` on timeout. The new optional `backlog` is read only after `connect()`; matches received while it is read are held, and the earliest by `ts` wins; later matches are first-delivered as before. A reply sent between `post` and `await` is no longer lost, which D4's Consequences intend; "first" now means earliest by `ts` within the backlog read, which I count as conforming. Backlog messages bypass the event-ID filter (D7), which is harmless because the first match ends the call. The Final rulings on the gap and on order in the Implementation INFRA ledger are superseded by this fix (`tests/infra/test_validation_fixes.py`; INTR LC5, 2026-12-15) |
 | D5 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | One app; tokens only from `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` (`events/slack.py` `token`); `test_r6_*`; `council/slack.yaml` holds no secrets |
 | D5 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | Tokens are read only by `token()` from the environment; `council/slack.yaml` holds the channel, operators, and approvers only |
 | D6 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `council_monorepo.events` holds Socket Mode, the adapter, Event, and Router; `interaction.py` holds posting and the handle map, and `await` is built on a `Subscription`; the refinement is recorded in `council/projects/BOUNDARIES.md` under `INFRA / INTR` (Q1) |

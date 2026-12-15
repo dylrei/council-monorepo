@@ -128,7 +128,7 @@ Implementation at `0.1.0-rc.1` against the Design Choices and the Completion Cri
 every row. The Release working copy is now TESTING.
  - Re-verification at `0.1.0-rc.2` (2026-12-15), after the `await` fix: Rosalind re-assessed the
    Design Choices the fix reaches (INFRA D3, D4, D6; INTR D3, D8, D9); they still conform.
-   Awaiting Hamilton's re-assessment and codeowner approval (PR #6).
+   Hamilton re-assessed INFRA D4 and INTR D8 and agrees. Accepted (2026-12-15, PR #6 re-approved).
  - Every Design Choice conforms, except INTR D2, which the Operator accepted: code checks only the
    Confirmation against `approvers`, and the `release-approval` skill limits the approval to an
    approver. METHOD D2 is not reached (dropped).

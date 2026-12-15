@@ -21,7 +21,8 @@ Re-verification at `0.1.0-rc.2` (`7b7b94f`, merged here in `fb88bfe`; `make test
 Validation sent an `await` defect back to Implementation (Validation, Discussion Q1). The fix
 touches `events/slack.py` and `interaction.py` only. Rosalind re-assessed the Design Choices it
 reaches, INFRA D3, D4, D6 and INTR D3, D8, D9; they still conform, and their rows below are
-updated. Hamilton's rows are from `0.1.0-rc.1`.
+updated. Hamilton's rows are from `0.1.0-rc.1`, except INFRA D4 and INTR D8, which Hamilton
+re-assessed at `0.1.0-rc.2` (131 passed).
 
 ## Conformance
 | Design Choice | Reviewer | Conforms | Evidence |
@@ -41,7 +42,7 @@ updated. Hamilton's rows are from `0.1.0-rc.1`.
 | D7 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | Skill step 4 classifies the first reply and asks again when it is unclear; the Confirmation is exact-matched in code; LC4 run 1 asked again after an unclear reply |
 | D7 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | Skill step 4 classifies by meaning; an unclear reply is asked about again and never counts; the Confirmation is checked in code by `--expect` |
 | D8 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | `post`, `await`, `record` subcommands; `await` ignores messages not later than the app's latest message in the thread (`agent_latest_ts`, `test_r8`, LC3). At rc.2, `await` also reads the thread after connecting, so a reply already posted is returned, a wrong Confirmation included (exit 4). It is still built on an INFRA Subscription (D9) and reads history through the Web API client it already used for `agent_latest_ts` (`test_r8_returns_a_reply_posted_before_await_connected`, `test_r10_expect_returns_an_earlier_wrong_reply_with_status_4`; LC5, 2026-12-15, pass, @dylrei) |
-| D8 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | `post`, `await`, `record` subcommands; `agent_latest_ts` sets the floor and `in_request_thread` requires a later `ts` (`test_r8`) |
+| D8 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | At `0.1.0-rc.2`: `post`, `await`, `record` unchanged as commands. `await` passes `earlier_replies` (the thread read through `thread_messages`) as the INFRA `backlog`; backlog messages go through `SlackAdapter.convert` and the same `in_request_thread` condition, so messages not later than `agent_latest_ts` are still ignored (`test_r9_an_old_reply_in_the_thread_does_not_end_the_wait`). An earlier wrong Confirmation now returns exit 4 at once (`test_r10_expect_returns_an_earlier_wrong_reply_with_status_4`); a redelivered approval still precedes the restatement, so it is not reported (`test_r8_*`; LC5, 2026-12-15, pass, @dylrei) |
 | D9 | Rosalind 0.1.0 / Claude Opus 5.5 | yes | Same as INFRA D6: the refinement is recorded in `council/projects/BOUNDARIES.md` (INFRA Verification Q1) |
 | D9 | Hamilton 0.1.0 / Claude Opus 5.5 | yes | Same as INFRA D6 |
 

@@ -208,6 +208,8 @@ From Design Choices on, each step branch is created by the Council Agent that ho
 Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
 `intent` branches are created by a Council Operator.
 
+For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), the first minor Release's `rc` branch stacks on the major release's `plans` branch, each later minor Release's `rc` on the previous minor Release's `rc`, and the major release's `verification` branch on the last minor Release's `rc`. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
+
 These branches are "stacked" with the intention that branches for "later" steps in the process will be able to pull in changes from the previous process without requiring the prior work be merged. This stacking strategy allows us to easily separate work by phases and assign phase-based roles.
 
 Prototype branches sit outside the stack. A prototype built during the Design Choices step branches from `agent/<release-tag>/design_choices` and is named `agent/<release-tag>/prototype-<slug>`. It is never merged into a step branch. The Design Choices document points to the prototype branch and records what the prototype settled. For role purposes, a prototype branch is part of the Design Choices step.
@@ -220,7 +222,7 @@ Intent documents are created by a Council Operator (or a Council Agent acting at
 
 Intent documents are added to `020_intent/` in the `agent/<release-tag>/intent` branch.
 
-There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins.
+There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. A minor Release of a decomposed major release MAY instead incorporate the major release's Accepted Intent document for a Project, creating its own only where its narrower scope makes different intent necessary; the same applies to Design Choices documents.
 
 The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
@@ -245,6 +247,8 @@ A Plans document exists to propose, discuss, refine, and memorialize plans, sche
 Plans documents are created by a Council Agent during the Plans and Schedules step. There MUST be one Plans document for each Accepted Design Choices document. Plans documents MUST refer to the same Project and Release specified in the associated Design Choices document.
 
 Plans are added to `040_plans/` in the `agent/<release-tag>/plans` branch.
+
+When a Release is a major release (X.0.0), Intent and Design Choices are done for the whole Release, and its Plans step decomposes the work into an ordered list of minor (X.Y.0) Releases, to be built and released in sequence. The Plans document orders them so that each minor Release's features are available to build and test the later ones ("dogbowl" sequencing), and records the reason for the order. Enoch proposes a Release document in `council/releases/` for each minor Release and creates them at an Operator's request. Each minor Release then runs every step.
 
 ### Requirements and Tests
 
@@ -292,10 +296,6 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   its role for that document's step? Is "Approver" a new Council Role, the codeowner who approves
   the PR (line 136), or both? Should "Reviewer" be "Review Role", the existing name? (Jefferson
   0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q6** [DOWNSTREAM] Verification can send work back to Design Choices (line 114). By then the
-  Design Choices document is `ACTIVE`, which blocks annotation. Is it set back to `REVIEW` for
-  revision, or is a new Design Choices document created? (Jefferson 0.1.0 (@dylrei) / Claude Opus
-  5.5 2026-12-10 19:00)
 - **Q7** [DOWNSTREAM] Each step branch branches from the one above it, with `rc` at the top (lines
   189-202), and the Release Candidate step gathers all work into the candidate (line 106). How does
   finished work flow back up to `rc`: does each step merge into its parent, in order? (Jefferson
@@ -401,6 +401,17 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   TESTING, Enoch sets every existing step document of the Release to REVIEW, reviews are conducted
   again as the most-upstream scope reaches each step, and downstream work waits until everything
   upstream of it is WIP again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
+- Adopted P24 and P25 in `council/projects/council-automation.md`. "Plans and Schedules" now
+  decomposes a major release into ordered minor Releases, sequenced so earlier features help build
+  and test later ones, with Release documents Enoch proposes and creates at an Operator's request;
+  "Intent" lets a minor Release incorporate the major release's Intent and Design Choices; and the
+  Release Branch rules stack minor Releases' `rc` branches and keep the major release WIP until its
+  last minor Release is completed. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:26)
+- Resolved by content update. Adopting P8 in `council/projects/council-automation.md`, the new
+  paragraph under "Intent" says that when an Operator marks new work by setting the Release to a
+  status other than WIP or TESTING, Enoch sets every existing step document of the Release from WIP
+  (formerly ACTIVE) back to REVIEW for revision; no new document is created. (Q6, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:27)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

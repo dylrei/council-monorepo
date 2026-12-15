@@ -253,6 +253,28 @@ Update the Slack "Listener" to make it robust and long-running.
      - Move (B+C+D) forward to implementation, creating one bolus: (A+B+C+D)
      - Proceed with methodology as usual once there is only one open bolus of work on a Release
 
+### Major Release Decomposition
+When a Release document exists for a "major" release (X.0.0), we can perform Intent and Design 
+Choice steps for the whole release, but Plans should decompose that work into "minor" (X.Y.0) 
+Releases to be built and released in sequence.
+ - Enoch proposes a Release document in `council/releases/` for each minor Release, and creates 
+   them at an Operator's request
+ - Each minor Release runs every step. In Intent and Design Choices it incorporates the major 
+   release's Accepted Intent and Design Choices as far as possible, creating 
+   minor-release-specific documents only where its narrower scope makes different choices 
+   necessary
+ - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
+   later minor Release's `rc` on the previous one's
+ - The major release stays WIP, and is Verified, Validated, and tagged only after its last minor 
+   Release is completed; its `verification` branch stacks on the last minor Release's `rc`
+
+This canary project is a major release and should be decomposed accordingly.
+
+### Release and Testing "Dogbowl" Sequencing
+When decomposing this project into minor releases, consider how the sequencing of releases might 
+make earlier features available to develop later features. The Plans document orders the minor 
+Releases with this in mind and records the reason for the order.
+
 ## Features In Progress
 
 ## Features Built
@@ -260,6 +282,7 @@ Update the Slack "Listener" to make it robust and long-running.
 ## Open Questions
 
 ## Proposals
+
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
   file name prefix (line 62) always applies. Work that does not concern a Release is done in CLI
@@ -387,6 +410,29 @@ Update the Slack "Listener" to make it robust and long-running.
   locally, so Enoch merges only from a devcontainer; the `main` and `--force` push denies stay as a
   backstop to the `main` ruleset. (P14, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
   15:07)
+- Resolved by the Operator in session: the Operator will rename the Release Branch before adding
+  the Release document that designates this project as a major release, so its tag and branches use
+  the major version. (Q9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:24)
+- Resolved by the Operator in session: when Plans decomposes a major release, a new Release
+  document is created in `council/releases/` for each minor release. As each minor Release passes
+  through Intent and Design Choices, it incorporates the existing Intent and Design Choices as far
+  as possible, creating minor-release-specific documents only where its narrower scope makes
+  different choices necessary. Capturing this is P24. (Q10, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 15:24)
+- Resolved by the Operator in session: a major release is Verified, Validated, and tagged only
+  after its last minor release is completed. Capturing this is P24. (Q11, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:24)
+- Adopted. "Major Release Decomposition" and `METHODOLOGY.md` now say: Plans decomposes a major
+  release into ordered minor Releases; Enoch proposes their Release documents and creates them at
+  an Operator's request; each minor Release runs every step, incorporating the major release's
+  Intent and Design Choices where it can; minor `rc` branches stack in sequence from the major's
+  `plans` branch; and the major release stays WIP until its last minor Release is completed, then
+  is Verified, Validated, and tagged. (P24, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:26)
+- Adopted. "Release and Testing 'Dogbowl' Sequencing" and `METHODOLOGY.md` "Plans and Schedules"
+  now have the Plans document order the minor Releases so earlier features help build and test
+  later ones, and record the reason. (P25, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:26)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

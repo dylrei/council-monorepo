@@ -34,7 +34,8 @@ def root(tmp_path, monkeypatch):
     return tmp_path
 
 
-def web_with_agent_latest() -> WebClientFactory:
+def web_with_agent_latest(*later) -> WebClientFactory:
+    """The thread up to the agent's latest message, then `later` messages already posted."""
     return WebClientFactory(
         FakeWebClient(
             [
@@ -43,6 +44,7 @@ def web_with_agent_latest() -> WebClientFactory:
                 thread_message(
                     BOT_USER, f"{AGENT}: restated", AGENT_LATEST, bot_id="B1"
                 ),
+                *later,
             ]
         )
     )
@@ -122,7 +124,7 @@ def test_r9_default_wait_is_60_minutes(root, capsys, monkeypatch):
 
     seen = {}
 
-    def spy(subscription, timeout, *, client_factory=None):
+    def spy(subscription, timeout, *, client_factory=None, **_):
         seen["timeout"] = timeout
 
     monkeypatch.setattr(infra_slack, "await_first_event", spy)
@@ -209,7 +211,7 @@ def test_r11_await_is_built_on_an_infra_subscription(root, capsys, monkeypatch):
 
     seen = {}
 
-    def spy(subscription, timeout, *, client_factory=None):
+    def spy(subscription, timeout, *, client_factory=None, **_):
         seen["subscription"] = subscription
         seen["client_factory"] = client_factory
 
@@ -239,3 +241,80 @@ def test_r11_await_is_built_on_an_infra_subscription(root, capsys, monkeypatch):
 
     assert subscription.where(event(THREAD))
     assert not subscription.where(event("1699999999.000000"))
+
+
+# A reply posted after the agent's latest message but before `await` connected is already in
+# the thread when `await` starts, and no live Event will ever carry it (UAT 0.1.0-rc.1).
+
+
+def test_r8_returns_a_reply_posted_before_await_connected(root, capsys):
+    web = web_with_agent_latest(
+        thread_message(OPERATOR, "ok, let's do it", "1765000600.000100")
+    )
+
+    status, output, err = run(
+        ["await", "--thread", THREAD, "--from", "@dylrei", "--timeout", "2"],
+        capsys,
+        web=web,
+        socket=socket(),
+    )
+
+    assert status == 0, err
+    assert output["text"] == "ok, let's do it"
+    assert output["ts"] == "1765000600.000100"
+    assert output["channel"] == "C_COUNCIL"
+
+
+def test_r10_expect_returns_an_earlier_wrong_reply_with_status_4(root, capsys):
+    web = web_with_agent_latest(
+        thread_message(OPERATOR, "confirm 0.0.9", "1765000600.000100")
+    )
+    sock = socket(reply(OPERATOR, "confirm 0.1.0", "1765000650.000100", event_id="Ev1"))
+
+    status, output, _ = run(
+        ["await", "--thread", THREAD, "--from", "@dylrei", "--expect", "confirm 0.1.0"],
+        capsys,
+        web=web,
+        socket=sock,
+    )
+
+    assert status == 4
+    assert output["text"] == "confirm 0.0.9"
+    assert output["ts"] == "1765000600.000100"
+
+
+@pytest.mark.parametrize(
+    ("live_ts", "winner"),
+    [("1765000650.000100", "already posted"), ("1765000550.000100", "live")],
+    ids=["already-posted-is-earlier", "live-is-earlier"],
+)
+def test_r8_the_earliest_reply_wins_across_thread_and_live(
+    root, capsys, live_ts, winner
+):
+    web = web_with_agent_latest(
+        thread_message(OTHER, "not the operator", "1765000580.000100"),
+        thread_message(OPERATOR, "already posted", "1765000600.000100"),
+    )
+    sock = socket(reply(OPERATOR, "live", live_ts, event_id="Ev1"))
+
+    status, output, err = run(
+        ["await", "--thread", THREAD, "--from", "@dylrei", "--timeout", "2"],
+        capsys,
+        web=web,
+        socket=sock,
+    )
+
+    assert status == 0, err
+    assert output["text"] == winner
+
+
+def test_r9_an_old_reply_in_the_thread_does_not_end_the_wait(root, capsys):
+    # "old reply" precedes the agent's latest message, so it is not an answer.
+    status, _, _ = run(
+        ["await", "--thread", THREAD, "--from", "@dylrei", "--timeout", "0.3"],
+        capsys,
+        web=web_with_agent_latest(),
+        socket=socket(),
+    )
+
+    assert status == 3

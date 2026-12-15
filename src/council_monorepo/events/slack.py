@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import ssl
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -107,8 +107,15 @@ def await_first_event(
     timeout: float,
     *,
     client_factory: Callable[[str, str], Any] = default_client_factory,
+    backlog: Callable[[], Iterable[dict[str, Any]]] | None = None,
 ) -> Event | None:
     """Connect, route Events, and return the first one `subscription` matches (R13-R14).
+
+    `backlog`, if given, returns Slack messages that may have arrived before the connection
+    (e.g. from `conversations.replies`). It is read after connecting, so no message falls
+    between the two; its matches and any live ones received meanwhile compete by `ts`, and the
+    earliest wins. Without it, a message sent before the connection is seen only when Slack
+    redelivers it, which can come after a later live message (UAT of 0.1.0-rc.1, S1.3).
 
     Returns `None` if none arrives within `timeout` seconds. The connection is closed either way.
     """
@@ -117,23 +124,40 @@ def await_first_event(
 
     client = client_factory(app_token, bot_token)
     found: list[Event] = []
+    held: list[Event] = []  # matches received before the backlog has been read
+    holding = backlog is not None
     done = threading.Event()
     first = threading.Lock()  # Socket Mode MAY call listeners from several threads
 
     def deliver(event: Event) -> None:
         with first:
-            if not done.is_set():
-                found.append(event)
-                done.set()
+            if done.is_set():
+                return
+            if holding:
+                held.append(event)
+                return
+            found.append(event)
+            done.set()
 
     try:
         bot_user_id = client.web_client.auth_test()["user_id"]
         router = Router()
         router.subscribe(subscription, deliver)
-        client.socket_mode_request_listeners.append(
-            SlackAdapter(router, bot_user_id).handle
-        )
+        adapter = SlackAdapter(router, bot_user_id)
+        client.socket_mode_request_listeners.append(adapter.handle)
         client.connect()
+        if backlog is not None:
+            for message in backlog():
+                event = adapter.convert(message)
+                if event is not None:
+                    router.route(event)
+            with first:
+                holding = False
+                if held:
+                    found.append(
+                        min(held, key=lambda e: float(e.payload.get("ts") or 0))
+                    )
+                    done.set()
         done.wait(timeout)
     finally:
         client.close()

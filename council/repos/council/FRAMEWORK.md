@@ -61,10 +61,13 @@ assume that the word communicates more general intent and is not a BCP 14 term.
 Every Council `.md` file MUST begin with YAML frontmatter, except `README.md` files, which 
 MUST NOT be required to have it.
 
-Any Council `.md` file MAY include an `owner` key, whose value is the `name` of a Council Agent's 
-`PROFILE.md` (e.g. `owner: enoch`); see `council/ROLES.md` "Owned Files". Council Agents MUST NOT 
-add, change, or remove an `owner` key, except that an agent MAY set `owner` to itself on a file it 
-creates at a Council Operator's request.
+Any Council `.md` file MAY include an `owner` key, whose value is either the `name` of a Council 
+Agent's `PROFILE.md` (e.g. `owner: enoch`) or a Council Operator's Handle (e.g. 
+`owner: "@dylrei"`). A file with an `owner` MAY also include `author`, the `name` of one Council 
+Agent, and `reviewers`, a list of Council Agent `name`s; a file without `owner` MUST NOT include 
+either. See `council/ROLES.md` "Owned Files". Council Agents MUST NOT add, change, or remove 
+these keys, except that an agent MAY set `owner` to itself, and set `author` and `reviewers`, on a 
+file it creates at a Council Operator's request.
 
 ### Status
 The frontmatter MUST include a `status` key. The allowed values depend on the document type:
@@ -207,5 +210,9 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   documents archived to `council/releases/released/<release-tag>/` by `make complete-release` keep
   the step-document statuses. "Status" has a new row for them, and the frontmatter validation
   matches it. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+- Adopted P1 in `council/projects/council-automation.md`. "Frontmatter" now lets `owner` be an
+  agent's `name` or an Operator Handle, and adds `author` and `reviewers`, allowed only with
+  `owner`. The frontmatter validation checks them. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 13:22)
 
 ## Future

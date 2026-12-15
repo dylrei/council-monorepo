@@ -75,12 +75,19 @@ Any agent granted an Author Role above is also granted Author role on the Releas
 the current release located in `council/artifacts/010_releases/`.
 
 ## Owned Files
-A Council `.md` file whose frontmatter has an `owner` key is owned. The Council Agent that `owner` 
-names holds the Owner Role (`COUNCIL.md`) on that file, regardless of its `status`; every other 
-Council Agent holds only the Read Role on it, regardless of its `status` and of any grant 
-elsewhere in this file. `AGENT-IGNORE` binds the owner as it binds every agent (`FRAMEWORK.md`). 
-A Council Agent MAY create a file it owns, with `owner` naming itself, only when a Council 
-Operator requests it.
+A Council `.md` file whose frontmatter has an `owner` key is owned; a file without `owner` is not, 
+and follows the role assignments elsewhere in this file. On an owned file, regardless of any grant 
+elsewhere in this file:
+ - When `owner` names a Council Agent, that agent holds the Owner Role (`COUNCIL.md`), regardless 
+   of the file's `status`. When `owner` is an Operator Handle, that Operator owns the file and no 
+   agent holds the Owner Role.
+ - The agent named in `author`, if any, holds the Author Role.
+ - The agents listed in `reviewers`, if any, hold the Review Role.
+ - Every other Council Agent holds only the Read Role, regardless of the file's `status`.
+
+`author` and `reviewers` follow the usual `status` rules. `AGENT-IGNORE` binds every agent, 
+including the owner (`FRAMEWORK.md`). A Council Agent MAY create a file it owns, with `owner` 
+naming itself, only when a Council Operator requests it.
 
 ## Git Access
 Council Agents MAY use the `commit-and-push` skill when they hold the Author Role, the Owner Role, 

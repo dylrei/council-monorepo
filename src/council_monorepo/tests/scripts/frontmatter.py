@@ -14,6 +14,7 @@ SKIP_DIRS = {".git", ".venv", ".idea", "node_modules", ".pytest_cache", ".ruff_c
 EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+HANDLE_RE = re.compile(r"@[A-Za-z0-9_]+")
 PROFILE_KEYS = ("name", "display-name", "version")
 STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
@@ -112,16 +113,38 @@ def agent_names(root: Path) -> set[str]:
 
 
 def check_owner(rel: Path, data: dict, agents: set[str]) -> list[str]:
-    """Apply FRAMEWORK.md "Frontmatter" rules to an optional `owner` key."""
+    """Apply FRAMEWORK.md "Frontmatter" rules to `owner`, `author`, and `reviewers`."""
+    known = ", ".join(sorted(agents)) or "none"
     if "owner" not in data:
-        return []
-    owner = data["owner"]
-    if not isinstance(owner, str) or owner not in agents:
-        known = ", ".join(sorted(agents)) or "none"
         return [
-            f"{rel}: `owner` is {owner!r}, must name an agent profile (known: {known})"
+            f"{rel}: `{key}` is only allowed on a file with an `owner`"
+            for key in ("author", "reviewers")
+            if key in data
         ]
-    return []
+    errors = []
+    owner = data["owner"]
+    is_handle = isinstance(owner, str) and HANDLE_RE.fullmatch(owner)
+    if not is_handle and (not isinstance(owner, str) or owner not in agents):
+        errors.append(
+            f"{rel}: `owner` is {owner!r}, must name an agent profile (known: {known}) "
+            "or be an Operator Handle"
+        )
+    if "author" in data:
+        author = data["author"]
+        if not isinstance(author, str) or author not in agents:
+            errors.append(
+                f"{rel}: `author` is {author!r}, must name an agent profile (known: {known})"
+            )
+    if "reviewers" in data:
+        reviewers = data["reviewers"]
+        if not isinstance(reviewers, list) or not all(
+            isinstance(r, str) and r in agents for r in reviewers
+        ):
+            errors.append(
+                f"{rel}: `reviewers` is {reviewers!r}, must be a list of agent profiles "
+                f"(known: {known})"
+            )
+    return errors
 
 
 def validate(root: Path) -> list[str]:

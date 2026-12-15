@@ -35,9 +35,10 @@ Annotation depends on the file's `status` (see `FRAMEWORK.md`):
  - `WIP` and `TESTING`: treated as `REVIEW`.
  - `RELEASED` and `COMPLETED`: treated as `ACTIVE`.
 
-On an owned file (`council/ROLES.md` "Owned Files"), the owner annotates as this skill describes 
-for `REVIEW` whatever the file's `status`, except `AGENT-IGNORE`. Every other agent holds only the 
-Read Role on an owned file and MUST NOT annotate it.
+On an owned file (`council/ROLES.md` "Owned Files"), an agent that holds the Owner Role annotates 
+as this skill describes for `REVIEW` whatever the file's `status`, except `AGENT-IGNORE`. The 
+agents named in `author` and `reviewers` annotate as their roles allow under the file's `status`. 
+Every other agent holds only the Read Role on an owned file and MUST NOT annotate it.
 
 `README.md` files have no `status`. Council Agents MUST NOT add annotations or Annotation Sections 
 to them.

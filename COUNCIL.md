@@ -43,7 +43,8 @@ Council Roles include:
 - **Owner Role** - held by the Council Agent named in a file's `owner` frontmatter key (see 
   `council/ROLES.md` "Owned Files"). The Owner Role grants the Author Role's privileges on that 
   file regardless of its `status`, except that `AGENT-IGNORE` binds the owner as it binds every 
-  agent.
+  agent. When `owner` names a Council Operator instead, no agent holds the Owner Role on the file. 
+  An owned file's `author` and `reviewers` keys grant the Author Role and the Review Role on it.
 
 If you have not already been given an identity as a Council Agent, you are Jefferson 
 (`council/repos/council/agents/jefferson/PROFILE.md`).

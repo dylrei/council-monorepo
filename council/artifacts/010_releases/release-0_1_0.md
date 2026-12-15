@@ -115,12 +115,20 @@ passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).
  - Final whole-branch review by a fresh reviewer: 4 Important findings fixed (Slack and network
    errors reported as JSON; posting only into an existing thread; restore on interrupt; failed
    restores reported); 13 minors deferred, listed in the Implementation documents.
+ - Sent back from Validation (2026-12-15; PR #5 re-approved): UAT of `0.1.0-rc.1` found that
+   `await` missed an approver's reply posted before it connected. `await_first_event` now takes a
+   `backlog` of messages already posted, read after connecting, and the earliest match wins;
+   `await` passes the request thread. 7 new tests (131 in all); new live check INTR LC5 passed
+   (2026-12-15).
 
 ## Verification
 Verification for METHOD, INFRA, and INTR is completed, Accepted, and ACTIVE (2026-12-14) (PR #6;
 `council/artifacts/090_verification/0_1_0-*.md`). Rosalind and Hamilton each assessed the
 Implementation at `0.1.0-rc.1` against the Design Choices and the Completion Criteria, and agree on
 every row. The Release working copy is now TESTING.
+ - Re-verification at `0.1.0-rc.2` (2026-12-15), after the `await` fix: Rosalind re-assessed the
+   Design Choices the fix reaches (INFRA D3, D4, D6; INTR D3, D8, D9); they still conform.
+   Awaiting Hamilton's re-assessment and codeowner approval (PR #6).
  - Every Design Choice conforms, except INTR D2, which the Operator accepted: code checks only the
    Confirmation against `approvers`, and the `release-approval` skill limits the approval to an
    approver. METHOD D2 is not reached (dropped).
@@ -134,15 +142,20 @@ every row. The Release working copy is now TESTING.
 (`64a91c4`), and tagged it `0.1.0-rc.1` (2026-12-14). Every feature is implemented or a decided
 drop. INTR T4's completion is its LC4 ledger line, as the Operator decided (Q1).
 
+Validation of `0.1.0-rc.1` sent an `await` defect back to Implementation. After the fix was
+approved, `make-release` ran again on the head of `agent/0.1.0/implementation` (`7b7b94f`) and
+tagged it `0.1.0-rc.2` (2026-12-15). The feature list is unchanged, every feature is still
+implemented or a decided drop, and `make test` gives 131 passed.
+
 ### Feature Coverage
 | Feature | Origin | Decided by | Traces to | Implemented | Evidence |
 |---|---|---|---|---|---|
 | METHOD: a process for completing a Release | listed | Release document | METHOD D1, D3-D7; METHOD T1-T3; METHOD R1-R12 | yes | `make test` 124 passed, no `xfail` markers (`tests/method/`); METHOD ledger T1, T2, T3 complete; INTR LC4 completed test Release 9.9.9 |
 | METHOD: a process for approving the completion of a step | listed | Release document; Intent METHOD ("written, not built") | METHOD D8; no ticket (Plans METHOD Context) | yes (written) | `030_design_choices/0_1_0-METHOD.md` D8 |
 | METHOD: the agent completes the Release under an Operator-added grant | dropped | Operator, in session 2026-12-11 15:51 (`030_design_choices/0_1_0-METHOD.md` Future Q1) | METHOD D2 | n/a | — |
-| INFRA: a capability for receiving and routing events | listed | Release document | INFRA D1-D7; INFRA T1-T2; INFRA R1-R15 | yes | `tests/infra/` pass; INFRA ledger T1, T2 complete; INFRA LC1, LC2 pass (2026-12-14, @dylrei) |
+| INFRA: a capability for receiving and routing events | listed | Release document | INFRA D1-D7; INFRA T1-T2; INFRA R1-R15 | yes | `tests/infra/` pass; INFRA ledger T1, T2, Validation fix complete; INFRA LC1, LC2 pass (2026-12-14, @dylrei); INTR LC5 pass (2026-12-15, @dylrei) |
 | INFRA: approval events first, not constrained to them | listed | Release document | INFRA D3, D4; INFRA T1; INFRA R2, R4, R5 | yes | `test_r2_event_for_a_non_slack_source`, `test_r5_new_source_and_type_need_only_a_subscription` |
-| INTR: Slack Interaction Mechanic | listed | Release document | INTR D1-D9; INTR T1-T4; INTR R1-R16 | yes (T4 by its LC4 ledger line, Q1) | `tests/intr/` pass; INTR ledger T1, T2, T3 complete; INTR LC1-LC4 pass (2026-12-14, @dylrei) |
+| INTR: Slack Interaction Mechanic | listed | Release document | INTR D1-D9; INTR T1-T4; INTR R1-R16 | yes (T4 by its LC4 ledger line, Q1) | `tests/intr/` pass; INTR ledger T1, T2, T3, Validation fix complete; INTR LC1-LC4 pass (2026-12-14, @dylrei); INTR LC5 pass (2026-12-15, @dylrei) |
 | Completion Criterion: agent begins a Council Interaction via Slack to obtain approval | listed | Release document | INTR D3, D8; INTR T1, T4; INTR R4-R6, R15 | yes | INTR LC1, LC4 |
 | Completion Criterion: @dylrei approves the Release via Slack | listed | Release document | INTR D2, D4, D7; INTR T2, T4; INTR R7-R10, R16 | yes | INTR LC2, LC4 |
 | Completion Criterion: agent acts on approval and completes the Release | listed | Release document | METHOD D1, D6, D7, INTR D4; METHOD T3, INTR T4; METHOD R6-R12, INTR R16 | yes | INTR LC4 runs 1-2 |

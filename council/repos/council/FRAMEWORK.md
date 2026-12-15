@@ -71,7 +71,8 @@ The frontmatter MUST include a `status` key. The allowed values depend on the do
 
 | Document type | Location | Allowed statuses |
 |---|---|---|
-| Releases | `council/releases/`, `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
+| Released step documents | `council/releases/released/` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
+| Releases | `council/releases/` (except `released/`), `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
 | Step documents | `council/artifacts/` folders `020_intent`, `030_design_choices`, `040_plans`, `050_requirements`, `060_implementation`, `090_verification`, `100_validation` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
 | All other Council files | Everywhere else | `DRAFT`, `REVIEW`, `ACTIVE`, `AGENT-IGNORE` |
 
@@ -202,4 +203,9 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   no longer requires it on profiles and checks that any `owner` names an existing profile. The 
   Operator decided in session that the Agent Identifier drops its `(<owner>)` part 
   (`council-identity`). (P10, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Resolved by the Operator in session (P4 in `council/projects/council-methodology.md`): step
+  documents archived to `council/releases/released/<release-tag>/` by `make complete-release` keep
+  the step-document statuses. "Status" has a new row for them, and the frontmatter validation
+  matches it. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+
 ## Future

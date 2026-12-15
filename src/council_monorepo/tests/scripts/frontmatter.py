@@ -19,6 +19,7 @@ STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
 STEP_STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "COMPLETED", "AGENT-IGNORE")
 RELEASE_DIRS = (Path("council/releases"), Path("council/artifacts/010_releases"))
+RELEASED_DIR = Path("council/releases/released")
 STEP_DIRS = tuple(
     Path("council/artifacts") / name
     for name in (
@@ -56,6 +57,8 @@ def read_frontmatter(path: Path) -> dict | None:
 
 def allowed_statuses(rel: Path) -> tuple[str, ...]:
     """Return the statuses FRAMEWORK.md "Status" allows for a file's location."""
+    if RELEASED_DIR in rel.parents:
+        return STEP_STATUSES
     if any(d in rel.parents for d in RELEASE_DIRS):
         return RELEASE_STATUSES
     if any(d in rel.parents for d in STEP_DIRS):

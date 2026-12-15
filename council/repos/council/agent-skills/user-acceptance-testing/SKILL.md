@@ -49,10 +49,24 @@ every scenario passes.
  - If the test does not pass, the agent records each failure as an Open Question in the Validation
    document and tells the Operator. It does not commit and push until the Operator decides.
 
+## Features Added After Validation
+When features are added to the Release after a Validation has passed (e.g. a new release
+candidate from `make-release`), the agent checks whether each added feature relates to the
+Release's Completion Criteria.
+ - If none does, the agent tells the Operator, who MAY waive further testing. The agent records the
+   waiver in the Validation document's "Results" section, naming the added features, the
+   Operator, and the time, then commits and pushes with `commit-and-push`.
+ - Otherwise, or if the Operator does not waive it, the agent adds scenarios for the added
+   features and walks the Operator through the test again, as above.
+
 ## Open Questions
 
 ## Proposals
 
 ## Discussion
+- Updated at the Operator's request in session. The new "Features Added After Validation"
+  section lets an Operator waive further testing when the features added after a passed
+  Validation are unrelated to the Completion Criteria, recorded in the Validation document;
+  otherwise the test is repeated with scenarios for the added features. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
 
 ## Future

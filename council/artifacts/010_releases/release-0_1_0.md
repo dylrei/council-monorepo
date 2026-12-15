@@ -162,7 +162,7 @@ implemented or a decided drop, and `make test` gives 131 passed.
 
 ## Validation
 Mode: User Acceptance Testing (the default; this section named none). Release Candidate
-`0.1.0-rc.2` passed on 2026-12-15 (`council/artifacts/100_validation/0_1_0.md`; PR #7), with
+`0.1.0-rc.2` passed on 2026-12-15 and is Accepted and ACTIVE (2026-12-15) (`council/artifacts/100_validation/0_1_0.md`; PR #7), with
 @dylrei observing every step against throwaway Release 9.9.9 in the dedicated channel.
  - S1, approval and completion end to end: a Hamilton session posted the request, asked again
    after an unclear reply, refused `confirm 9.9.8`, and completed and tagged 9.9.9 locally only

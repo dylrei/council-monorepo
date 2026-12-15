@@ -8,13 +8,16 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "certifi>=2026.11.20",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
+    "slack-sdk>=3.51.0",
 ]
 
 [dependency-groups]
 dev = [
     "pre-commit",
+    "pyjwt[crypto]>=2.15.1",
     "pytest",
     "pytest-cov",
     "ruff==0.16.7",

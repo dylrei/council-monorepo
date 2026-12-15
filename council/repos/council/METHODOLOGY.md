@@ -111,7 +111,7 @@ Review is not a separate step, but rather a process for establishing consensus t
 
 ### Verification
 
-This step evaluates if the Implementation conforms with the Design Choices. It also evaluates whether the Release meets its Completion Criteria. If not, Design Choices are revised and/or new work is Planned. By default, work is primarily performed by Council Agents, and reviewed by Council Operators.
+This step evaluates if the Implementation conforms with the Design Choices. It also evaluates whether the Release meets its Completion Criteria. Each Council Agent with the Review Role for the step makes both assessments on its own (`verify-design-choices` skill) and records each nonconformance, and each Completion Criterion not met, as an Open Question in the Verification document for that Implementation. Council Operators resolve those questions: they accept a nonconformance, send work back to Implementation, or revise Design Choices and/or Plan new work. When no Verification document for the Release has an Open Question, the work is committed and pushed and awaits codeowner approval.
 
 ### Validation
 
@@ -122,6 +122,10 @@ This step evaluates if the Release Candidate fulfills the goals established by t
 - A/B Testing
 - Concordance Study
 - Formal process validation
+
+Validation is strictly practical testing of the Release Candidate. The Validation mode is set in the Release document's "Validation" section. If the Release names none, the mode is User Acceptance Testing (UAT). In UAT, the Council Agent with the Author Role for the step writes a Test Plan, Environment, and Script into the Validation document, walks a Council Operator through the Script, and records the Results (`user-acceptance-testing` skill). The work is committed and pushed when the test has passed and `make check` passes.
+
+If features unrelated to the Release's Completion Criteria are added after a Validation has passed, a Council Operator MAY waive further Validation testing. The waiver names the added features and the Operator, and is recorded in the Validation document. Without a waiver, the Validation is performed again on the Release Candidate that includes the added features.
 
 Structure and thresholds of Validation Testing are established by the Release document
 
@@ -179,6 +183,7 @@ Release documents contain several blank sections when created, which will hold s
 - Verification (at minimum, records the successful completion of Verification)
 - Release Candidate
 - Validation
+- Release Approval
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 
@@ -198,6 +203,10 @@ This branch creates the basis for a "stack" of branches, with each branch on the
 - `agent/<release-tag>/implementation`
 - `agent/<release-tag>/verification`
 - `agent/<release-tag>/validation`
+
+From Design Choices on, each step branch is created by the Council Agent that holds the Author 
+Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
+`intent` branches are created by a Council Operator.
 
 These branches are "stacked" with the intention that branches for "later" steps in the process will be able to pull in changes from the previous process without requiring the prior work be merged. This stacking strategy allows us to easily separate work by phases and assign phase-based roles.
 
@@ -251,11 +260,15 @@ Implementation documents are created by a Council Agent during the Implementatio
 
 Implementations are added to `060_implementation/` in the `agent/<release-tag>/implementation` branch.
 
+When the Implementation step's acceptance PR is Approved, the Council Agent that holds the Author Role for the step checks that every feature of the Release, including features added or dropped during development, has been implemented (`make-release` skill). If so, it tags the approved commit as a release candidate, `<release-tag>-rc.<serial>`.
+
 ### Verification
 
 A Verification document exists to propose, discuss, refine, plan, and memorialize verification activities and choices necessary to establish the Implementation fulfills the Design Choices for the indicated Project in the indicated Release.
 
 Verification documents are created by a Council Agent during the Verification step. There MUST be one Verification document for each Accepted Implementation document. Verification documents MUST refer to the same Project and Release specified in the associated Implementation document.
+
+Each Verification document has a "Conformance" section, with one row per Design Choice and reviewer, and a "Completion Criteria" section, with one row per Completion Criterion and reviewer.
 
 Verifications are added to `090_verification/` in the `agent/<release-tag>/verification` branch.
 
@@ -277,10 +290,6 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   its role for that document's step? Is "Approver" a new Council Role, the codeowner who approves
   the PR (line 136), or both? Should "Reviewer" be "Review Role", the existing name? (Jefferson
   0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q5** [DOWNSTREAM] Design Choices through Validation documents are created by a Council Agent
-  (e.g. line 226), but line 218 says `DRAFT` and `REVIEW` are set by an Operator. What status does
-  an agent-created document start with? (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10
-  19:00)
 - **Q6** [DOWNSTREAM] Verification can send work back to Design Choices (line 114). By then the
   Design Choices document is `ACTIVE`, which blocks annotation. Is it set back to `REVIEW` for
   revision, or is a new Design Choices document created? (Jefferson 0.1.0 (@dylrei) / Claude Opus
@@ -352,6 +361,34 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   checks the Release against its Completion Criteria (line 114); and the Release's blank sections 
   include Verification, which at minimum records its successful completion (line 179). 
   (P5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:02)
+- Resolved by content update in `FRAMEWORK.md` (P9). "Status" there says an agent that creates a
+  file requiring a `status` MUST set `status: REVIEW`, so agent-created Design Choices through
+  Validation documents start at `REVIEW`. (Q5, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus
+  5.5 2026-12-14 10:45)
+- Adopted. Lines 202-204 say that from Design Choices on, each step branch is created by the
+  step's Author once the step above it is Accepted (`start-step` skill), and that a Council
+  Operator creates the `rc` and `intent` branches. (P6, @dylrei :: Jefferson 0.1.0 (@dylrei) /
+  Claude Opus 5.5 2026-12-14 11:15)
+- Resolved by the Operator in session: Verification keeps checking whether the Release meets its
+  Completion Criteria, and Validation is strictly practical testing. P10 was adopted with that
+  change. (Q15, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted, with the Operator's change from Q15. "Verification" (line 114) says each Review Role
+  agent assesses conformance with the Design Choices and the Completion Criteria on its own
+  (`verify-design-choices`), records each failure as an Open Question in the Verification
+  document, Operators resolve them, and the work is committed, pushed and awaits codeowner
+  approval when none remain. Under "Mechanics", Verification documents have "Conformance" and
+  "Completion Criteria" sections. (P10, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. "Validation" (line 126) says Validation is strictly practical testing, the mode comes
+  from the Release's "Validation" section and defaults to UAT, and in UAT the Validation Author
+  writes and walks an Operator through the test (`user-acceptance-testing`), committing and pushing
+  when it has passed and `make check` passes. (P11, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. Under "Mechanics" → "Implementation", when the Implementation PR is Approved, the
+  step's Author runs `make-release` and, if every feature has been implemented, tags the approved
+  commit `<release-tag>-rc.<serial>`. (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Updated at the Operator's request in session. "Validation" (line 128) now says that when
+  features unrelated to the Completion Criteria are added after a Validation has passed, an
+  Operator MAY waive further Validation testing, recorded in the Validation document; otherwise
+  Validation is performed again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

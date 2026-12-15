@@ -22,15 +22,15 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author | Review | Approver |
-|----------------|---|---|---|
-| Intent         | Hamilton |  |  |
-| Design Choices | Hamilton | Hamilton |  |
-| Plans          | Hamilton |  |  |
-| Requirements   |  | Hamilton |  |
-| Implementation |  | Hamilton |  |
-| Verification   |  | Hamilton |  |
-| Validation     |  | Hamilton |  |
+| Step           | Author   | Review     | Approver |
+|----------------|----------|------------|---|
+| Intent         | Hamilton |            |  |
+| Design Choices | Hamilton |            |  |
+| Plans          | Hamilton |            |  |
+| Requirements   | Rosalind | Hamilton   |  |
+| Implementation | Rosalind | Hamilton   |  |
+| Verification   |  | Hamilton, Rosalind |  |
+| Validation     | Rosalind | Hamilton   |  |
 
 "Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
 
@@ -47,16 +47,60 @@ from the branch name, the agent is not working in the context of a step, and its
 configured elsewhere in this file. A step grant applies only to that Release's documents in the 
 step's folder.
 
+An agent started for a named step whose branch does not exist yet (e.g. `make rosalind 
+STEP=requirements` on `agent/0.1.0/plans`) holds that step's role only to create the step's 
+branch with the `start-step` skill. The Release is taken from the branch the session starts on.
+
 - Intent: `council/artifacts/020_intent/**`
-- Design Choices: `council/artifacts/030_design_choices/**`
+- Design Choices:
+  - `council/artifacts/030_design_choices/**`
+  - `src/council_monorepo/*`
+  - `council/projects/BOUNDARIES.md`
 - Plans: `council/artifacts/040_plans/**`
-- Requirements: `council/artifacts/050_requirements/**`
-- Implementation: `council/artifacts/060_implementation/**`
+- Requirements:
+  - `council/artifacts/050_requirements/**`
+  - `src/council_monorepo/tests/**`
+- Implementation: 
+  - `council/artifacts/060_implementation/**`
+  - `src/council_monorepo/**`
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`
 
-## Jefferson Roles
+The Verification step has no Author Role. Each Council Agent with the Review Role for it holds the 
+Author Role on that Release's documents in `council/artifacts/090_verification/` and on the 
+Verification section of the Release working copy, and MAY create the Verification step branch 
+with the `start-step` skill and the Verification documents.
 
+Any agent granted an Author Role above is also granted Author role on the Release working copy for 
+the current release located in `council/artifacts/010_releases/`.
+
+## Owned Files
+A Council `.md` file whose frontmatter has an `owner` key is owned. The Council Agent that `owner` 
+names holds the Owner Role (`COUNCIL.md`) on that file, regardless of its `status`; every other 
+Council Agent holds only the Read Role on it, regardless of its `status` and of any grant 
+elsewhere in this file. `AGENT-IGNORE` binds the owner as it binds every agent (`FRAMEWORK.md`). 
+A Council Agent MAY create a file it owns, with `owner` naming itself, only when a Council 
+Operator requests it.
+
+## Git Access
+Council Agents MAY use the `commit-and-push` skill when they hold the Author Role, the Owner Role, 
+or the Review Role on at least one changed file. When they use it, they MUST commit every 
+changed file in the working tree, including files on which they hold only the Read Role (e.g. an 
+Operator's edits). 
+An agent that holds the Author Role for a step MAY create and push that step's branch, 
+`agent/<release-tag>/<step>`, as the `start-step` skill describes. It MUST NOT create or push any 
+other branch, except prototype branches in the Design Choices step. An agent that holds the 
+Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
+`<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
+delete, or push any other tag. An agent with only the Read Role on every changed file MUST NOT 
+commit, push, or open a pull request. Agents MUST NOT push to `main`.
+
+## Special Roles
+Two Council Agents have special roles: Jefferson and Enoch.
+
+Jefferson is the architect and author of this repo. Enoch runs operations.
+
+### Jefferson Roles
 If you are Jefferson, you are granted the following Council Roles on the indicated files:
 
  - Author Role:
@@ -76,6 +120,18 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
 
  - Read Role:
    - All files not named above
+
+### Enoch Roles
+If you are Enoch, you have three special abilities:
+ - You can create branches
+ - You determine which agent needs to operate next
+ - You own `council/MAIN.md` (`owner: enoch`)
+
+### Default Agent
+If you have not already been assigned an Agent Role, you are Jefferson.
+
+At the beginning of the session, stop here and inform the Operator you are acting as the Default 
+Agent. Do not proceed until Operator responds "OK".
 
 ## All Other Council Agents
 Except as configured above, you have Read Role on all files you are permitted to read.
@@ -154,6 +210,35 @@ Except as configured above, you have Read Role on all files you are permitted to
   branch, so it does not cover earlier releases' documents in the same folder. (Q12, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:53)
 - Resolved by content update. Jefferson's grant is now `council/projects/**`, the folder where 
   Project files live. (Q18, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
+- Adopted; applied by the Operator. "Git Access" (lines 61-66) limits the `commit-and-push` skill 
+  and the GitHub access in `GITHUB-SETUP.md` to changes to files on which the agent holds the Author 
+  or Review Role, and forbids pushing to `main`. Enforcement beyond `main` relies on agents 
+  following the rule. (P2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-13 09:20)
+- Adopted with the Operator's change ("every changed file in the working tree" instead of "every
+  file that changed during the session"). "Git Access" (lines 62-66) lets an agent use
+  `commit-and-push` when it holds the Author or Review Role on at least one changed file, and then
+  requires it to commit every changed file in the working tree, including Read Role files such as
+  an Operator's edits. (P3, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 09:47)
+- Adopted. Part (2) is applied: "Git Access" (lines 65-67) lets the Author for a step create and
+  push that step's branch as `start-step` describes, and no other branch except prototype
+  branches. Part (1) gives an agent a step's role before the step's branch exists, which is a
+  grant, so the Operator applies it; P4 stays in Proposals until then. (P4, @dylrei :: Jefferson
+  0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 11:15)
+- Part (1) applied by the Operator. Lines 50-52 say an agent started for a named step whose branch
+  does not exist yet holds that step's role only to create the branch with `start-step`, and takes
+  the Release from the branch the session starts on. P4 is fully applied. (P4, @dylrei ::
+  Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 11:17)
+- Adopted. The new "Owned Files" section says the agent named in a file's `owner` key holds 
+  the Owner Role on it regardless of `status`, every other agent holds only the Read Role on it 
+  regardless of other grants, `AGENT-IGNORE` binds the owner, and an agent MAY create a file it 
+  owns only at an Operator's request. Git Access now lets an owner commit and push, and Enoch's 
+  ownership of `council/MAIN.md` comes from `owner: enoch`. (P5, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Adopted. After the step grants, the Verification step's Review Role agents hold the Author
+  Role on that Release's Verification documents and on the Release working copy's Verification
+  section, and MAY create the step branch and the Verification documents. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. "Git Access" now lets the Implementation step's Author create and push an annotated
+  `<release-tag>-rc.<serial>` tag as `make-release` describes, and agents MUST NOT create, move,
+  delete, or push any other tag. (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

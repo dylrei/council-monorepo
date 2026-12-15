@@ -226,9 +226,10 @@ __marimo__/
 .idea
 
 # uv
-uv.lock
 .uv-cache/
 
 # env
 .env
 .env.local
+
+.agent-auth/

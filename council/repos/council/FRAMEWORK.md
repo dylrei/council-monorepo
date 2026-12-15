@@ -61,12 +61,18 @@ assume that the word communicates more general intent and is not a BCP 14 term.
 Every Council `.md` file MUST begin with YAML frontmatter, except `README.md` files, which 
 MUST NOT be required to have it.
 
+Any Council `.md` file MAY include an `owner` key, whose value is the `name` of a Council Agent's 
+`PROFILE.md` (e.g. `owner: enoch`); see `council/ROLES.md` "Owned Files". Council Agents MUST NOT 
+add, change, or remove an `owner` key, except that an agent MAY set `owner` to itself on a file it 
+creates at a Council Operator's request.
+
 ### Status
 The frontmatter MUST include a `status` key. The allowed values depend on the document type:
 
 | Document type | Location | Allowed statuses |
 |---|---|---|
-| Releases | `council/releases/`, `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
+| Released step documents | `council/releases/released/` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
+| Releases | `council/releases/` (except `released/`), `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
 | Step documents | `council/artifacts/` folders `020_intent`, `030_design_choices`, `040_plans`, `050_requirements`, `060_implementation`, `090_verification`, `100_validation` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
 | All other Council files | Everywhere else | `DRAFT`, `REVIEW`, `ACTIVE`, `AGENT-IGNORE` |
 
@@ -191,5 +197,15 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   76-78) says an agent that creates a file requiring a `status` MUST set `status: REVIEW`, MUST NOT
   give a new file any other status, and afterwards changes it only as `METHODOLOGY.md` assigns.
   (P9, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 10:45)
+- Adopted. "Frontmatter" now allows an `owner` key on any Council file, naming an agent 
+  profile, which agents MUST NOT change except on a file they create at an Operator's request. 
+  `owner` is removed from the agent profiles and their template, and the frontmatter validation 
+  no longer requires it on profiles and checks that any `owner` names an existing profile. The 
+  Operator decided in session that the Agent Identifier drops its `(<owner>)` part 
+  (`council-identity`). (P10, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Resolved by the Operator in session (P4 in `council/projects/council-methodology.md`): step
+  documents archived to `council/releases/released/<release-tag>/` by `make complete-release` keep
+  the step-document statuses. "Status" has a new row for them, and the frontmatter validation
+  matches it. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
 
 ## Future

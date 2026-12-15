@@ -10,6 +10,7 @@ unit/tranche of work has been performed.
 
 Events that SHOULD trigger a commit and push include:
  - When an Operator asks for one
+ - When a step is completed and the next step is Operator review
  - All step-related artifacts (e.g., Intent document) have resolved all Open Questions
 
 Performing a commit and push does not require additional permission from the Operator; the agent 
@@ -23,7 +24,7 @@ A "commit and push" consists of:
  - Committing changes with a commit message that summarizes decisions and features, but not 
    questions or future items, and that ends with a git trailer carrying the Combined Identifier 
    (`council-identity`), e.g. 
-   `Council-Identifier: @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5`
+   `Council-Identifier: @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5`
  - Pushing changes
  - Opening an acceptance PR (if one does not already exist) that targets the branch's nearest 
    parent in the step-branch stack (`METHODOLOGY.md`), e.g. `agent/<release-tag>/plans` → 
@@ -47,7 +48,8 @@ NOT fall back to other credentials.
 ## Watching for Approval
 Only an agent that holds the Author Role for the current step (`council/ROLES.md`, with the step 
 taken from the branch name) watches a PR; any other agent that commits and pushes MUST NOT watch 
-it. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
+it. In a step that has no Author Role (e.g. Verification), the agent that opened the acceptance 
+PR watches it instead. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
 background until a codeowner approves it, a codeowner requests changes, or the PR is closed or 
 merged. The watch polls the PR about every five minutes and mints a token for each poll, e.g. 
 `scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
@@ -138,5 +140,7 @@ into a parent branch is outside the scope of this skill.
   the current step watches the PR and checks it at the start of a session; any other agent that
   commits and pushes MUST NOT watch it. (P7, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
   2026-12-14 10:49)
+- Adopted. "Watching for Approval" now says that in a step with no Author Role (e.g.
+  Verification), the agent that opened the acceptance PR watches it. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
 
 ## Future

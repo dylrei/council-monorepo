@@ -1,7 +1,7 @@
 ---
 name: release-0_1_0
 tag: 0.1.0
-status: WIP
+status: TESTING
 description: >-
   The working copy for Release 0.1.0
 ---
@@ -117,6 +117,17 @@ passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).
    restores reported); 13 minors deferred, listed in the Implementation documents.
 
 ## Verification
+Verification for METHOD, INFRA, and INTR is completed, Accepted, and ACTIVE (2026-12-14) (PR #6;
+`council/artifacts/090_verification/0_1_0-*.md`). Rosalind and Hamilton each assessed the
+Implementation at `0.1.0-rc.1` against the Design Choices and the Completion Criteria, and agree on
+every row. The Release working copy is now TESTING.
+ - Every Design Choice conforms, except INTR D2, which the Operator accepted: code checks only the
+   Confirmation against `approvers`, and the `release-approval` skill limits the approval to an
+   approver. METHOD D2 is not reached (dropped).
+ - INFRA D6 / INTR D9: the INFRA / INTR boundary refinement was missing from
+   `council/projects/BOUNDARIES.md`; the Operator added it.
+ - All three Completion Criteria are not yet testable: for 0.1.0 they are shown only by the real
+   approval, after Validation.
 
 ## Release Candidate
 `make-release` was run on the approved Implementation, the head of `agent/0.1.0/implementation`

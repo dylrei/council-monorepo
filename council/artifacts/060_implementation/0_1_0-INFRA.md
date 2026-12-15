@@ -29,6 +29,9 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T2: Ruling: a `message` event with no `user` is dropped, like the app's own messages, since the actor would be unknown. Cost if wrong: a user message without `user` (not seen in the prototype) is missed.
 - T2: Ruling: the first matching Event is handed over under a lock, because Socket Mode MAY call listeners from several threads. Cost if wrong: none; the fake delivers on one thread.
 - T2: complete (commits de129c1..this commit, tests: make test → exit 0 — 95 passed, 13 xfailed).
+- Validation: fixed: `await_first_event` saw a message sent before it connected only when Slack redelivered it, and that can come after a later live message. The first match delivered won, so an earlier reply could be skipped (UAT of 0.1.0-rc.1, S1.3: a wrong Confirmation was never returned; sent back to Implementation by the Operator, Validation Q1). `await_first_event` now takes an optional `backlog` of messages already posted. It reads the backlog only after connecting, and the earliest match by `ts`, across backlog and live, wins. `test_backlog_is_read_after_connecting_and_routed` and `test_earliest_match_wins_over_a_live_one_received_while_reading` went RED→GREEN. The fix was drafted by the S1 agent session (`await-backlog.patch`), then reviewed and applied by Rosalind.
+- Validation: Ruling: this replaces two Final rulings below for callers that pass a `backlog`: a reply in the gap before connecting is now seen, and the earliest reply wins, not the first delivered. A caller without a `backlog` behaves as before. Cost if wrong: one extra `conversations.replies` call per `await`.
+- Validation: complete (commits 64a91c4..this commit, tests: make test → exit 0 — 131 passed). The live check is INTR LC5: 2026-12-15, pass, @dylrei.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -46,7 +49,7 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R11 | `test_r11_duplicate_event_id_is_dropped` | yes | — |
 | R12 | `test_r12_ssl_context_has_its_own_ca_bundle` | yes | LC1: 2026-12-14, pass, @dylrei |
 | R13 | `test_r13_returns_first_matching_event_and_closes`, `test_r13_timeout_returns_none_and_closes` | yes | LC1: 2026-12-14, pass, @dylrei |
-| R14 | `test_r14_redelivered_events_are_routed_in_delivery_order` | yes | LC2: 2026-12-14, pass, @dylrei |
+| R14 | `test_r14_redelivered_events_are_routed_in_delivery_order`, `test_backlog_is_read_after_connecting_and_routed`, `test_earliest_match_wins_over_a_live_one_received_while_reading` | yes | LC2: 2026-12-14, pass, @dylrei |
 | R15 | `test_r15_nothing_is_written_to_disk` | yes | — |
 
 ## Final Review

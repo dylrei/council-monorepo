@@ -95,7 +95,7 @@ tokens); Slack behaviour a fake cannot show also has live checks performed by th
    rehearsal.
 
 ## Implementation
-Implementation for METHOD, INFRA, and INTR is complete and in review (PR #5;
+Implementation for METHOD, INFRA, and INTR is Accepted and ACTIVE (2026-12-14) (PR #5;
 `council/artifacts/060_implementation/0_1_0-*.md`). All 108 requirement tests pass with their
 xfail markers removed, plus 12 tests from the final review (120 in all), and every live check
 passed on 2026-12-14 (INFRA LC1-LC2, INTR LC1-LC4).

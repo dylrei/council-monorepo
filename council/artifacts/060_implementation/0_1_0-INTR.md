@@ -45,7 +45,7 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 - T4: Ruling: LC4 found that the skill writes thread replies as `post --thread <ts>` without `--agent`, but `post` requires `--agent` on every call. R6 requires every posted message to name the agent, so the command stands and the skill is corrected: every `post` passes `--agent`, and an `await` starts only after the `post` before it succeeded. Runs 3-5 were started with that instruction. The skill file is outside this step's grant, so the Operator makes the edit. Cost if wrong: none to behaviour; the skill text grows by two sentences.
 - Validation: fixed: `await` missed an approver's reply posted between the agent's latest message and the moment `await` connected (UAT of 0.1.0-rc.1, S1.3: `confirm 9.9.8` was never returned and `confirm 9.9.9` was accepted; sent back to Implementation by the Operator, Validation Q1). `await` now passes the thread, read after connecting, to `await_first_event` as its `backlog`, so the earliest qualifying reply is returned, including a wrong Confirmation with exit status 4. `test_r8_returns_a_reply_posted_before_await_connected`, `test_r10_expect_returns_an_earlier_wrong_reply_with_status_4`, and `test_r8_the_earliest_reply_wins_across_thread_and_live[already-posted-is-earlier]` went RED→GREEN. `[live-is-earlier]` and `test_r9_an_old_reply_in_the_thread_does_not_end_the_wait` are guards that passed before and after. The fix was drafted by the S1 agent session (`await-backlog.patch`), then reviewed and applied by Rosalind.
 - Validation: live check LC5 (new, for the fix). The agent posts in the request thread. The Operator then replies `confirm 0.0.0`. Only after that does the agent run `await --expect "confirm 0.1.0"`. It MUST return the Operator's earlier reply at once, with exit status 4. Pending.
-- Validation: complete (commits 64a91c4..this commit, tests: make test → exit 0 — 131 passed). LC5 is pending.
+- Validation: complete (commits 64a91c4..this commit, tests: make test → exit 0 — 131 passed). LC5 passed.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -57,9 +57,9 @@ BASE: `b16b484` (the Implementation step branch `agent/0.1.0/implementation` sta
 | R5 | `test_r5_post_replies_in_the_thread` | yes | LC1: 2026-12-14, pass, @dylrei |
 | R6 | `test_r6_every_message_names_the_agent` | yes | LC1: 2026-12-14, pass, @dylrei |
 | R7 | `test_r7_returns_the_operators_next_thread_message` | yes | LC2: 2026-12-14, pass, @dylrei |
-| R8 | `test_r8_ignores_messages_older_than_the_agents_latest`, `test_r8_returns_a_reply_posted_before_await_connected`, `test_r8_the_earliest_reply_wins_across_thread_and_live` | yes | LC3: 2026-12-14, pass, @dylrei; LC5: pending |
+| R8 | `test_r8_ignores_messages_older_than_the_agents_latest`, `test_r8_returns_a_reply_posted_before_await_connected`, `test_r8_the_earliest_reply_wins_across_thread_and_live` | yes | LC3: 2026-12-14, pass, @dylrei; LC5: 2026-12-15, pass, @dylrei |
 | R9 | `test_r9_timeout_is_reported_with_status_3`, `test_r9_default_wait_is_60_minutes`, `test_r9_an_old_reply_in_the_thread_does_not_end_the_wait` | yes | — |
-| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver`, `test_r10_expect_returns_an_earlier_wrong_reply_with_status_4` | yes | LC2: 2026-12-14, pass, @dylrei; LC5: pending |
+| R10 | `test_r10_expect_*`, `test_r10_await_without_expect_may_wait_for_a_non_approver`, `test_r10_expect_returns_an_earlier_wrong_reply_with_status_4` | yes | LC2: 2026-12-14, pass, @dylrei; LC5: 2026-12-15, pass, @dylrei |
 | R11 | `test_r11_await_is_built_on_an_infra_subscription` | yes | — |
 | R12 | `test_r12_approval_record_has_verbatim_messages_ids_times_and_link` | yes | — |
 | R13 | `test_r13_each_outcome_is_recorded`, `test_r13_approval_without_confirmation_fails_and_writes_nothing` | yes | — |

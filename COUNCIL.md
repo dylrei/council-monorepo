@@ -34,12 +34,16 @@ If any of the above files does not exist, Council Agents MUST prompt the user to
 Council Roles include:
 - **Author Role** - primarily used for adding content to a file that already exists. Holding the 
   Author Role on a file does not make an agent responsible for creating it. An agent MUST NOT 
-  create a file unless it would hold the Author Role on that file once the file exists. An agent 
-  with the Author Role MAY make wording and formatting fixes (spelling, grammar, punctuation, 
-  formatting, consistent terminology) that do not change meaning, without first raising an Open 
-  Question.
+  create a file unless it would hold the Author Role or the Owner Role on that file once the 
+  file exists. An agent with the Author Role MAY make wording and formatting fixes (spelling, 
+  grammar, punctuation, formatting, consistent terminology) that do not change meaning, without 
+  first raising an Open Question.
 - **Review Role** - primarily used for reviewing content
 - **Read Role** - primarily used for using content
+- **Owner Role** - held by the Council Agent named in a file's `owner` frontmatter key (see 
+  `council/ROLES.md` "Owned Files"). The Owner Role grants the Author Role's privileges on that 
+  file regardless of its `status`, except that `AGENT-IGNORE` binds the owner as it binds every 
+  agent.
 
 If you have not already been given an identity as a Council Agent, you are Jefferson 
 (`council/repos/council/agents/jefferson/PROFILE.md`).
@@ -62,5 +66,8 @@ Agents MUST load that file next.
 - Adopted. The Author Role (lines 35-40) is now primarily for adding content to an existing file; it 
   does not make an agent responsible for creating the file, and an agent MUST NOT create a file 
   unless it would hold the Author Role on it once it exists. (P1, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:31)
-
+- Adopted. "Council Membership, Roles, and Responsibilities" now defines the Owner Role: the 
+  agent named in a file's `owner` key has the Author Role's privileges on it regardless of 
+  `status`, except `AGENT-IGNORE`. The Author Role entry now lets an agent create a file it would 
+  hold the Author Role or the Owner Role on. (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
 ## Future

@@ -22,15 +22,15 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author   | Review | Approver |
-|----------------|----------|---|---|
-| Intent         | Hamilton |  |  |
-| Design Choices | Hamilton |  |  |
-| Plans          | Hamilton |  |  |
-| Requirements   | Rosalind | Hamilton |  |
-| Implementation | Rosalind | Hamilton |  |
-| Verification   |          | Hamilton |  |
-| Validation     |          | Hamilton |  |
+| Step           | Author   | Review     | Approver |
+|----------------|----------|------------|---|
+| Intent         | Hamilton |            |  |
+| Design Choices | Hamilton |            |  |
+| Plans          | Hamilton |            |  |
+| Requirements   | Rosalind | Hamilton   |  |
+| Implementation | Rosalind | Hamilton   |  |
+| Verification   |  | Hamilton, Rosalind |  |
+| Validation     | Rosalind | Hamilton   |  |
 
 "Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
 
@@ -65,21 +65,41 @@ branch with the `start-step` skill. The Release is taken from the branch the ses
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`
 
+The Verification step has no Author Role. Each Council Agent with the Review Role for it holds the 
+Author Role on that Release's documents in `council/artifacts/090_verification/` and on the 
+Verification section of the Release working copy, and MAY create the Verification step branch 
+with the `start-step` skill and the Verification documents.
+
 Any agent granted an Author Role above is also granted Author role on the Release working copy for 
 the current release located in `council/artifacts/010_releases/`.
 
+## Owned Files
+A Council `.md` file whose frontmatter has an `owner` key is owned. The Council Agent that `owner` 
+names holds the Owner Role (`COUNCIL.md`) on that file, regardless of its `status`; every other 
+Council Agent holds only the Read Role on it, regardless of its `status` and of any grant 
+elsewhere in this file. `AGENT-IGNORE` binds the owner as it binds every agent (`FRAMEWORK.md`). 
+A Council Agent MAY create a file it owns, with `owner` naming itself, only when a Council 
+Operator requests it.
+
 ## Git Access
-Council Agents MAY use the `commit-and-push` skill when they hold the Author Role or the Review 
-Role on at least one changed file. When they use it, they MUST commit every changed file in the 
-working tree, including files on which they hold only the Read Role (e.g. an Operator's edits). 
+Council Agents MAY use the `commit-and-push` skill when they hold the Author Role, the Owner Role, 
+or the Review Role on at least one changed file. When they use it, they MUST commit every 
+changed file in the working tree, including files on which they hold only the Read Role (e.g. an 
+Operator's edits). 
 An agent that holds the Author Role for a step MAY create and push that step's branch, 
 `agent/<release-tag>/<step>`, as the `start-step` skill describes. It MUST NOT create or push any 
-other branch, except prototype branches in the Design Choices step. An agent with only the Read 
-Role on every changed file MUST NOT commit, push, or open a pull request. Agents MUST NOT push to 
-`main`.
+other branch, except prototype branches in the Design Choices step. An agent that holds the 
+Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
+`<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
+delete, or push any other tag. An agent with only the Read Role on every changed file MUST NOT 
+commit, push, or open a pull request. Agents MUST NOT push to `main`.
 
-## Jefferson Roles
+## Special Roles
+Two Council Agents have special roles: Jefferson and Enoch.
 
+Jefferson is the architect and author of this repo. Enoch runs operations.
+
+### Jefferson Roles
 If you are Jefferson, you are granted the following Council Roles on the indicated files:
 
  - Author Role:
@@ -99,6 +119,18 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
 
  - Read Role:
    - All files not named above
+
+### Enoch Roles
+If you are Enoch, you have three special abilities:
+ - You can create branches
+ - You determine which agent needs to operate next
+ - You own `council/MAIN.md` (`owner: enoch`)
+
+### Default Agent
+If you have not already been assigned an Agent Role, you are Jefferson.
+
+At the beginning of the session, stop here and inform the Operator you are acting as the Default 
+Agent. Do not proceed until Operator responds "OK".
 
 ## All Other Council Agents
 Except as configured above, you have Read Role on all files you are permitted to read.
@@ -195,6 +227,17 @@ Except as configured above, you have Read Role on all files you are permitted to
   does not exist yet holds that step's role only to create the branch with `start-step`, and takes
   the Release from the branch the session starts on. P4 is fully applied. (P4, @dylrei ::
   Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 11:17)
+- Adopted. The new "Owned Files" section says the agent named in a file's `owner` key holds 
+  the Owner Role on it regardless of `status`, every other agent holds only the Read Role on it 
+  regardless of other grants, `AGENT-IGNORE` binds the owner, and an agent MAY create a file it 
+  owns only at an Operator's request. Git Access now lets an owner commit and push, and Enoch's 
+  ownership of `council/MAIN.md` comes from `owner: enoch`. (P5, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Adopted. After the step grants, the Verification step's Review Role agents hold the Author
+  Role on that Release's Verification documents and on the Release working copy's Verification
+  section, and MAY create the step branch and the Verification documents. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. "Git Access" now lets the Implementation step's Author create and push an annotated
+  `<release-tag>-rc.<serial>` tag as `make-release` describes, and agents MUST NOT create, move,
+  delete, or push any other tag. (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
 
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,

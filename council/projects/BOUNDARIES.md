@@ -32,3 +32,7 @@ When working on a Project, a Council Agent:
 ### INFRA / INTR 
   - INFRA owns receiving and routing events
   - INTR owns the conversation and its rules once an agent is engaged
+  - INFRA owns the Slack Socket Mode connection, the Slack adapter, the Event, and the Router
+    (refined by INFRA D6 and INTR D9, Release 0.1.0)
+  - INTR owns posting to Slack, the Operator Handle to Slack user ID map, and the approval rules
+  - INTR's `await` command is built on an INFRA Subscription

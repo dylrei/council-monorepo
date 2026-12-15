@@ -19,10 +19,6 @@ from council_monorepo.tests.intr.fakes import (
     thread_message,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="INTR T3 not implemented yet (Requirements step)"
-)
-
 REPLY = "1765000300.000100"
 CONFIRMATION = "1765000700.000100"
 REPLY_TEXT = "Approved — go ahead with *0.1.0* <https://example.com|notes> & thanks"
@@ -72,7 +68,6 @@ def record(capsys, web, outcome, *extra):
     return run([*argv, "--summary", f"Summary of {outcome}", *extra], capsys, web=web)
 
 
-@NOT_IMPLEMENTED
 def test_r12_approval_record_has_verbatim_messages_ids_times_and_link(
     root, capsys, web
 ):
@@ -92,7 +87,6 @@ def test_r12_approval_record_has_verbatim_messages_ids_times_and_link(
     assert "conversations_replies" in web.client.calls
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     ("outcome", "label", "extra"),
     [
@@ -114,7 +108,6 @@ def test_r13_each_outcome_is_recorded(root, capsys, web, outcome, label, extra):
         assert REPLY_TEXT in written
 
 
-@NOT_IMPLEMENTED
 def test_r13_approval_without_confirmation_fails_and_writes_nothing(root, capsys, web):
     before = (root / WORKING_COPY).read_text()
 
@@ -124,7 +117,6 @@ def test_r13_approval_without_confirmation_fails_and_writes_nothing(root, capsys
     assert (root / WORKING_COPY).read_text() == before
 
 
-@NOT_IMPLEMENTED
 def test_r14_only_the_section_changes_and_entries_are_added(root, capsys, web):
     outside = outside_section(root)
 

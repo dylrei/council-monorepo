@@ -17,10 +17,6 @@ from council_monorepo.tests.method.release_repo import (
     build_release_repo,
 )
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="METHOD T3 not implemented yet (Requirements step)"
-)
-
 
 @pytest.fixture
 def repo(tmp_path):
@@ -34,7 +30,6 @@ def with_status(text: str, old: str, new: str) -> str:
     return text.replace(line, f"\nstatus: {new}\n", 1)
 
 
-@NOT_IMPLEMENTED
 def test_r6_working_copy_is_released(repo):
     result = repo.complete()
 
@@ -42,7 +37,6 @@ def test_r6_working_copy_is_released(repo):
     assert "\nstatus: RELEASED\n" in repo.read(WORKING_COPY)
 
 
-@NOT_IMPLEMENTED
 def test_r7_step_documents_are_completed_and_nothing_else_changes(repo):
     others = {path: repo.read(path) for path in [*NOT_STEP_DOCUMENTS, *READMES]}
 
@@ -55,7 +49,6 @@ def test_r7_step_documents_are_completed_and_nothing_else_changes(repo):
         assert repo.read(path) == text, path
 
 
-@NOT_IMPLEMENTED
 def test_r8_plan_receives_the_working_copy(repo):
     result = repo.complete()
 
@@ -65,7 +58,6 @@ def test_r8_plan_receives_the_working_copy(repo):
     assert "\nstatus: RELEASED\n" in repo.read(PLAN)
 
 
-@NOT_IMPLEMENTED
 def test_r9_only_the_status_value_changes(repo):
     working_copy = repo.read(WORKING_COPY)
     steps = {path: repo.read(path) for path in STEP_DOCUMENTS}
@@ -79,7 +71,6 @@ def test_r9_only_the_status_value_changes(repo):
         assert repo.read(path) == with_status(text, "ACTIVE", "COMPLETED"), path
 
 
-@NOT_IMPLEMENTED
 def test_r10_one_commit_then_an_annotated_tag(repo):
     before = repo.git("rev-parse", "HEAD")
 
@@ -102,7 +93,6 @@ def test_r10_one_commit_then_an_annotated_tag(repo):
     )
 
 
-@NOT_IMPLEMENTED
 def test_r11_nothing_is_pushed(repo):
     result = repo.complete()
 
@@ -110,7 +100,6 @@ def test_r11_nothing_is_pushed(repo):
     assert repo.git("--git-dir", str(repo.origin), "for-each-ref") == ""
 
 
-@NOT_IMPLEMENTED
 def test_r12_failure_after_checks_restores_everything(repo):
     hook = repo.path(".git/hooks/pre-commit")
     hook.write_text("#!/bin/sh\necho 'commit refused by test hook' >&2\nexit 1\n")

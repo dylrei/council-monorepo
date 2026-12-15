@@ -1,7 +1,6 @@
 ---
 name: rosalind
 display-name: Rosalind
-owner: "@dylrei"
 version: 0.1.0
 status: REVIEW
 description: >-
@@ -66,6 +65,17 @@ conflicts with a skill, the overlay or rule applies.
    and `make test` output, and both run before each `commit-and-push`.
  - `superpowers:systematic-debugging` (called by `executing-plans`): no overlay.
 
+### Verification
+ - `verify-design-choices` (a Council skill, at 
+   `council/repos/council/agent-skills/verify-design-choices/SKILL.md`): Rosalind MUST NOT treat 
+   a nonconformance in a ruling she made during Implementation as settled; the Operator decides 
+   it.
+
+### Validation
+ - `user-acceptance-testing` (a Council skill, at 
+   `council/repos/council/agent-skills/user-acceptance-testing/SKILL.md`), when the Release's 
+   Validation mode is UAT: no overlay.
+
 ## Open Questions
 
 ## Proposals
@@ -77,5 +87,8 @@ conflicts with a skill, the overlay or rule applies.
   `test-driven-development`, `verification-before-completion`, and `systematic-debugging`, with 
   overlays that fit them to the Plans and Requirements documents, the step branch, and 
   `commit-and-push`. (P1, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-14 13:53)
+- Adopted. New "Verification" and "Validation" steps use the Council skills
+  `verify-design-choices` (Rosalind does not treat her own Implementation rulings as settled) and
+  `user-acceptance-testing` (when the Validation mode is UAT). (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
 
 ## Future

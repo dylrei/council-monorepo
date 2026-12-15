@@ -6,10 +6,6 @@ from pathlib import Path
 
 import pytest
 
-NOT_IMPLEMENTED = pytest.mark.xfail(
-    strict=True, reason="METHOD T1 not implemented yet (Requirements step)"
-)
-
 ROOT = Path(__file__).resolve().parents[4]
 METHODOLOGY = ROOT / "council/repos/council/METHODOLOGY.md"
 RELEASE_TEMPLATE = ROOT / "council/releases/.template.md"
@@ -24,7 +20,6 @@ def h2_headings(path: Path) -> list[str]:
     ]
 
 
-@NOT_IMPLEMENTED
 def test_r1_methodology_lists_release_approval_after_validation():
     lines = METHODOLOGY.read_text().splitlines()
     start = next(
@@ -43,7 +38,6 @@ def test_r1_methodology_lists_release_approval_after_validation():
     assert items.index("Release Approval") == items.index("Validation") + 1
 
 
-@NOT_IMPLEMENTED
 @pytest.mark.parametrize(
     "path",
     [RELEASE_TEMPLATE, WORKING_COPY_0_1_0],

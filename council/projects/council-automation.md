@@ -260,22 +260,6 @@ Update the Slack "Listener" to make it robust and long-running.
 ## Open Questions
 
 ## Proposals
-- **P14** Walk the Operator through updating `.claude/settings.local.json` (which agents cannot
-  edit) to match the Methodology changes in this project, after the Operator's next major feature
-  has been discussed and integrated. Items so far:
-  - Remove `git push origin agent/*` from `sandbox.excludedCommands`: agents now push with an
-    explicit remote and branch and never `-u` (`commit-and-push`), so pushes no longer need to run
-    outside the sandbox.
-  - Remove `git switch -c agent/*` from `sandbox.excludedCommands`, once `start-step` creates
-    branches with `--no-track` so that no upstream tracking is written to `.git/config`.
-  - Allow Enoch to merge codeowner-approved PRs (`council/ROLES.md` "Enoch Roles"), which the
-    `deny` rule `Bash(scripts/agent-gh pr merge:*)` blocks, probably only in the devcontainer
-    settings.
-  - Note that the `deny` rule `Bash(git push origin main:*)` matches only that prefix; the `main`
-    branch ruleset is what protects `main`.
-  - Add whatever the next feature and the devcontainer permissions ("Devcontainer") need. (@dylrei
-    :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:34)
-
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
   file name prefix (line 62) always applies. Work that does not concern a Release is done in CLI
@@ -396,6 +380,13 @@ Update the Slack "Listener" to make it robust and long-running.
 - Adopted. If the agent that made a question or proposal no longer holds a role on the file on that
   branch, the session is started with Enoch, as the fall-through agent. (P23, @dylrei :: Jefferson
   0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. The Operator updated `.claude/settings.local.json`: `sandbox.excludedCommands` is now
+  empty, since agents push without `-u` and `start-step` creates branches with `--no-track`, so
+  pushes and branch creation stay in the sandbox; `slack.com` and `*.slack.com` were added to the
+  sandbox's allowed domains for the INTR commands; the `scripts/agent-gh pr merge` deny stays
+  locally, so Enoch merges only from a devcontainer; the `main` and `--force` push denies stay as a
+  backstop to the `main` ruleset. (P14, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:07)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

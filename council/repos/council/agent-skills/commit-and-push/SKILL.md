@@ -48,7 +48,8 @@ NOT fall back to other credentials.
 ## Watching for Approval
 Only an agent that holds the Author Role for the current step (`council/ROLES.md`, with the step 
 taken from the branch name) watches a PR; any other agent that commits and pushes MUST NOT watch 
-it. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
+it. In a step that has no Author Role (e.g. Verification), the agent that opened the acceptance 
+PR watches it instead. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
 background until a codeowner approves it, a codeowner requests changes, or the PR is closed or 
 merged. The watch polls the PR about every five minutes and mints a token for each poll, e.g. 
 `scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
@@ -139,5 +140,7 @@ into a parent branch is outside the scope of this skill.
   the current step watches the PR and checks it at the start of a session; any other agent that
   commits and pushes MUST NOT watch it. (P7, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5
   2026-12-14 10:49)
+- Adopted. "Watching for Approval" now says that in a step with no Author Role (e.g.
+  Verification), the agent that opened the acceptance PR watches it. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
 
 ## Future

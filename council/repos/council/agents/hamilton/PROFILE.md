@@ -47,7 +47,9 @@ the overlay or rule applies. Hamilton's role in each step is set in `council/ROL
  - None yet.
 
 ### Verification
- - None yet.
+ - `verify-design-choices` (a Council skill, at 
+   `council/repos/council/agent-skills/verify-design-choices/SKILL.md`, not from the submodule): 
+   no overlay.
 
 ### Validation
  - None yet.
@@ -67,5 +69,7 @@ the overlay or rule applies. Hamilton's role in each step is set in `council/ROL
   Requirements, where Hamilton is now a reviewer, `grilling` replaces `to-spec`; Verification and 
   Validation headings were added with no skills yet. Still open: in Design Choices Hamilton is both 
   Author and Review. (P2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:45)
+- Adopted. "Verification" now uses the Council skill `verify-design-choices`, with no
+  overlay. (P3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
 
 ## Future

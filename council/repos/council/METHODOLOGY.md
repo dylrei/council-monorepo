@@ -111,7 +111,7 @@ Review is not a separate step, but rather a process for establishing consensus t
 
 ### Verification
 
-This step evaluates if the Implementation conforms with the Design Choices. It also evaluates whether the Release meets its Completion Criteria. If not, Design Choices are revised and/or new work is Planned. By default, work is primarily performed by Council Agents, and reviewed by Council Operators.
+This step evaluates if the Implementation conforms with the Design Choices. It also evaluates whether the Release meets its Completion Criteria. Each Council Agent with the Review Role for the step makes both assessments on its own (`verify-design-choices` skill) and records each nonconformance, and each Completion Criterion not met, as an Open Question in the Verification document for that Implementation. Council Operators resolve those questions: they accept a nonconformance, send work back to Implementation, or revise Design Choices and/or Plan new work. When no Verification document for the Release has an Open Question, the work is committed and pushed and awaits codeowner approval.
 
 ### Validation
 
@@ -122,6 +122,8 @@ This step evaluates if the Release Candidate fulfills the goals established by t
 - A/B Testing
 - Concordance Study
 - Formal process validation
+
+Validation is strictly practical testing of the Release Candidate. The Validation mode is set in the Release document's "Validation" section. If the Release names none, the mode is User Acceptance Testing (UAT). In UAT, the Council Agent with the Author Role for the step writes a Test Plan, Environment, and Script into the Validation document, walks a Council Operator through the Script, and records the Results (`user-acceptance-testing` skill). The work is committed and pushed when the test has passed and `make check` passes.
 
 Structure and thresholds of Validation Testing are established by the Release document
 
@@ -262,6 +264,8 @@ A Verification document exists to propose, discuss, refine, plan, and memorializ
 
 Verification documents are created by a Council Agent during the Verification step. There MUST be one Verification document for each Accepted Implementation document. Verification documents MUST refer to the same Project and Release specified in the associated Implementation document.
 
+Each Verification document has a "Conformance" section, with one row per Design Choice and reviewer, and a "Completion Criteria" section, with one row per Completion Criterion and reviewer.
+
 Verifications are added to `090_verification/` in the `agent/<release-tag>/verification` branch.
 
 ### Validation
@@ -361,6 +365,19 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   step's Author once the step above it is Accepted (`start-step` skill), and that a Council
   Operator creates the `rc` and `intent` branches. (P6, @dylrei :: Jefferson 0.1.0 (@dylrei) /
   Claude Opus 5.5 2026-12-14 11:15)
+- Resolved by the Operator in session: Verification keeps checking whether the Release meets its
+  Completion Criteria, and Validation is strictly practical testing. P10 was adopted with that
+  change. (Q15, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted, with the Operator's change from Q15. "Verification" (line 114) says each Review Role
+  agent assesses conformance with the Design Choices and the Completion Criteria on its own
+  (`verify-design-choices`), records each failure as an Open Question in the Verification
+  document, Operators resolve them, and the work is committed, pushed and awaits codeowner
+  approval when none remain. Under "Mechanics", Verification documents have "Conformance" and
+  "Completion Criteria" sections. (P10, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+- Adopted. "Validation" (line 126) says Validation is strictly practical testing, the mode comes
+  from the Release's "Validation" section and defaults to UAT, and in UAT the Validation Author
+  writes and walks an Operator through the test (`user-acceptance-testing`), committing and pushing
+  when it has passed and `make check` passes. (P11, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

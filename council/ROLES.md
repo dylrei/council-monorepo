@@ -22,15 +22,15 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author   | Review | Approver |
-|----------------|----------|---|---|
-| Intent         | Hamilton |  |  |
-| Design Choices | Hamilton |  |  |
-| Plans          | Hamilton |  |  |
-| Requirements   | Rosalind | Hamilton |  |
-| Implementation | Rosalind | Hamilton |  |
-| Verification   | Rosalind | Hamilton |  |
-| Validation     | Rosalind | Hamilton |  |
+| Step           | Author   | Review     | Approver |
+|----------------|----------|------------|---|
+| Intent         | Hamilton |            |  |
+| Design Choices | Hamilton |            |  |
+| Plans          | Hamilton |            |  |
+| Requirements   | Rosalind | Hamilton   |  |
+| Implementation | Rosalind | Hamilton   |  |
+| Verification   |  | Hamilton, Rosalind |  |
+| Validation     | Rosalind | Hamilton   |  |
 
 "Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
 
@@ -64,6 +64,11 @@ branch with the `start-step` skill. The Release is taken from the branch the ses
   - `src/council_monorepo/**`
 - Verification: `council/artifacts/090_verification/**`
 - Validation: `council/artifacts/100_validation/**`
+
+The Verification step has no Author Role. Each Council Agent with the Review Role for it holds the 
+Author Role on that Release's documents in `council/artifacts/090_verification/` and on the 
+Verification section of the Release working copy, and MAY create the Verification step branch 
+with the `start-step` skill and the Verification documents.
 
 Any agent granted an Author Role above is also granted Author role on the Release working copy for 
 the current release located in `council/artifacts/010_releases/`.
@@ -225,6 +230,10 @@ Except as configured above, you have Read Role on all files you are permitted to
   regardless of other grants, `AGENT-IGNORE` binds the owner, and an agent MAY create a file it 
   owns only at an Operator's request. Git Access now lets an owner commit and push, and Enoch's 
   ownership of `council/MAIN.md` comes from `owner: enoch`. (P5, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Adopted. After the step grants, the Verification step's Review Role agents hold the Author
+  Role on that Release's Verification documents and on the Release working copy's Verification
+  section, and MAY create the step branch and the Verification documents. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:44)
+
 ## Future
 - **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,
   and Validation (no agent listed). That fits Intent, but `METHODOLOGY.md` says Design Choices,

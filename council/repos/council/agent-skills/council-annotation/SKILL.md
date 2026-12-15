@@ -97,7 +97,9 @@ or resolved.
 ## Question Resolution Process
 When a Council Operator wants to address Open Questions, they MAY:
  - Edit the file and request a review, or
- - Offer the answer in an interactive session
+ - Offer the answer in an interactive session, or
+ - Answer in a PR comment, where GitHub interaction is supported
+   (`council/projects/council-automation.md`, "GitHub Interaction Support")
 
 In all Question Resolution Processes, a Council Agent MUST NOT proceed unless it has an Author Role 
 or Review Role on that file. If not, it MUST notify the user that it does not have the correct role to 
@@ -116,6 +118,11 @@ In order to answer a question in an interactive session, it MUST:
  - Be clear which question is being addressed, e.g.: "For Q5..."
 
 If an agent is unsure which file is under discussion, it MUST ask.
+
+### Answer in a PR comment
+A Discussion entry for a question answered, or a proposal adopted, in a PR comment says "Resolved 
+by the Operator in a PR comment" (or "Adopted by the Operator in a PR comment"), in place of "in 
+session", and ends its summary with the comment's link.
 
 ## Proposal Resolution
 Proposals are considered resolved when they are adopted (acted upon), rejected, or tabled 
@@ -296,5 +303,9 @@ When adding an item to Discussion, use the following format:
 - Adopted P8 in `council/projects/council-automation.md`. "Document Status" now reads `WIP` by
   document type: for step documents and Tasks it is treated as `ACTIVE`, and for Releases as
   `REVIEW`. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
+- Adopted P18 in `council/projects/council-automation.md`. "Question Resolution Process" now lists
+  answering in a PR comment, and the new "Answer in a PR comment" section says such Discussion
+  entries read "Resolved (or Adopted) by the Operator in a PR comment" and link the comment.
+  (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
 
 ## Future

@@ -57,6 +57,46 @@ contradictions are identified:
    - Start with network access limited to an allowlist, despite permissive approach to 
      devcontainer contents
 
+### GitHub Interaction Support
+There are two primary motivations for capturing questions and proposals in documents that are 
+committed to the repo:
+ - Good record-keeping and design history-keeping
+ - Enabling operators to interact with questions and proposals via GitHub comments
+
+Support interactions via GitHub by:
+ - Watching PRs for new comments through the one Listener ("Slack Listener and Dispatch"): a 
+   GitHub adapter turns new PR review comments into Events, as the Slack adapter does for 
+   messages. Devcontainers accept no inbound connections, so the adapter polls the GitHub API as 
+   the Council GitHub App (or receives webhooks through a relay). Dispatch starts the agent 
+   session; sessions started this way go through the usage check ("Usage Check"), and while Enoch 
+   runs one session at a time, Dispatch queues further comments
+ - Acting only on comments from Operators: each Operator Handle is mapped to a GitHub login (e.g. 
+   in a `council/github.yaml`, as `council/slack.yaml` maps them to Slack IDs), and comments from 
+   any other GitHub account are ignored. The repository is public, and a comment becomes a prompt
+ - Notice when a comment has been made on a line that is part of a question or proposal. 
+   Operators comment on a question or proposal only in the PR for the step in which it was made, 
+   on its lines in that PR's diff; comments on questions or proposals outside the diff are not 
+   supported
+ - For now, an Operator's comment that is not on a question or proposal gets a threaded reply 
+   that it is not supported, and no session is started for it
+ - Start a session with the agent that made that question, provide it with the context of which 
+   question or proposal the comment pertains to, and give it the comment content as a prompt from 
+   the operator who added the comment. If that agent no longer holds a role on the file on that 
+   branch, the session is started with Enoch instead, as the fall-through agent
+ - Proceed as you would in a CLI session, except:
+   - Always run commit-and-push after making changes, including file annotations
+   - If there is feedback or clarification to provide the operator, add it as a GitHub PR 
+     comment, threaded below the operator's comment (the API's reply endpoint, through 
+     `scripts/agent-gh`), signed with the Combined Identifier, whose Operator Handle comes from 
+     the commenter's GitHub login. The session is headless, so any question for the Operator 
+     goes in that thread
+   - Record resolutions in Discussion as "Resolved (or Adopted) by the Operator in a PR comment", 
+     with the comment's link (`council-annotation`)
+ - GitHub comments may only be used to answer questions, move questions to Future, or adopt, 
+   reject, or table proposals, though in each case they can also provide additional instructions 
+   as to how to proceed
+ 
+
 ### Agent Tasking
  - Define a "Task" artifact that is created by an Operator or agent (owner), assigned to a specific 
    agent (author) and reviewable by one or more agents (reviewers). 
@@ -220,6 +260,22 @@ Update the Slack "Listener" to make it robust and long-running.
 ## Open Questions
 
 ## Proposals
+- **P14** Walk the Operator through updating `.claude/settings.local.json` (which agents cannot
+  edit) to match the Methodology changes in this project, after the Operator's next major feature
+  has been discussed and integrated. Items so far:
+  - Remove `git push origin agent/*` from `sandbox.excludedCommands`: agents now push with an
+    explicit remote and branch and never `-u` (`commit-and-push`), so pushes no longer need to run
+    outside the sandbox.
+  - Remove `git switch -c agent/*` from `sandbox.excludedCommands`, once `start-step` creates
+    branches with `--no-track` so that no upstream tracking is written to `.git/config`.
+  - Allow Enoch to merge codeowner-approved PRs (`council/ROLES.md` "Enoch Roles"), which the
+    `deny` rule `Bash(scripts/agent-gh pr merge:*)` blocks, probably only in the devcontainer
+    settings.
+  - Note that the `deny` rule `Bash(git push origin main:*)` matches only that prefix; the `main`
+    branch ruleset is what protects `main`.
+  - Add whatever the next feature and the devcontainer permissions ("Devcontainer") need. (@dylrei
+    :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:34)
+
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
   file name prefix (line 62) always applies. Work that does not concern a Release is done in CLI
@@ -302,6 +358,44 @@ Update the Slack "Listener" to make it robust and long-running.
   ("Use Case: Incorporating Upstream Changes"). `make complete-release` still checks for `ACTIVE`;
   changing it is code work for a Release. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 14:17)
+- Adopted. "GitHub Interaction Support" now acts only on comments from Operators, whose Handles are
+  mapped to GitHub logins (e.g. a `council/github.yaml`); comments from other accounts are ignored.
+  (P15, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Rejected by the Operator in session. Operators comment on questions and proposals only in the
+  context of the step in which they were made, so comments on items outside a PR's diff are not
+  supported. Capturing this in the content is P20. (P16, @dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-15 14:56)
+- Adopted. "GitHub Interaction Support" now watches PRs through a GitHub adapter in the one
+  Listener, polling the GitHub API as the Council GitHub App (or via a webhook relay); Dispatch
+  starts the session, which goes through the usage check, and queues comments while one session
+  runs at a time. (P17, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Adopted. Resolutions through GitHub are recorded as "Resolved (or Adopted) by the Operator in a
+  PR comment" with the comment's link, in "GitHub Interaction Support" and `council-annotation`.
+  (P18, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Adopted. Replies go in the Operator's comment thread through the API's reply endpoint, signed
+  with the Combined Identifier, whose Operator Handle comes from the commenter's GitHub login;
+  questions for the Operator go in that thread, since the session is headless. (P19, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Resolved by the Operator in session: yes, a GitHub comment may also reject or table a proposal,
+  or move a question to Future. Capturing this in the content is P21. (Q6, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Resolved by the Operator in session: for now, a comment that is not on a question or proposal
+  gets a reply that it is not supported. Capturing this in the content is P22. (Q7, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Resolved by the Operator in session: Enoch is the fall-through agent. If the agent that made the
+  question or proposal no longer holds a role on the file, the comment goes to Enoch. Capturing
+  this in the content is P23. (Q8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. "GitHub Interaction Support" now says Operators comment on a question or proposal only
+  in the PR for the step in which it was made, on its lines in that PR's diff. (P20, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. GitHub comments may now answer questions, move them to Future, or adopt, reject, or
+  table proposals. (P21, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. An Operator's comment that is not on a question or proposal gets a threaded "not
+  supported" reply, and no session is started for it. (P22, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 15:00)
+- Adopted. If the agent that made a question or proposal no longer holds a role on the file on that
+  branch, the session is started with Enoch, as the fall-through agent. (P23, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

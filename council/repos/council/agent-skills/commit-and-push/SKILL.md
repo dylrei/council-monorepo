@@ -24,7 +24,7 @@ A "commit and push" consists of:
  - Committing changes with a commit message that summarizes decisions and features, but not 
    questions or future items, and that ends with a git trailer carrying the Combined Identifier 
    (`council-identity`), e.g. 
-   `Council-Identifier: @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5`
+   `Council-Identifier: @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5`
  - Pushing changes
  - Opening an acceptance PR (if one does not already exist) that targets the branch's nearest 
    parent in the step-branch stack (`METHODOLOGY.md`), e.g. `agent/<release-tag>/plans` → 

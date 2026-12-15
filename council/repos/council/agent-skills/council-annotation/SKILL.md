@@ -35,6 +35,10 @@ Annotation depends on the file's `status` (see `FRAMEWORK.md`):
  - `WIP` and `TESTING`: treated as `REVIEW`.
  - `RELEASED` and `COMPLETED`: treated as `ACTIVE`.
 
+On an owned file (`council/ROLES.md` "Owned Files"), the owner annotates as this skill describes 
+for `REVIEW` whatever the file's `status`, except `AGENT-IGNORE`. Every other agent holds only the 
+Read Role on an owned file and MUST NOT annotate it.
+
 `README.md` files have no `status`. Council Agents MUST NOT add annotations or Annotation Sections 
 to them.
 
@@ -284,5 +288,8 @@ When adding an item to Discussion, use the following format:
    description. (P7, @dylrei :: Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 21:30)
  - Resolved by adopting P7. Skills use `name` (the directory name) and `description`, matching what 
    runtimes look for. Other files keep their current keys. (Q22, @dylrei :: Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 21:30)
+- Adopted. "Document Status" now says the owner of an owned file annotates it as if it were 
+  `REVIEW` whatever its `status`, except `AGENT-IGNORE`, and other agents MUST NOT annotate it. 
+  (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
 
 ## Future

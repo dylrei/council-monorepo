@@ -1,7 +1,6 @@
 ---
 name: hamilton
 display-name: Hamilton
-owner: "@dylrei"
 version: 0.1.0
 status: REVIEW
 description: >-

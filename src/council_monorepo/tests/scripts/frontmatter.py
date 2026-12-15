@@ -14,7 +14,7 @@ SKIP_DIRS = {".git", ".venv", ".idea", "node_modules", ".pytest_cache", ".ruff_c
 EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-PROFILE_KEYS = ("name", "display-name", "owner", "version")
+PROFILE_KEYS = ("name", "display-name", "version")
 STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
 STEP_STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "COMPLETED", "AGENT-IGNORE")
@@ -100,15 +100,31 @@ def check_profile(rel: Path, data: dict) -> list[str]:
         errors.append(
             f"{rel}: `name` is {data['name']!r} but the directory is {rel.parent.name!r}"
         )
-    owner = data["owner"]
-    if not isinstance(owner, str) or not owner.startswith("@"):
-        errors.append(f"{rel}: `owner` must be an Operator Handle starting with '@'")
     return errors
+
+
+def agent_names(root: Path) -> set[str]:
+    """Return the names of the agents that have a PROFILE.md."""
+    return {path.parent.name for path in (root / AGENTS_DIR).glob("*/PROFILE.md")}
+
+
+def check_owner(rel: Path, data: dict, agents: set[str]) -> list[str]:
+    """Apply FRAMEWORK.md "Frontmatter" rules to an optional `owner` key."""
+    if "owner" not in data:
+        return []
+    owner = data["owner"]
+    if not isinstance(owner, str) or owner not in agents:
+        known = ", ".join(sorted(agents)) or "none"
+        return [
+            f"{rel}: `owner` is {owner!r}, must name an agent profile (known: {known})"
+        ]
+    return []
 
 
 def validate(root: Path) -> list[str]:
     """Return a list of problems found under root."""
     errors = []
+    agents = agent_names(root)
     for path in sorted(root.rglob("*.md")):
         rel = path.relative_to(root)
         if SKIP_DIRS.intersection(rel.parts[:-1]) or path.name == "README.md":
@@ -126,6 +142,7 @@ def validate(root: Path) -> list[str]:
             )
             continue
         errors += check_status(rel, data)
+        errors += check_owner(rel, data, agents)
         if path.name == "SKILL.md" and SKILLS_DIR in rel.parents:
             errors += check_skill(rel, data)
         elif path.name == "PROFILE.md" and AGENTS_DIR in rel.parents:

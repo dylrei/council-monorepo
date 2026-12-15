@@ -1,7 +1,6 @@
 ---
 name: rosalind
 display-name: Rosalind
-owner: "@dylrei"
 version: 0.1.0
 status: REVIEW
 description: >-

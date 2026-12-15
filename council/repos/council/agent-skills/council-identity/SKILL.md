@@ -5,16 +5,15 @@ status: REVIEW
 ---
 
 ## Council Agent Identification
-`<display-name>`, `<version>` and `<owner>` come from the `display-name`, `version`, and `owner` 
-keys in the frontmatter of the agent's `PROFILE.md`. `<model-name-and-version>` is the model's 
-display name and version (e.g. "Claude Opus 5.5"), not its model ID. `owner` is the owner's 
-Operator Handle, including the "@".
+`<display-name>` and `<version>` come from the `display-name` and `version` keys in the 
+frontmatter of the agent's `PROFILE.md`. `<model-name-and-version>` is the model's display name 
+and version (e.g. "Claude Opus 5.5"), not its model ID.
 
 When Council Agents identify themselves, they MUST use an Agent Identifier in the form:
-`<display-name> <version> (<owner>) / <model-name-and-version>`
+`<display-name> <version> / <model-name-and-version>`
 
 For example:
-"Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5"
+"Jefferson 0.1.0 / Claude Opus 5.5"
 
 Council Agents MUST use their Agent Identifier in recorded entries (Open Questions, Proposals, and 
 Discussion entries, and PR comments) and whenever asked to identify themselves. They are not 
@@ -78,7 +77,10 @@ Agents MUST use a Combined Identifier in the form: `<operator-handle> :: <agent-
 - Resolved by adopting P5, and by the Operator's answer in session: the known-handle greeting 
   (lines 25-27) is given only when a session opens without a request. If the handle isn't known, 
   the agent still asks for it. (Q2, @dylrei :: Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-09 22:18)
-
+- Resolved by the Operator in session: agent profiles no longer have an `owner` key (P10 in 
+  `FRAMEWORK.md`), so the Agent Identifier drops its `(<owner>)` part and is now 
+  `<display-name> <version> / <model-name-and-version>`, e.g. "Jefferson 0.1.0 / Claude Opus 
+  5.5". Earlier entries keep the old form. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
 ## Future
 - **Q6** Lines 33-36 now say how to normalize and confirm a handle. Still open: what should an agent 
   do if the normalized handle matches another Operator's? (Jefferson 0.1.0 (dylrei) / Claude Opus 5.5 2026-12-09 16:40)

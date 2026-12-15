@@ -161,6 +161,17 @@ implemented or a decided drop, and `make test` gives 131 passed.
 | Completion Criterion: agent acts on approval and completes the Release | listed | Release document | METHOD D1, D6, D7, INTR D4; METHOD T3, INTR T4; METHOD R6-R12, INTR R16 | yes | INTR LC4 runs 1-2 |
 
 ## Validation
+Mode: User Acceptance Testing (the default; this section named none). Release Candidate
+`0.1.0-rc.2` passed on 2026-12-15 and is Accepted and ACTIVE (2026-12-15) (`council/artifacts/100_validation/0_1_0.md`; PR #7), with
+@dylrei observing every step against throwaway Release 9.9.9 in the dedicated channel.
+ - S1, approval and completion end to end: a Hamilton session posted the request, asked again
+   after an unclear reply, refused `confirm 9.9.8`, and completed and tagged 9.9.9 locally only
+   after `confirm 9.9.9`, recording both messages verbatim.
+ - S2, refusal: recorded and stopped, with no commit, no tag, and no status change.
+ - S3, the canary's gaps: @dylrei agreed that the ten gaps listed are real and recorded where
+   they can be acted on.
+ - Run 1, on `0.1.0-rc.1`, failed: `await` missed a reply posted before it connected. The fix
+   went back to Implementation and became `0.1.0-rc.2`.
 
 ## Release Approval
 

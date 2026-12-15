@@ -125,6 +125,8 @@ This step evaluates if the Release Candidate fulfills the goals established by t
 
 Validation is strictly practical testing of the Release Candidate. The Validation mode is set in the Release document's "Validation" section. If the Release names none, the mode is User Acceptance Testing (UAT). In UAT, the Council Agent with the Author Role for the step writes a Test Plan, Environment, and Script into the Validation document, walks a Council Operator through the Script, and records the Results (`user-acceptance-testing` skill). The work is committed and pushed when the test has passed and `make check` passes.
 
+If features unrelated to the Release's Completion Criteria are added after a Validation has passed, a Council Operator MAY waive further Validation testing. The waiver names the added features and the Operator, and is recorded in the Validation document. Without a waiver, the Validation is performed again on the Release Candidate that includes the added features.
+
 Structure and thresholds of Validation Testing are established by the Release document
 
 ## Mechanics
@@ -383,6 +385,10 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
 - Adopted. Under "Mechanics" → "Implementation", when the Implementation PR is Approved, the
   step's Author runs `make-release` and, if every feature has been implemented, tags the approved
   commit `<release-tag>-rc.<serial>`. (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Updated at the Operator's request in session. "Validation" (line 128) now says that when
+  features unrelated to the Completion Criteria are added after a Validation has passed, an
+  Operator MAY waive further Validation testing, recorded in the Validation document; otherwise
+  Validation is performed again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
 
 ## Future
 - **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the

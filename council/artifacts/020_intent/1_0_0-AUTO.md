@@ -37,8 +37,10 @@ description: >-
   as it is, rather than write its own.
 - **Project boundaries:** "Listener and Dispatch" and "GitHub Interaction Support" change and 
   extend pieces that INFRA (receiving and routing events) and INTR (posting to Slack) own today. 
-  AUTO builds these changes in 1.0.0 on top of the existing INFRA and INTR pieces. The ownership 
-  split is to be recorded as an AUTO / INFRA / INTR boundary in `council/projects/BOUNDARIES.md`.
+  AUTO builds these changes in 1.0.0, on top of the existing INFRA and INTR pieces, as AUTO work: 
+  where AUTO overlaps INFRA or INTR, AUTO owns the overlap and may change their pieces without 
+  bringing INFRA or INTR into the Release ("AUTO / INFRA" and "AUTO / INTR" in 
+  `council/projects/BOUNDARIES.md`).
 
 ## Tradeoffs and Options Considered
 - **One agent session at a time.** Enoch runs one session at a time and Dispatch queues the rest. 

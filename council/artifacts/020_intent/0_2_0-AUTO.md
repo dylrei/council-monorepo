@@ -10,10 +10,11 @@ description: >-
 
 Release 0.2.0 is the first minor Release of 1.0.0. This document refers to the Accepted Intent 
 for AUTO in 1.0.0 (`020_intent/1_0_0-AUTO.md`) for whatever does not change, and records where 
-0.2.0's narrower scope calls for something different. It exists because each minor Release has 
-its own Intent document (AUTO P56, "Major Release Decomposition" in 
-`council/projects/council-automation.md`), which replaces the 1.0.0 Intent's bullet "One Intent 
-for the major release".
+0.2.0's narrower scope calls for something different. Every Release has its own document for 
+each step it runs, which MAY refer to an earlier or enclosing Release's (`METHODOLOGY.md` 
+"Intent"). The 1.0.0 Intent's bullet "One Intent for the major release" is used that way: 0.2.0 
+uses the 1.0.0 Intent as it is by referring to it here ("Major Release Decomposition" in 
+`council/projects/council-automation.md`).
 
 ## Goals
 - No new goals. 1.0.0's goals apply.
@@ -78,5 +79,10 @@ for the major release".
   1.0.0 Intent's "One Intent for the major release" bullet (see the opening paragraph). The 
   remaining wording in the 1.0.0 documents is P57 in `council/projects/council-automation.md`. 
   (Q6, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 01:03)
+- Resolved by adopting AUTO P57. "As it is" in the 1.0.0 documents means a minor Release's own 
+  documents refer to them, so P56 does not replace the 1.0.0 Intent's "One Intent for the major 
+  release" bullet. The opening paragraph now says this document is the 0.2.0 Intent that refers 
+  to the 1.0.0 Intent, under `METHODOLOGY.md` "Intent". (Q6, @dylrei :: Hamilton 0.1.0 / Claude 
+  Opus 5.5 2026-12-16 01:14)
 
 ## Future

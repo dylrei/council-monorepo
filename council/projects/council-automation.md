@@ -297,7 +297,10 @@ decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
    document for whatever does not change, and records the evaluation and its evidence. A document 
    that finds nothing changes says so, with that evidence, and is approved by PR like any other. 
    (A narrower scope might lead to different decisions; even when it does not, the record shows 
-   that this was checked.)
+   that this was checked. `METHODOLOGY.md` "Intent" makes this a rule for every Release and every
+   step it runs.) Where a major release's documents say its minor Releases use them "as they
+   are", that means the minor Release's own documents refer to them, not that the minor Release
+   has none.
  - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
    later minor Release's `rc` on the previous one's
  - A completed minor Release's Release Branch merges into `main` as "Completing a Release" 
@@ -424,15 +427,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P57** The 1.0.0 documents still say minor Releases use them "as they are", which conflicts 
-  with P56 ("Major Release Decomposition": each minor Release MUST have its own Intent, Design 
-  Choices, and Plans documents). The places are the Intent's "One Intent for the major release" 
-  bullet (`020_intent/1_0_0-AUTO.md`), Design Choices D1 (`030_design_choices/1_0_0-AUTO.md`), and 
-  the Plans "Context" (`040_plans/1_0_0-AUTO.md`). Those documents are WIP, so no agent edits 
-  them. Proposed: "Major Release Decomposition" says that when a major release's Accepted 
-  documents conflict with this section, this section governs, and each minor Release's documents 
-  say so. Raised while writing the 0.2.0 Intent (Q6 there). (Hamilton 0.1.0 / Claude Opus 5.5 
-  2026-12-16 01:03)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -720,6 +714,13 @@ A UAT run in this repo is designed to be thrown away:
   narrower scope calls for changes, refers to the major release's document for what does not
   change, and records the evaluation and its evidence. (P56, @dylrei :: Enoch 0.1.0 / Claude Opus
   5.5 2026-12-16 00:43)
+- Adopted, as revised at the Operator's direction. `METHODOLOGY.md` "Intent" now says every
+  Release, major or minor, MUST have its own document for each Project and each step it runs,
+  which MAY refer to an earlier or enclosing Release's Accepted document and be little more than
+  that reference, but MUST record why the reference still holds. "Major Release Decomposition"
+  now says that a major release's documents being used "as they are" means the minor Release's
+  own documents refer to them, and its closing note points to the `METHODOLOGY.md` rule. (P57,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

@@ -228,7 +228,7 @@ Intent documents are created by a Council Operator (or a Council Agent acting at
 
 Intent documents are added to `020_intent/` in the `agent/<release-tag>/intent` branch.
 
-There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. A minor Release of a decomposed major release MAY instead incorporate the major release's Accepted Intent document for a Project, creating its own only where its narrower scope makes different intent necessary; the same applies to Design Choices documents.
+There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. Every Release, major or minor, MUST have its own document for each Project and each step it runs; a Release MUST NOT use another Release's document in place of its own. A document MAY refer to an Accepted document of an earlier or enclosing Release (e.g. a minor Release's Intent referring to its major release's) for whatever does not change, and MAY consist of little more than that reference, but it MUST record that the reference was evaluated and why it still holds.
 
 The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
@@ -434,6 +434,13 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   and are recorded in the Requirements document; and the Implementation document's "Requirements
   Coverage" maps requirements to tests. (Q13, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 16:25)
+- Adopted P57 in `council/projects/council-automation.md`. "Intent" (line 231) now says every
+  Release, major or minor, MUST have its own document for each Project and each step it runs, and
+  MUST NOT use another Release's in its place. A document MAY refer to an Accepted document of an
+  earlier or enclosing Release for what does not change, and MAY be little more than that
+  reference, but MUST record that the reference was evaluated and why it still holds. This
+  replaces the rule that a minor Release MAY incorporate its major release's Intent and Design
+  Choices documents. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
 
 ## Future
 

@@ -77,6 +77,24 @@ should leverage that in our assessment work.
   ```
   Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
   (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
+- **P5** Validation documents have a `name` in the form `<release-tag-with-underscores>-validation` 
+  (e.g. `0_1_0-validation`). Today the Validation template uses `name: 
+  "<release-tag-with-underscores>"` (0.2.0 AUTO D6), and the quotes are required: unquoted, a 
+  filled-in `name: 9_8_7` reads in YAML as the integer 987, and 
+  `test_r3_filled_in_copies_pass_the_frontmatter_validation` fails (0.2.0 AUTO Implementation, T1 
+  ruling). With the `-validation` suffix, every `name` is a 
+  string without quotes, and it reads the same way as the other step documents' 
+  `<release-tag-with-underscores>-<project-code>`. Proposed changes:
+  - `council/artifacts/100_validation/.template.md`: `name: <release-tag-with-underscores>-validation`
+  - Validation document file names: `<release-tag-with-underscores>-validation.md`, so that each 
+    `name` still matches its file name (the rationale of 0.2.0 AUTO D6)
+  - the tests that fill in the template (`src/council_monorepo/tests/auto/test_t1_templates.py`, 
+    R2 and R3) and any rule or text that names a Validation file `<release-tag-with-underscores>.md`
+
+  Not covered: whether existing Validation documents (`100_validation/0_1_0.md`, archived by 
+  0.1.0's completion) are renamed or keep their names; and which Release picks this up, recording 
+  the change to 0.2.0 AUTO D6 in its own Design Choices ("How Work Leaves PARK"). (Rosalind 0.1.0 / 
+  Claude Opus 5.5 2026-12-16 13:05)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

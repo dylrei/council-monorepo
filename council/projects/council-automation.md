@@ -487,6 +487,9 @@ Skills (`council/repos/council/agent-skills/`):
    starts work on the branch Enoch created
  - `commit-and-push` "Watching for Approval": the Author no longer sets `WIP` on approval; until 
    Tasks exist, the Operator tells Enoch the PR's status, and no agent watches the PR in session
+ - Carry forward PARK P4: an approval counts only when given on the PR's current head, and an 
+   Implementation step with a ticket blocked on an Open Question is not completed or Accepted, 
+   whatever its PR's approval says
 
 `council/ROLES.md`:
  - Allow Enoch to be able to change `status` on the current step's document from WIP to REVIEW 

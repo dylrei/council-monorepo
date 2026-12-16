@@ -77,6 +77,26 @@ should leverage that in our assessment work.
   ```
   Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
   (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
+- **P9** Make direct application an expected way for adopted scope to leave PARK. P6, P7, and P4 
+  were each adopted and applied straight to the files they change on `agent/1.0.0/plans`, as 
+  one-time exceptions to "How Work Leaves PARK", because they fix how the Council works rather 
+  than add a Project's features, and were needed before 0.3.0. Proposed bullet for "How Work 
+  Leaves PARK", after "Scope stays in PARK until it is well described":
+  ```markdown
+   - A Process Fix MAY be applied directly once adopted, without moving to an active Project or 
+     being queued for a Release. A Process Fix changes only how Council Agents and Operators work: 
+     agent profiles, Council skills, `COUNCIL.md`, `AGENTS.md`, `council/ROLES.md`, 
+     `METHODOLOGY.md`, `FRAMEWORK.md`, templates, agent settings files, and the `Makefile` targets 
+     that start agents. It does not change a Project's features, code under `src/` or its tests, 
+     or the decisions in a Release's `WIP` step documents. The Operator names the branch it is 
+     applied on (e.g. the open major release's `plans` branch, which the next Release stacks on). 
+     Whoever holds the Author Role on each file applies it, and the Operator applies changes to 
+     grants. When it is applied, PARK records in Discussion the commit and branch, and the 
+     proposal leaves Proposals. Scope that is not a Process Fix leaves PARK as the bullets below 
+     say.
+  ```
+  Not covered: whether a Process Fix that changes `council/ROLES.md` grants or agent settings 
+  needs anything beyond the Operator applying it. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:59)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal
@@ -167,5 +187,18 @@ should leverage that in our assessment work.
   `completing-a-release` steps 4, 7, and 8 and "UAT Form" merge a Release Branch into its parent.
   With Enoch's changes to AUTO and the 0.3.0 to 0.6.0 plans, P8 is fully applied. Removed from
   Proposals. (P8, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:53)
+- Adopted by the Operator in session, with these answers: (1) Hamilton runs the final whole-branch
+  review only when every ticket has a `complete` line in the ledger; with a ticket blocked on an
+  Open Question, it finishes the tickets that do not depend on it, commits and pushes, tells the
+  Operator which tickets wait on which question, and stops. (2) The second bullet is kept only for
+  a final review that ran early at the Operator's request. (3) An approval of the acceptance PR
+  while any ticket is blocked does not Accept the step: Hamilton keeps `REVIEW`, does not set
+  `WIP` or run `make-release`, finishes the tickets and the final review, and tells the Operator
+  the PR needs approval on its new head. Because GitHub keeps an approval after later pushes, the
+  `commit-and-push` watch counts an approval only when it was given on the PR's current head (the
+  review's `commit` in `latestReviews`), not from `reviewDecision` alone. (4) Applied directly on
+  `agent/1.0.0/plans`, before 0.3.0's Implementation step, by Jefferson in Hamilton's
+  `PROFILE.md` and `commit-and-push`; P4 stays in Proposals until then. AUTO "Approving a Step"
+  now carries (3) forward. (P4, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:59)
 
 ## Future

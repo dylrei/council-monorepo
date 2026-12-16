@@ -41,6 +41,8 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 - T5: Ruling: `test_r17_no_worktree_is_created_or_removed` compared `git worktree list --porcelain` before and after, which includes each worktree's `HEAD`, and R15 requires a successful completion to commit in the worktree, moving its `HEAD` — R17's first sentence (MUST NOT create or remove worktrees) and R15 settle it: the test now compares the list without its `HEAD` lines, so worktrees and their branches must be the same — cost if wrong: R17's text ("`git worktree list` MUST be the same") reads more strictly than the test now checks; the Requirements wording may want aligning.
 - T5: Ruling: `worktree-of-this-repository` also fails when `<path>` is not the top level of its worktree (e.g. a plain directory inside this checkout, where git would find the checkout's own repository) — R16 says the check passes "only when" the common directories match, which allows a further condition, and this keeps a mistyped path from passing — cost if wrong: a path that R16's wording alone would pass is refused, and the completion changes nothing.
 - T5: complete for R15-R17 and R14's Python side (commits ca8f35b..this commit, tests: make test → exit 0 — 154 passed, 8 xfailed). R14's `Makefile` line waits on Q1.
+- T4: R13 complete (commits 349b868..7d21cb4, tests: make test → exit 0 — 158 passed, 5 xfailed). Jefferson wrote the `make-release` text and removed the `test_r13` marker (Q1). T4 is complete.
+- T6: complete (commits 349b868..7d21cb4, tests: make test → exit 0 — 158 passed, 5 xfailed). Jefferson wrote `completing-a-release` and Enoch's `PROFILE.md` entry and removed the module marker in `test_t6_skill.py` (Q1).
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -57,13 +59,13 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R10 | `test_r10_on_rc_branch_accepts_the_uat_form_and_tag_absent_still_runs` | yes | — |
 | R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | yes | — |
 | R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | yes | — |
-| R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | no (Q1) | — |
+| R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | yes | — |
 | R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | no (Q1) | — |
 | R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | yes | — |
 | R16 | `test_r16_the_worktree_must_belong_to_this_repository`, `test_r16_the_checkouts_main_worktree_passes` | yes | — |
 | R17 | `test_r17_no_worktree_is_created_or_removed` | yes | — |
-| R18 | `test_r18_the_skill_describes_each_step_in_order` | no (Q1) | — |
-| R19 | `test_r19_enochs_profile_names_the_skill` | no (Q1) | — |
+| R18 | `test_r18_the_skill_describes_each_step_in_order` | yes | — |
+| R19 | `test_r19_enochs_profile_names_the_skill` | yes | — |
 
 ## Final Review
 Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the whole branch, `6ae99f9..0594c11`, against the Requirements and the ledger's Ruling lines; verdict "With fixes": 0 Critical, 1 Important, 6 Minor, and 6 behaviours declined to judge (one of them T1, R13, R14's `Makefile` line, and T6, excluded under Q1). It found the three T3/T5 test rulings and the stricter worktree check sound. #3 (inherited `GIT_DIR`) was re-graded and stays Minor: it needs the completion run from inside a git hook, and Enoch runs it through `make`. PR #19 was approved at `0594c11` during the fix pass; at the Operator's choice the fix was made first, for approval again. This review does not replace the Review Role.

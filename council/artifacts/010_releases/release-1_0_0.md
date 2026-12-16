@@ -304,5 +304,26 @@ its features directly.
   would-be tag command right after the Slack approval, and cleanup no longer lists archiving. This
   corrects Q26, which said archiving follows tagging; the logged tag still comes before branches
   are deleted. (P11, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted. Created `council/releases/release-0_2_0.md` (`DRAFT`) for Tranche A of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P12, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_3_0.md` (`DRAFT`) for Tranche B of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P13, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_4_0.md` (`DRAFT`) for Tranche C of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P14, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_5_0.md` (`DRAFT`) for Tranche D of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P15, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_6_0.md` (`DRAFT`) for Tranche E of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P16, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. In Plans for AUTO in 1.0.0, "Risks" now says completing 0.1.0 from a worktree (`T4`)
+  commits and tags a real Release Branch with no test-repository run first, as a one-time Dogbowl
+  exception (Release 0.2.0, "Validation"), and that `make complete-release` changes nothing if a
+  precondition fails; Tranche A's "Done when" no longer includes UAT-form tag logging, which
+  Tranche B's now has the UAT procedures check. (P17, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-16 00:49)
 
 ## Future

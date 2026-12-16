@@ -306,8 +306,7 @@ Sequence" gives the order of the minor Releases and the reason for it.
 ### Tranche A: Release 0.2.0, Complete 0.1.0
 - **Tickets:** `T1`, `T2`, `T3`, `T4`
 - **Done when:** Release 0.1.0 is completed with `completing-a-release` (its first use, and 
-  0.2.0's Validation), its step documents archived; on a UAT-form branch the tag command is 
-  logged, not run.
+  0.2.0's Validation), its step documents archived.
 - **Why this order:** the Release commits to completing 0.1.0 early, so 1.0.0's branches do not 
   stack on an open Release throughout, and 0.2.0 cannot reach `main` until 0.1.0 is completed. 
   The templates are needed by every minor Release's Verification and Validation, starting with 
@@ -317,7 +316,8 @@ Sequence" gives the order of the minor Releases and the reason for it.
 - **Tickets:** `T5`, `T6`, `T7`, `T8`, `T9`, `T10`
 - **Done when:** an agent session runs in devcontainer 0 without permission prompts, behind the 
   allowlist, with its own clone and credentials; `make enoch` asks before starting above 95%; 
-  and the UAT procedures are written.
+  the UAT procedures are written; and `T3`'s tag logging on a UAT-form branch is checked by the 
+  UAT procedures.
 - **Why this order:** sessions without permission prompts speed up every later minor Release, 
   each of which then validates in an isolated devcontainer under UAT Isolation. Usage Check 
   comes earlier than the Release's suggested order because D10 has Dispatch start every session 
@@ -367,8 +367,11 @@ Sequence" gives the order of the minor Releases and the reason for it.
   terminal sessions, and Usage Check needs another design before `T21`.
 - If the in-container firewall does not work under Docker on the Operator's Mac (`T5`, `T8`), 
   D7 needs another design before any devcontainer work proceeds.
-- Completing 0.1.0 from a worktree (`T4`) is the first use of `WORKTREE`, on a real Release 
-  Branch; a test-repository run first reduces the risk of a bad commit or tag.
+- Completing 0.1.0 from a worktree (`T4`) is the first use of `WORKTREE`, and it commits and tags 
+  a real Release Branch with no test-repository run first, as a one-time Dogbowl exception 
+  (Release 0.2.0, "Validation"). A bad commit or tag would land on `agent/0.1.0/rc`, and tags are 
+  not moved or deleted; `make complete-release` checks its preconditions and changes nothing if 
+  any fail.
 - `T21`, `T26`, and the whole of Tranche D are the largest and least certain estimates.
 - As a canary, each step may find gaps that become AUTO Proposals and change later tickets.
 

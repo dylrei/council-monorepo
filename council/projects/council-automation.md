@@ -284,12 +284,20 @@ When a Release document exists for a "major" release (X.0.0), we can perform Int
 Choice steps for the whole release, but Plans should decompose that work into "minor" Releases, 
 tagged (X-1).Y.0 and continuing from the highest (X-1).Y.0 tag already used (e.g. 1.0.0 
 decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
- - Enoch proposes a Release document in `council/releases/` for each minor Release, and creates 
-   them at an Operator's request
- - Each minor Release runs every step. In Intent and Design Choices it incorporates the major 
-   release's Accepted Intent and Design Choices as far as possible, creating 
-   minor-release-specific documents only where its narrower scope makes different choices 
-   necessary
+ - When the major release's Plans are approved, Enoch proposes a Release document in 
+   `council/releases/` for each minor Release the Plans define, and creates them at an 
+   Operator's request
+ - The major release runs only Intent, Design Choices, and Plans before its minor Releases, and 
+   only Verification and Validation after the last one; it has no `requirements` or 
+   `implementation` branch. Between its Plans and its Verification, the next step is always a 
+   minor Release's
+ - Each minor Release runs every step, and MUST have its own Intent, Design Choices, and Plans 
+   documents. Each document evaluates whether the minor Release's narrower scope calls for 
+   different goals, choices, or plans than the major release's Accepted document, refers to that 
+   document for whatever does not change, and records the evaluation and its evidence. A document 
+   that finds nothing changes says so, with that evidence, and is approved by PR like any other. 
+   (A narrower scope might lead to different decisions; even when it does not, the record shows 
+   that this was checked.)
  - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
    later minor Release's `rc` on the previous one's
  - A completed minor Release's Release Branch merges into `main` as "Completing a Release" 
@@ -365,7 +373,9 @@ a PR from inside a session. Approval drives the next step without the Operator s
    main decisions or plan, and any AUTO Proposals the step produced. Enoch writes the summary, 
    then adds it to the working copy and commits it on the approved step's branch, before creating 
    the next step's branch
- - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers. The 
+ - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers, except 
+   when the approved step is a major release's Plans: then Enoch creates no step branch and 
+   instead proposes the minor Release documents ("Major Release Decomposition"). The 
    Author's Task includes creating the step's documents from the step's template (one per Project 
    per Release for Intent, then one per Accepted document of the previous step), with the 
    frontmatter filled in from the Project's `code` and the `<release-tag>`
@@ -687,6 +697,20 @@ A UAT run in this repo is designed to be thrown away:
   any AUTO Proposals), committed on the approved step's branch before the next step's branch is
   created. Enoch wrote 1.0.0's Intent, Design Choices, and Plans summaries the same way. (P53,
   @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:20)
+- Adopted. "Approving a Step" now says that when a major release's Plans are approved, Enoch
+  creates no step branch and instead proposes the minor Release documents ("Major Release
+  Decomposition"). (P54, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:27)
+- Adopted without its reference to the Release Candidate step, which has no branch of its own.
+  "Major Release Decomposition" now says Enoch proposes the minor Release documents when the major
+  release's Plans are approved, and that the major release runs only Intent, Design Choices, and
+  Plans before its minor Releases and only Verification and Validation after the last one, with no
+  `requirements` or `implementation` branch. (P55, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 00:27)
+- Adopted, from Release 0.2.0 Q1. "Major Release Decomposition" now says each minor Release MUST
+  have its own Intent, Design Choices, and Plans documents, each of which evaluates whether the
+  narrower scope calls for changes, refers to the major release's document for what does not
+  change, and records the evaluation and its evidence. (P56, @dylrei :: Enoch 0.1.0 / Claude Opus
+  5.5 2026-12-16 00:43)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

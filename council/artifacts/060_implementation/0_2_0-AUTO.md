@@ -1,6 +1,6 @@
 ---
 name: 0_2_0-AUTO
-status: WIP
+status: REVIEW
 project: AUTO
 release: 0.2.0
 description: >-
@@ -101,19 +101,15 @@ Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the who
 - `except (BaseException) as error:` is spread over three lines by its trailing comment.
 
 ## Open Questions
-- **Q1** [UPSTREAM] Several requirements change files outside the Implementation step's grant 
-  (`council/artifacts/060_implementation/**`, `src/council_monorepo/**`): `R1`-`R3` 
-  (`council/artifacts/090_verification/.template.md`, 
-  `council/artifacts/100_validation/.template.md`), `R13` 
-  (`council/repos/council/agent-skills/make-release/SKILL.md`), the `WORKTREE` line of `R14` 
-  (`Makefile`), and `R18`-`R19` (a new `council/repos/council/agent-skills/completing-a-release/SKILL.md` 
-  and `council/repos/council/agents/enoch/PROFILE.md`). Hamilton holds only the Read Role on them. 
-  Who makes these edits? Their tests stay `xfail` until they are made; the Python side of `R14` is 
-  built here. In 0.1.0 the Operator made such edits (METHOD Q1). (Hamilton 0.1.0 / Claude Opus 
-  5.5 2026-12-16 11:35)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: Jefferson writes the `make-release` text (`R13`), the
+  `completing-a-release` skill (`R18`), and Enoch's `PROFILE.md` entry (`R19`); the Operator makes
+  the Verification and Validation templates (`R1`-`R3`) and the `Makefile` `WORKTREE` line
+  (`R14`). Hamilton then removes the remaining `xfail` markers, ledgers `T1`, `T4`, `T5`, and
+  `T6`, and runs `make-release` again. (Q1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16
+  12:09)
 
 ## Future

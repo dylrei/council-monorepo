@@ -123,7 +123,8 @@ in AUTO.
 - **Consequences:** A new kind of Event needs a new row. Easy to extend.
 
 ### D9: The Listener's approval Event replaces the in-session watch
-- **Decision:** A PR approval Event MUST enqueue two sessions in order: (1) the step's Author, 
+- **Decision:** A PR approval Event MUST enqueue two sessions in order: (1) the step's Author 
+  (or, in a step with no Author Role, such as Verification, the agent that opened the step's PR), 
   which sets the step's documents to `WIP` and pushes; then (2) Enoch, which creates the next 
   step's branch and Tasks ("Approving a Step"). They are two queue entries, and the second MUST 
   NOT start if the first fails. Agents MUST NOT watch a PR from inside a session.
@@ -131,9 +132,11 @@ in AUTO.
   (`commit-and-push` "Watching for Approval"); have the Listener drive approvals.
 - **Rationale:** The Listener already polls PRs (D5). A session watching in the background is 
   unattended work outside Dispatch, the queue, and the Usage Check.
-- **Consequences:** `commit-and-push` "Watching for Approval" and AUTO "Approving a Step" have 
-  to change (P48 in `council/projects/council-automation.md`). Until they do, both mechanisms 
-  exist.
+- **Consequences:** AUTO "Approving a Step" says the same (P50 in 
+  `council/projects/council-automation.md`). `commit-and-push` "Watching for Approval", including 
+  its check of the open PR at the start of a session, MUST be removed in the same change that 
+  turns on the Listener's approval Events, so only one mechanism acts on an approval. Until then, 
+  the in-session watch stays.
 
 ### D10: Every session Dispatch starts goes through the Usage Check
 - **Decision:** Dispatch MUST start every agent session through the launcher, whatever the agent. 

@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 import yaml
 
 from council_monorepo.tests.auto.completion import ROOT
-
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T6 not implemented")
 
 SKILL = ROOT / "council/repos/council/agent-skills/completing-a-release/SKILL.md"
 ENOCH = ROOT / "council/repos/council/agents/enoch/PROFILE.md"

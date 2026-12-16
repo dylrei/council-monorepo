@@ -2,7 +2,10 @@
 name: parking-lot
 code: PARK
 owner: enoch
-status: DRAFT
+reviewers:
+  - hamilton
+  - rosalind
+status: REVIEW
 description: >-
   Define and park scope that is not yet ready to be incorporated into other Projects
 ---
@@ -31,6 +34,21 @@ here.
    is built in the old form only to be reworked.
 
 ## Features Needed
+### Cost/Effort/Model Optimization
+#### Key Assumption
+Certain steps may benefit from more powerful models or higher levels of effort, but others may 
+produce just-as-good results with cheaper models or lower levels of effort. We should have an 
+ongoing process for assessing best-fit of models and levels of effort with step work. Historic 
+results represent a point of reference that Operator(s) considered acceptable, therefore we 
+should leverage that in our assessment work.
+
+#### Project Scope:
+ - Devise a way of configuring model and level of effort per-step
+ - As a starting default, configure each step to use Claude Opus 5.5
+ - Configure what models are acceptable alternatives
+ - Devise a feature that replay historic work using different models and compares outcomes
+ - Develop a skill to periodically review model configurations and recommend changes, where 
+   supported by testing data
 
 ## Features In Progress
 
@@ -39,6 +57,51 @@ here.
 ## Open Questions
 
 ## Proposals
+- **P4** Hold the Implementation step's final whole-branch review until every ticket is done. In 
+  0.2.0 AUTO, Hamilton ran it while `T1` and `T6` were blocked on an Open Question, because the 
+  overlay's "continue with tasks that do not depend on it" leads straight into the review once 
+  the last unblocked ticket is done, so the review covered only part of the branch 
+  (`6ae99f9..0594c11`) and the blocked tickets' edits would get none. Proposed change to 
+  `council/repos/council/agents/hamilton/PROFILE.md`, "Implementation (Author)" → 
+  `superpowers:executing-plans`, after the bullet "When the Requirements document settles a 
+  conflict...":
+  ```markdown
+     - Run the final whole-branch review only when every ticket has a `complete` line in the 
+       ledger. If a ticket is blocked on an Open Question, finish every ticket that does not depend 
+       on it, commit and push, tell the Operator which tickets wait on which question, and stop 
+       there. Do not run the final review yet.
+     - A final review that has already run on part of the branch stands. When the remaining tickets 
+       are done, a second final review covers only the commits after the first review's range. It 
+       is recorded under its own heading in the Implementation document, with its own fix pass, 
+       rulings, and deferred minors.
+  ```
+  Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
+  (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
+- **P6** Fix the branch command in `start-step` step 2. As written, `git switch -c --no-track 
+  agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>` fails with "fatal: only one 
+  reference expected", because `-c` takes the next argument, `--no-track`, as the new branch's 
+  name. Rosalind hit this starting `agent/0.2.0/validation` and created the branch with the 
+  options swapped. Proposed change to `council/repos/council/agent-skills/start-step/SKILL.md`, 
+  "Steps", step 2:
+  ```markdown
+  2. `git switch --no-track -c agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
+     (`--no-track`, so that no upstream tracking is written to `.git/config`)
+  ```
+  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
+- **P7** Deny merging pull requests to every agent but Enoch through per-agent settings. 
+  `.claude/settings.local.json` is loaded by every agent session, and a deny rule in any settings 
+  source overrides an allow in any other, so its `Bash(scripts/agent-gh pr merge:*)` deny also 
+  blocked Enoch, which `council/ROLES.md` ("Enoch Roles") lets merge approved PRs. During 0.2.0 
+  Validation S1 the deny was moved out of `.claude/settings.local.json` and an allow put in 
+  `.claude/enoch-settings.json`, so for now `council/ROLES.md` is the only thing that keeps other 
+  agents from merging. Proposed change: give `hamilton`, `rosalind`, and `jefferson` their own 
+  settings files (e.g. `.claude/hamilton-settings.json`), each with
+  ```json
+  { "permissions": { "deny": ["Bash(scripts/agent-gh pr merge:*)"] } }
+  ```
+  and pass each with `--settings` in its `Makefile` target, as `enoch` already does. Not covered: 
+  where agent settings files are tracked, since `.claude/settings.local.json` is git-ignored. 
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:50)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal
@@ -97,5 +160,10 @@ here.
   (`council/projects/council-automation.md`), after "Approving a Step", with its principles,
   sequence, and changes required. Its "Destination" became AUTO P64, which proposes queuing it for
   Release 0.4.0. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:23)
+- Adopted by the Operator in session, with its two open points settled: existing Validation
+  documents keep their names (`100_validation/0_1_0.md`, and 0.2.0's `0_2_0.md`, created from the
+  current template), and the change is queued for Release 0.3.0. Moved to AUTO as "Validation
+  Document Names"; queuing it is AUTO P65. (P5, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 13:20)
 
 ## Future

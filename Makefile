@@ -25,7 +25,7 @@ test-gha:
 
 complete-release:
 	@test -n "$(TAG)" || { echo "usage: make complete-release TAG=<release-tag>" >&2; exit 2; }
-	uv run python -m council_monorepo.complete_release $(TAG)
+	uv run python -m council_monorepo.complete_release $(TAG)$(if $(WORKTREE), --worktree $(WORKTREE))
 
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 

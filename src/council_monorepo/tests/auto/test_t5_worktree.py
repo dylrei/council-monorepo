@@ -9,8 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
-
 from council_monorepo.tests.auto.completion import (
     ARCHIVES,
     failed_names,
@@ -27,8 +25,6 @@ from council_monorepo.tests.method.release_repo import (
     WORKING_COPY,
     ReleaseRepo,
 )
-
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T5 not implemented")
 
 OTHER_BRANCH = "agent/1.0.0/rc"
 
@@ -48,7 +44,14 @@ def with_worktree(tmp_path: Path) -> Setup:
 
 
 def worktrees(repo: ReleaseRepo) -> str:
-    return repo.git("worktree", "list", "--porcelain")
+    """The worktrees and their branches. Each one's `HEAD` line is left out: a successful
+    completion commits in the worktree (R15), which moves its HEAD without adding or removing a
+    worktree."""
+    return "\n".join(
+        line
+        for line in repo.git("worktree", "list", "--porcelain").splitlines()
+        if not line.startswith("HEAD ")
+    )
 
 
 def test_r14_make_passes_worktree_and_a_relative_path_is_resolved(tmp_path):

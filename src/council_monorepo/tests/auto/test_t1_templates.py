@@ -8,8 +8,6 @@ import yaml
 from council_monorepo.tests.auto.completion import ROOT
 from council_monorepo.tests.scripts.frontmatter import validate
 
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T1 not implemented")
-
 VERIFICATION = "council/artifacts/090_verification/.template.md"
 VALIDATION = "council/artifacts/100_validation/.template.md"
 ANNOTATION = ["Open Questions", "Proposals", "Discussion", "Future"]

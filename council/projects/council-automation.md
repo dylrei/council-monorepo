@@ -342,6 +342,29 @@ through Implementation):
    Annotation Sections
  - Agents filling Verification and Validation documents from Tasks need these
 
+### Validation Document Names
+(Moved from PARK, `council/projects/parking-lot.md`, where it was PARK P5.) Queued for Release 
+0.3.0 (P65).
+
+Validation documents have a `name` in the form `<release-tag-with-underscores>-validation` (e.g. 
+`0_3_0-validation`), and their file names match it (`0_3_0-validation.md`), as 0.2.0 AUTO D6 
+requires of every step document. Today the Validation template uses `name: 
+"<release-tag-with-underscores>"`, and the quotes are required: unquoted, a filled-in 
+`name: 9_8_7` reads in YAML as the integer 987, and 
+`test_r3_filled_in_copies_pass_the_frontmatter_validation` fails (0.2.0 AUTO Implementation, `T1` 
+ruling). With the `-validation` suffix, every `name` is a string without quotes, and it reads the 
+same way as the other step documents' `<release-tag-with-underscores>-<project-code>`.
+ - `council/artifacts/100_validation/.template.md`: 
+   `name: <release-tag-with-underscores>-validation`
+ - Validation document file names: `<release-tag-with-underscores>-validation.md`
+ - The tests that fill in the template (`src/council_monorepo/tests/auto/test_t1_templates.py`, 
+   0.2.0 AUTO R2 and R3), and any rule or text that names a Validation file 
+   `<release-tag-with-underscores>.md`
+ - Existing Validation documents keep their names: `100_validation/0_1_0.md` and 0.2.0's 
+   `0_2_0.md`. The completion finds step documents by their frontmatter, not their file names, so 
+   both forms are archived the same way
+ - 0.3.0 records the change to 0.2.0 AUTO D6 in its own Design Choices ("How Work Leaves PARK")
+
 ### Completing a Release
 (Moved from the METHOD project, where it was "Process for Completing a Release".) Release 0.1.0 
 built `make complete-release` and the `release-approval` skill. Enoch completes a Release end to 
@@ -860,6 +883,16 @@ A UAT run in this repo is designed to be thrown away:
   with replacing 1.0.0 AUTO D9, with `T28`'s automation staying in 0.6.0; and "Completion
   Criteria" adds closing a step before the approval and Enoch creating the next step's branch
   after it. (P64, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:25)
+- Moved from PARK (`council/projects/parking-lot.md`) at the Operator's request in session,
+  where it was PARK P5, adopted with existing Validation documents keeping their names: "Validation
+  Document Names" now follows "Verification and Validation Templates". Queuing it for Release
+  0.3.0 is P65. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:20)
+- Adopted. `council/releases/release-0_3_0.md` now queues "Validation Document Names": "Included
+  Work" adds it; Goal 2 no longer says "using 1.0.0's Intent and Design Choices as they are",
+  which is now a baseline assumption under "Included Work" that also covers 0.2.0's documents,
+  starting with the change to 0.2.0 AUTO D6; and "Completion Criteria" adds 0.3.0's Validation
+  document as `0_3_0-validation.md` with an unquoted `name`. (P65, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-16 13:21)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from council_monorepo.tests.auto.completion import (
     ROOT,
     failed_names,
@@ -17,8 +15,6 @@ from council_monorepo.tests.method.release_repo import (
     TAG,
     WORKING_COPY,
 )
-
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T4 not implemented")
 
 UAT_RC = f"agent/uat/{TAG}/rc"
 WOULD_RUN = f'would run: git tag -a {TAG} -m "Release {TAG}"'

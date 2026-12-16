@@ -22,8 +22,6 @@ from council_monorepo.tests.method.release_repo import (
     build_release_repo,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T3 not implemented")
-
 RELEASED = "council/releases/released"
 
 
@@ -33,6 +31,12 @@ def repo(tmp_path):
 
 
 def test_r6_step_documents_are_moved_to_the_archive(repo):
+    # The fixture's step documents are identical, and git's rename detection keeps at most four
+    # candidate sources per destination, so it cannot pair seven identical moves. A distinct line
+    # in each lets `git diff -M` show which document went where.
+    for path in STEP_DOCUMENTS:
+        repo.write(path, repo.read(path) + f"Distinct body for {path}.\n")
+    repo.commit_all("Distinct step documents")
     originals = {path: repo.read(path) for path in STEP_DOCUMENTS}
 
     result = repo.complete()

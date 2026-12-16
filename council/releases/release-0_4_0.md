@@ -12,21 +12,30 @@ description: >-
 1. Drive agents with Tasks, and give Enoch the skills to start a Release, advance its Tasks, and 
    act on a step's approval
 2. Serve as a canary under AUTO's canary rules ("Development 'Canary' Context"), as a minor 
-   Release of 1.0.0, using 1.0.0's Intent and Design Choices as they are
+   Release of 1.0.0
 
 ## Included Work
 ### AUTO
  - "Agent Tasking", with its first test case (`T11`-`T14`)
  - "Enoch" and "Build Workflow" (`T15`, `T16`)
- - "Approving a Step", Enoch's part (`T17`)
+ - "Approving a Step", Enoch's part (`T17`), changed by "Workflow Streamlining": Enoch creates the 
+   next step's branch after the PR carrying the `WIP` commit is approved, and sets `WIP` back to 
+   `REVIEW` when changes are requested
+ - "Workflow Streamlining"
 
 From Tranche C of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
 Its `agent/0.4.0/rc` stacks on `agent/0.3.0/rc`.
+
+Baseline assumption: 0.4.0 uses 1.0.0's Intent and Design Choices, referring to them and recording 
+where it departs from them, starting with replacing 1.0.0 AUTO D9 ("Workflow Streamlining"). 
+`T28`'s automation stays in 0.6.0, built on the replaced D9.
 
 ## Completion Criteria (Definition of "Done")
  - The Agent Tasking first test case runs end to end
  - Enoch, from a terminal, starts a Release, advances its Tasks, and creates the next step's branch 
    and Tasks after an approval
+ - A step is closed with the Author setting `WIP`, writing the working-copy summary, and pushing 
+   before the PR is approved; after the approval, Enoch creates the next step's branch
 
 ## Intent
 

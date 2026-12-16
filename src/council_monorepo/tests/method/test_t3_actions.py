@@ -23,6 +23,18 @@ def repo(tmp_path):
     return build_release_repo(tmp_path)
 
 
+def archive_path(step_document: str) -> str:
+    """Where AUTO R6 (Release 0.2.0) archives a step document."""
+    folder, name = step_document.split("/")[-2:]
+    return f"council/releases/released/{TAG}/{folder}-{name}"
+
+
+def step_document_after(repo, path: str) -> str:
+    """A step document after the completion: its archive path if it exists, else its own path."""
+    archived = archive_path(path)
+    return archived if repo.path(archived).exists() else path
+
+
 def with_status(text: str, old: str, new: str) -> str:
     """The text with only its frontmatter `status` changed (the first `status:` line)."""
     line = f"\nstatus: {old}\n"
@@ -44,7 +56,8 @@ def test_r7_step_documents_are_completed_and_nothing_else_changes(repo):
 
     assert result.returncode == 0, result.stderr
     for path in STEP_DOCUMENTS:
-        assert "\nstatus: COMPLETED\n" in repo.read(path), path
+        after = step_document_after(repo, path)
+        assert "\nstatus: COMPLETED\n" in repo.read(after), path
     for path, text in others.items():
         assert repo.read(path) == text, path
 
@@ -68,7 +81,8 @@ def test_r9_only_the_status_value_changes(repo):
     assert repo.read(WORKING_COPY) == with_status(working_copy, "TESTING", "RELEASED")
     assert repo.read(PLAN) == with_status(working_copy, "TESTING", "RELEASED")
     for path, text in steps.items():
-        assert repo.read(path) == with_status(text, "WIP", "COMPLETED"), path
+        after = step_document_after(repo, path)
+        assert repo.read(after) == with_status(text, "WIP", "COMPLETED"), path
 
 
 def test_r10_one_commit_then_an_annotated_tag(repo):
@@ -81,8 +95,13 @@ def test_r10_one_commit_then_an_annotated_tag(repo):
     assert repo.git("rev-parse", "HEAD~1") == before
     assert repo.git("branch", "--show-current") == RC_BRANCH
     assert repo.git("log", "-1", "--format=%s") == f"Complete Release {TAG}"
-    changed = set(repo.git("diff", "--name-only", before, head).splitlines())
-    assert changed == {WORKING_COPY, PLAN, *STEP_DOCUMENTS}
+    changed = repo.git("diff", "--no-renames", "--name-only", before, head)
+    archived = {
+        archive_path(path)
+        for path in STEP_DOCUMENTS
+        if repo.path(archive_path(path)).exists()
+    }
+    assert set(changed.splitlines()) == {WORKING_COPY, PLAN, *STEP_DOCUMENTS, *archived}
     assert repo.git("status", "--porcelain", "--untracked-files=all") == ""
 
     assert repo.git("tag", "--list") == TAG

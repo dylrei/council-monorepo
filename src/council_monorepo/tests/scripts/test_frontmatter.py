@@ -156,3 +156,16 @@ def test_task_with_malformed_branch_is_an_error(tmp_path: Path) -> None:
         "---\nname: 0.2.0-ENO-T3\nstatus: DRAFT\nowner: enoch\nbranch: main\n---\n",
     )
     assert len(validate(tmp_path)) == 1
+
+
+def test_worktrees_are_not_validated(tmp_path: Path) -> None:
+    """A worktree at `.worktrees/` (AUTO D2) holds another branch's files, e.g. 0.1.0's working
+    copy at `TESTING`, a status allowed only by its own location; they MUST NOT fail this
+    checkout's validation."""
+    make_repo(tmp_path)
+    write(
+        tmp_path,
+        ".worktrees/0.1.0/council/artifacts/010_releases/release-0_1_0.md",
+        "---\nname: release-0_1_0\nstatus: TESTING\n---\n",
+    )
+    assert validate(tmp_path) == []

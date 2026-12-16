@@ -333,31 +333,66 @@ Define templates for the Verification and Validation documents
 (`council/artifacts/090_verification/.template.md` and 
 `council/artifacts/100_validation/.template.md`), following the existing step templates (Intent 
 through Implementation):
- - `name: <release-tag>-<project-code>`, `project: <project-code>`, and `release: <release-tag>` in 
-   the frontmatter (Validation, being one document per Release, without `project`)
+ - `name: <release-tag-with-underscores>-<project-code>` (matching the file name, e.g. 
+   `0_1_0-INFRA`), `project: <project-code>`, and `release: <release-tag>` in the frontmatter 
+   (Validation, being one document per Release, without `project`, and named 
+   `<release-tag-with-underscores>`, e.g. `0_1_0`)
  - The project and release in the title
  - The sections the `verify-design-choices` and `user-acceptance-testing` skills write, then the 
    Annotation Sections
  - Agents filling Verification and Validation documents from Tasks need these
 
+### Validation Document Names
+(Moved from PARK, `council/projects/parking-lot.md`, where it was PARK P5.) Queued for Release 
+0.3.0 (P65).
+
+Validation documents have a `name` in the form `<release-tag-with-underscores>-validation` (e.g. 
+`0_3_0-validation`), and their file names match it (`0_3_0-validation.md`), as 0.2.0 AUTO D6 
+requires of every step document. Today the Validation template uses `name: 
+"<release-tag-with-underscores>"`, and the quotes are required: unquoted, a filled-in 
+`name: 9_8_7` reads in YAML as the integer 987, and 
+`test_r3_filled_in_copies_pass_the_frontmatter_validation` fails (0.2.0 AUTO Implementation, `T1` 
+ruling). With the `-validation` suffix, every `name` is a string without quotes, and it reads the 
+same way as the other step documents' `<release-tag-with-underscores>-<project-code>`.
+ - `council/artifacts/100_validation/.template.md`: 
+   `name: <release-tag-with-underscores>-validation`
+ - Validation document file names: `<release-tag-with-underscores>-validation.md`
+ - The tests that fill in the template (`src/council_monorepo/tests/auto/test_t1_templates.py`, 
+   0.2.0 AUTO R2 and R3), and any rule or text that names a Validation file 
+   `<release-tag-with-underscores>.md`
+ - Existing Validation documents keep their names: `100_validation/0_1_0.md` and 0.2.0's 
+   `0_2_0.md`. The completion finds step documents by their frontmatter, not their file names, so 
+   both forms are archived the same way
+ - 0.3.0 records the change to 0.2.0 AUTO D6 in its own Design Choices ("How Work Leaves PARK")
+
 ### Completing a Release
 (Moved from the METHOD project, where it was "Process for Completing a Release".) Release 0.1.0 
 built `make complete-release` and the `release-approval` skill. Enoch completes a Release end to 
 end:
- - After Validation is Accepted, merge the step branches up the stack to the Release Branch
+ - Only after Validation is Accepted, merge each step branch into its parent with a squash merge 
+   (`git merge --squash`, then one commit), from `validation` up to the Release Branch, pushing 
+   each parent, without opening new PRs, since each step is already Accepted
  - Obtain the Operator's approval in Slack with the `release-approval` skill
  - Run `make complete-release`, which also archives the step documents ("Archive a Release's Step 
    Documents")
  - Push the Release Branch and its tag, and merge the Release Branch into `main` once a codeowner 
    approves
  - Once the Release Branch is merged, retarget every open PR whose base was that Release Branch 
-   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed
+   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed. 
+   Then merge `main` into each retargeted PR's head branch, resolving conflicts on the completed 
+   Release's archived step documents in `main`'s favor, and push it
  - `make complete-release` can take the path of a worktree of the Release Branch it completes (e.g. 
    `make complete-release TAG=0.1.0 WORKTREE=<path>`): it runs its checks and actions there and 
    leaves the commit and tag on that Release Branch, and only the tool's code comes from the 
-   current checkout. Without the option, it works on the current checkout. This lets a newer 
+   current checkout. The worktree is the completion's repository root for every check and action, 
+   and a further check requires it to be a worktree of the same repository, so the tag lands in 
+   the shared refs. Without the option, it works on the current checkout. This lets a newer 
    Release's tooling complete an older Release Branch (e.g. 0.2.0's tooling completing 0.1.0) 
    without merging the newer Release's code into the older one's tag
+ - The worktree sits at a git-ignored path (`.worktrees/`). Enoch's sandbox blocks `git worktree 
+   add` and `git worktree remove`, so Enoch prompts the Operator to create the worktree before 
+   completing and to remove it after pushing, until a later Release settles how Enoch can run 
+   them (P62, in Future)
  - Completing Release 0.1.0 this way would be its first use
 
 ### Approving a Step
@@ -386,6 +421,85 @@ a PR from inside a session. Approval drives the next step without the Operator s
    remove `commit-and-push` "Watching for Approval", including its check of the open PR at the 
    start of a session, so that only one mechanism acts on an approval. Until then, the in-session 
    watch stays
+
+### Workflow Streamlining
+(Moved from PARK, `council/projects/parking-lot.md`, where it was described.) Queued for Release 
+0.4.0 (P64), which builds `T17` (Enoch's `approving-a-step`) and Tasks.
+
+#### Core Principles
+ - End-of-step work should take place **before** a PR approval, not after it
+ - End-of-step work should be done by the Author of the step, not Enoch
+
+#### High-Level Sequence
+ - Core Step work completed and reviewed for all projects in step (e.g., questions asked and 
+   resolved, step documents filled in)
+ - Operator or Enoch (>=0.4.0) signals acceptance of work
+ - Author marks step document WIP, which signals the step is "completed" but Author takes no git 
+   actions 
+ - Author updates Project document with records of step activity
+ - Future (>=0.4.0): Author creates Task for Enoch stating that step X for Release Y has been 
+   completed
+ - Author runs commit-and-push
+ - Future (>=0.4.0): Enoch processes Task and begins watching PR for approval
+ - Codeowner approves PR
+ - Enoch creates next branch needed
+ - Future (>=0.4.0): Enoch prompts Author of next step to begin work
+
+#### Changes Required
+`METHODOLOGY.md`:
+ - "Accepted" (line 140) stays codeowner approval of the step's PR, which now carries the commit 
+   that sets `WIP`
+ - Step Boundaries (lines 211-213): Enoch creates every step branch: `rc` and `intent` when a 
+   Release starts (`start-release`), in place of an Operator, and each later step's branch once 
+   the step above it is Accepted, in place of the step's Author with `start-step`
+ - `status` workflow (line 235): the step's Author sets `WIP` once acceptance is signaled, 
+   before the PR is approved; `WIP` means the step is "completed", and the step is Accepted when 
+   the PR is approved. Acceptance is signaled by an Operator's statement in a CLI session (any 
+   Operator), or by Enoch (>=0.4.0); the PR approval still needs the step's Approver
+ - Before acceptance is signaled, the step's documents for every Project in the step have no 
+   Open Questions or open Proposals, `make check` and `make test` pass, and the PR description is 
+   final
+ - When changes are requested on a completed step, Enoch sets its documents from `WIP` back to 
+   `REVIEW`, and the step runs the sequence again from the top
+ - In a step with no Author (e.g. Verification), Enoch acts as its Author in this sequence
+
+This Project (AUTO):
+ - "Approving a Step" is rewritten to this sequence: the Author's closing work (`WIP`, the 
+   working-copy summary, commit and push) moves before the approval, and an approval starts only 
+   Enoch, which creates the next step's branch (and, from 0.4.0, Tasks); the summary moves from 
+   Enoch to the Author
+ - Before creating the next step's branch, Enoch confirms that the approval was given on the 
+   PR's current head commit, and creates the branch from that commit; if the approval is older 
+   than the head, Enoch stops and tells the Operator. GitHub dismisses a stale approval only 
+   after a lag, so Enoch does not rely on the dismissal, and no rule forbids pushing to an 
+   approved step's branch
+ - "Enoch" gains handling PR events: approvals, and requests for changes (resetting `WIP` to 
+   `REVIEW`)
+
+Skills (`council/repos/council/agent-skills/`):
+ - A new end-of-step skill for Authors: check the conditions above, set `WIP`, write the 
+   working-copy summary, finalize the PR description, and run `commit-and-push`
+ - `start-step` is replaced or decomposed: Enoch creates and pushes the branch; the next Author 
+   starts work on the branch Enoch created
+ - `commit-and-push` "Watching for Approval": the Author no longer sets `WIP` on approval; until 
+   Tasks exist, the Operator tells Enoch the PR's status, and no agent watches the PR in session
+
+`council/ROLES.md`:
+ - Allow Enoch to be able to change `status` on the current step's document from WIP to REVIEW 
+   in cases where changes are requested on a step considered completed 
+ - A step's Author holds the Author Role on its step's section of the Release working copy, as 
+   Verification's Review Role agents do now
+ - Enoch holds the Author Role for this sequence in a step with no Author (e.g. Verification)
+ - "Git Access" and "Step-Specific Files": the step's Author no longer creates the step's branch; 
+   Enoch does, under its existing branch grant
+
+Enoch's `PROFILE.md`:
+ - "Role and Scope of Work" adds creating step branches after approval, resetting `WIP` to 
+   `REVIEW`, and acting as Author in steps with no Author; Enoch no longer writes step summaries
+ - "Orchestration" drops `start-step` and names the skill that replaces it
+
+In Release 0.4.0: its own Design Choices replace 1.0.0 AUTO D9 (an 
+approval starts only Enoch) and its Plans revise `T17`.
 
 ### UAT Isolation
 A UAT run in this repo is designed to be thrown away:
@@ -721,6 +835,64 @@ A UAT run in this repo is designed to be thrown away:
   now says that a major release's documents being used "as they are" means the minor Release's
   own documents refer to them, and its closing note points to the `METHODOLOGY.md` rule. (P57,
   @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
+- Adopted. "Completing a Release" now says the skill creates the worktree at a git-ignored path
+  and removes it after pushing, and that Enoch's sessions allow writes to `.git/worktrees`. The
+  sandbox setting itself is not yet changed: Enoch holds no role on the files that set it. (P58,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted, for the Operator to apply: "Enoch Roles" in `council/ROLES.md` is to say Enoch MAY push
+  a squash merge of an Accepted step branch into its parent without a new PR (Release 0.2.0 D3),
+  and a merge of `main` into a retargeted PR's head (D4). Agents MUST NOT change grants. (P59,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted. "Verification and Validation Templates" now gives `name` as the underscored release tag
+  and project code, matching the file name (e.g. `0_1_0-INFRA`; `0_1_0` for Validation). The same
+  change to the templates in `020_intent/` through `060_implementation/` is not yet made: Enoch
+  holds no role on those folders. (P60, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted. "Completing a Release" now says, from Release 0.2.0's Design Choices: step branches are
+  squash-merged up only after Validation is Accepted, without new PRs (D3); after retargeting,
+  Enoch merges `main` into each retargeted PR's head, resolving the archived documents in
+  `main`'s favor (D4); and with `WORKTREE`, the worktree is the root for every check and action
+  and must belong to the same repository (D5). (P61, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 01:36)
+- Applied by the Operator. "Enoch Roles" in `council/ROLES.md` now says Enoch MAY push a squash
+  merge of a step branch into its parent without a new pull request once the Release's
+  Validation is Accepted, and MAY merge `main` into the head of a pull request it retargeted to
+  `main` and push it. P59 is fully applied. (P59, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 02:10)
+- Applied by the Operator. The templates in `020_intent/` through `060_implementation/` now give
+  `name` as `<release-tag-with-underscores>-<project-code>`, matching the file name. P60 is fully
+  applied. (P60, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:14)
+
+- Tabled by the Operator in session for a future Release: P62 (Enoch creates and removes the
+  completion worktree with `EnterWorktree` and `ExitWorktree`, backed by `WorktreeCreate` and
+  `WorktreeRemove` hooks), with Q19-Q21, moved to Future. Until then, "Completing a Release" has
+  Enoch prompt the Operator to create and remove the worktree, since Enoch's sandbox blocks `git
+  worktree add` and `git worktree remove`. (P62, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 02:20)
+- Tabled with P62 by the Operator in session. (Q19, Q20, Q21, @dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-16 02:20)
+- Closed by the Operator in session: moved to PARK (`council/projects/parking-lot.md`), where it
+  is restated as PARK P1 under "Workflow Streamlining". (P63, @dylrei :: Enoch 0.1.0 / Claude Opus
+  5.5 2026-12-16 09:42)
+- Moved from PARK (`council/projects/parking-lot.md`) at the Operator's request in session, as
+  PARK's "How Work Leaves PARK" and its adopted P2 describe: "Workflow Streamlining" now follows
+  "Approving a Step", which it revises, with its principles, sequence, and changes required.
+  Queuing it for Release 0.4.0 is P64. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:23)
+- Adopted. `council/releases/release-0_4_0.md` now queues "Workflow Streamlining": "Included
+  Work" adds it and says how it changes `T17`; Goal 2 no longer says "using 1.0.0's Intent and
+  Design Choices as they are", which is now a baseline assumption under "Included Work", starting
+  with replacing 1.0.0 AUTO D9, with `T28`'s automation staying in 0.6.0; and "Completion
+  Criteria" adds closing a step before the approval and Enoch creating the next step's branch
+  after it. (P64, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:25)
+- Moved from PARK (`council/projects/parking-lot.md`) at the Operator's request in session,
+  where it was PARK P5, adopted with existing Validation documents keeping their names: "Validation
+  Document Names" now follows "Verification and Validation Templates". Queuing it for Release
+  0.3.0 is P65. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:20)
+- Adopted. `council/releases/release-0_3_0.md` now queues "Validation Document Names": "Included
+  Work" adds it; Goal 2 no longer says "using 1.0.0's Intent and Design Choices as they are",
+  which is now a baseline assumption under "Included Work" that also covers 0.2.0's documents,
+  starting with the change to 0.2.0 AUTO D6; and "Completion Criteria" adds 0.3.0's Validation
+  document as `0_3_0-validation.md` with an unquoted `name`. (P65, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-16 13:21)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task
@@ -730,3 +902,32 @@ A UAT run in this repo is designed to be thrown away:
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs
   (credentials, branch, which agents run there). (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 16:00)
+- **Q19** [UPSTREAM] P62 relies on `WorktreeCreate` and `WorktreeRemove` hooks replacing 
+  `EnterWorktree`'s default git behavior inside a git repository. The tool's own description 
+  mentions the hooks only outside a git repository. Do the hooks take over inside this 
+  repository? (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)
+- **Q20** [UPSTREAM] Do the P62 hooks run outside the session's sandbox? If not, their `git 
+  worktree add` and `git worktree remove` meet the same block on `.git/worktrees` that stopped 
+  Enoch's `git worktree add`. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)
+- **Q21** [UPSTREAM] After `EnterWorktree` moves the session into the completion worktree, can 
+  Enoch still run `make complete-release` from the main checkout, so that the newer Release's 
+  tooling runs (D5)? If not, the worktree's older tooling would run. (Enoch 0.1.0 / Claude Opus 
+  5.5 2026-12-16 02:04)
+- **P62** In "Completing a Release", Enoch creates and removes the completion worktree with 
+  Claude Code's `EnterWorktree` and `ExitWorktree` tools, since the sandbox keeps `.git/worktrees` 
+  read-only except for worktrees a session creates with `EnterWorktree`, and the P58 `allowWrite` 
+  entry does not lift that (a `git worktree add` in an Enoch session failed with "Operation not 
+  permitted"). Hooks in `.claude/enoch-settings.json` replace the tools' default git behavior:
+   - `WorktreeCreate` maps the worktree name to a Release Branch (e.g. `0.1.0-rc` to 
+     `agent/0.1.0/rc`), runs `git worktree add .claude/worktrees/<name> agent/<tag>/rc`, and 
+     returns the path; it refuses any name that does not map to an existing `agent/<tag>/rc`, so 
+     no branch is created
+   - `WorktreeRemove` runs `git worktree remove <path>` without `--force`, so it refuses a 
+     worktree with uncommitted changes
+   - The git-ignored path becomes `.claude/worktrees/` in place of `.worktrees/`, and the 
+     `allowWrite: ["../.git/worktrees"]` entry is removed
+   - The P58 text in "Completing a Release" changes: Enoch enters the worktree with 
+     `EnterWorktree`, runs `make complete-release TAG=<tag> WORKTREE=<path>` from the main 
+     checkout, and leaves with `ExitWorktree` `remove` after pushing
+   - No grant changes, since the hooks only check out existing branches
+  Q19-Q21 are to be answered before adoption. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)

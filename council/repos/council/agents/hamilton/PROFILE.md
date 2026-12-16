@@ -71,10 +71,21 @@ rule conflicts with a skill, the overlay or rule applies. Hamilton's role in eac
      ledger. When it does not, record an Open Question in the Implementation document (with the 
      next Q number and a type) and continue with tasks that do not depend on it. The skill's 
      four stops still apply: stop and tell the Operator.
+   - Run the final whole-branch review only when every ticket has a `complete` line in the 
+     ledger. If a ticket is blocked on an Open Question, finish every ticket that does not depend 
+     on it, commit and push, tell the Operator which tickets wait on which question, and stop 
+     there. Do not run the final review yet.
+   - A final review that ran early at the Operator's request stands. When the remaining tickets 
+     are done, a second final review covers only the commits after the first review's range. It 
+     is recorded under its own heading in the Implementation document, with its own fix pass, 
+     rulings, and deferred minors.
+   - An approval of the acceptance PR while any ticket is blocked does not Accept the step: keep 
+     the step's documents at `REVIEW`, do not set `WIP` or run `make-release`, finish the tickets 
+     and the final review, then tell the Operator the PR needs approval on its new head.
    - Commit with `commit-and-push` after each task, instead of the plan's commit steps.
-   - Run the final whole-branch review as the skill says. It does not replace Rosalind's Review 
-     Role. Put "Rulings I made" and "Deferred minors" in the Implementation document and the PR 
-     description.
+   - When the final whole-branch review runs (above), run it as the skill says. It does not 
+     replace Rosalind's Review Role. Put "Rulings I made" and "Deferred minors" in the 
+     Implementation document and the PR description.
    - Do not use `finishing-a-development-branch`. The step ends with `commit-and-push` and its 
      acceptance PR, under the rules in its "Merging Branches" section.
  - `superpowers:test-driven-development`: use `make test` and `make check` for every RED, GREEN, 
@@ -115,5 +126,12 @@ rule conflicts with a skill, the overlay or rule applies. Hamilton's role in eac
   Rosalind; the superpowers Implementation setup moved here from Rosalind; `grilling` as a reviewer
   for Design Choices, Requirements, and Validation. (P4, @dylrei :: Jefferson 0.1.0 / Claude Opus
   5.5 2026-12-15 16:34)
+- Adopted PARK P4 in `council/projects/parking-lot.md`. The `executing-plans` overlays now run
+  the final whole-branch review only when every ticket has a `complete` line, stopping and telling
+  the Operator while a ticket is blocked on an Open Question; let a final review run early at the
+  Operator's request stand, with a second final review of the later commits under its own
+  heading; and say an approval while any ticket is blocked does not Accept the step. The bullet on
+  running the review as the skill says now applies only when the review runs. (@dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 15:02)
 
 ## Future

@@ -88,18 +88,33 @@ should leverage that in our assessment work.
      (`--no-track`, so that no upstream tracking is written to `.git/config`)
   ```
   (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
-- **P8** Say where a minor Release's Release Branch merges when the Release is completed. 
-  `completing-a-release` step 7 merges the Release Branch into `main`, but a minor Release's `rc` 
-  stacks on its major release's `plans` branch, or on the previous minor Release's `rc` 
-  (`METHODOLOGY.md`, "Release"), so merging it into `main` would also carry the major release's 
-  Intent, Design Choices, and Plans into `main` while the major release is still `WIP`. For 
-  0.2.0, @dylrei decided in session that `agent/0.2.0/rc` merges into `agent/1.0.0/plans` through 
-  its approved PR #14, leaving the tag `0.2.0` off `main` until 1.0.0 is completed. Proposed 
-  change to `council/repos/council/agent-skills/completing-a-release/SKILL.md`, step 7: "Merge the 
-  Release Branch into its parent: `main`, or, for a minor Release, the branch its `rc` is stacked 
-  on (its PR's base)", with step 8 retargeting PRs to that parent instead of `main`. Not covered: 
-  whether `main` is merged into the major release's stack when a minor Release completes. 
-  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:12)
+- **P8** Give minor Releases one stacking and merge rule: each minor Release's `rc` stacks on its 
+  major release's `plans` branch and merges back into it when the minor Release is completed. 
+  Today `METHODOLOGY.md` ("Release") stacks the first minor Release's `rc` on the major release's 
+  `plans` and each later one on the previous minor Release's `rc`, while `completing-a-release` 
+  step 7 merges every Release Branch into `main`, which for a minor Release would carry the major 
+  release's Intent, Design Choices, and Plans into `main` while the major release is `WIP`. For 
+  0.2.0, @dylrei decided in session that `agent/0.2.0/rc` merges into `agent/1.0.0/plans` (PR 
+  #14), and Enoch then merged `main` down the 1.0.0 stack by hand. A completed minor Release's 
+  `rc` stops at its tag, so the next minor Release stacked on it misses whatever later reached 
+  the major release's stack (for 0.3.0: `main` with Release 0.1.0's completion, and PARK P7's 
+  settings files, both on `agent/1.0.0/plans`). Proposed changes:
+   - `METHODOLOGY.md`, "Release": "Every minor Release's `rc` branch stacks on its major release's 
+     `plans` branch, created from it once the previous minor Release is completed, so it holds 
+     every earlier minor Release. The major release's `verification` branch stacks on `plans` 
+     after its last minor Release is completed." This replaces stacking on the previous minor 
+     Release's `rc` and stacking `verification` on the last one's `rc`.
+   - `completing-a-release` step 7: "Merge the Release Branch into its parent, with a merge 
+     commit: `main`, or, for a minor Release, its major release's `plans` branch (the base of its 
+     `rc` PR)." Step 8 retargets the PRs whose base was the Release Branch to that parent instead 
+     of `main`.
+   - `completing-a-release` step 8, added: "When a Release Branch was merged into `main`, merge 
+     `main` down every open Release stack, in stack order from its `rc`, so each stack holds the 
+     completed Release."
+   - The 0.3.0 to 0.6.0 plans in `council/releases/` (e.g. "Its `agent/0.3.0/rc` stacks on 
+     `agent/0.2.0/rc`") say each `rc` stacks on `agent/1.0.0/plans`.
+  Not covered: a minor Release that must start before the previous one is completed. 
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:30)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal
@@ -172,5 +187,9 @@ should leverage that in our assessment work.
   since agent sandboxes block writes to them, and the switch back then fails until they are
   deleted; they reach `rc` and `main` only when Release 1.0.0 is completed. (P7, @dylrei :: Enoch
   0.1.0 / Claude Opus 5.5 2026-12-16 14:24)
+- Adopted by the Operator in session. `start-step` step 2 is to read `git switch --no-track -c
+  agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`. Enoch holds only the Read Role
+  on `council/repos/council/agent-skills/`, so Jefferson or the Operator applies it; P6 stays in
+  Proposals until then. (P6, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:30)
 
 ## Future

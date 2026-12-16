@@ -66,10 +66,39 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R19 | `test_r19_enochs_profile_names_the_skill` | no (Q1) | — |
 
 ## Final Review
+Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the whole branch, `6ae99f9..0594c11`, against the Requirements and the ledger's Ruling lines; verdict "With fixes": 0 Critical, 1 Important, 6 Minor, and 6 behaviours declined to judge (one of them T1, R13, R14's `Makefile` line, and T6, excluded under Q1). It found the three T3/T5 test rulings and the stricter worktree check sound. #3 (inherited `GIT_DIR`) was re-graded and stays Minor: it needs the completion run from inside a git hook, and Enoch runs it through `make`. PR #19 was approved at `0594c11` during the fix pass; at the Operator's choice the fix was made first, for approval again. This review does not replace the Review Role.
+- Final: fixed: Ctrl-C arriving after `git tag` had written the tag made the restore reset the branch, leaving a tag that is never moved or deleted on a commit the branch no longer has (Important) — `complete()` now treats a tag already pointing at the new commit as a finished completion and does not restore — `test_interrupt_after_the_tag_is_written_keeps_the_completion` RED→GREEN, suite 155/155 (8 xfailed under Q1).
+- Final: Ruling: `read_text`/`write_text` turn CRLF into LF and use the locale encoding (reviewer: declined to judge) — the behaviour predates this branch and is already a 0.1.0 deferred minor — cost if wrong: a CRLF step document is not archived byte for byte.
+- Final: Ruling: a silent `pre-commit` failure gives `git commit ... failed:` with no detail (reviewer: declined to judge) — cosmetic and pre-existing; the restore still runs — cost if wrong: the Operator looks at the hook to learn why.
+- Final: Ruling: `commit.gpgsign` or `tag.gpgSign` prompts in the user's git config (reviewer: declined to judge) — outside the spec; a failed signature is a failed action, which the restore handles — cost if wrong: a signing prompt stalls the completion until answered.
+- Final: Ruling: a second Ctrl-C during `restore()` stops it partway (reviewer: declined to judge) — outside the spec, and the restore is a few quick git calls — cost if wrong: a half-restored repository repaired by hand.
+- Final: Ruling: `--worktree` naming the current checkout passes and changes it (reviewer: declined to judge) — R16 says the checkout's own main worktree passes — cost if wrong: none beyond running without `--worktree`.
+- Final: minor (deferred): an interrupted `git mv` can leave its archive file behind (reported as "repair by hand"); the restore could unlink every archive path, since `archive-absent` passed.
+- Final: minor (deferred): inherited `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, or `GIT_COMMON_DIR` override the completion's root; `git()` could drop them.
+- Final: minor (deferred): for a missing `--worktree` path, `on-rc-branch` says "(detached HEAD)", and `tag-absent` reads any `rev-parse` failure as absent.
+- Final: minor (deferred): the archive directory is created even when the Release has no step documents, leaving an empty untracked directory.
+- Final: minor (deferred): no test of a failed completion when `council/releases/released/` already exists (0.2.0's real case), of a failed tag after the commit, or of the restore under `--worktree`; the reviewer's probes passed.
+- Final: minor (deferred): `except (BaseException) as error:` is spread over three lines by its trailing comment.
 
 ### Rulings I made
+- T3: Ruling: `test_r6_step_documents_are_moved_to_the_archive` checks each move with `git diff -M`, but the fixture's seven step documents are identical, and git's rename detection keeps at most four candidate sources per destination, so three correct `git mv` moves show as delete and add — the test now gives each step document a distinct body line before the completion, and its assertions are unchanged; R6's behaviour is settled by the Requirements, only the test's way of seeing it changed — cost if wrong: a Requirements-step test was edited in Implementation, and Rosalind may want it written another way.
+- T4: Ruling: `test_t4_uat.py` had one module-level `xfail` marker over R10-R13, and R13 (`make-release`) is outside this step's grant (Q1) — the marker now applies to `test_r13` alone, so R10-R12 run — cost if wrong: none to behaviour; no assertion changed.
+- T5: Ruling: `test_t5_worktree.py` had one module-level `xfail` marker over R14-R17, and `test_r14` runs `make`, whose `WORKTREE` line is outside this step's grant (Q1) — the marker now applies to `test_r14` alone, and R14's Python side (`--worktree ../wt` from the checkout) was checked by hand: exit 0, the worktree's working copy `RELEASED`, the checkout's branch unchanged — cost if wrong: R14's relative-path assertion runs only once Q1 is resolved.
+- T5: Ruling: `test_r17_no_worktree_is_created_or_removed` compared `git worktree list --porcelain` before and after, which includes each worktree's `HEAD`, and R15 requires a successful completion to commit in the worktree, moving its `HEAD` — R17's first sentence (MUST NOT create or remove worktrees) and R15 settle it: the test now compares the list without its `HEAD` lines, so worktrees and their branches must be the same — cost if wrong: R17's text ("`git worktree list` MUST be the same") reads more strictly than the test now checks; the Requirements wording may want aligning.
+- T5: Ruling: `worktree-of-this-repository` also fails when `<path>` is not the top level of its worktree (e.g. a plain directory inside this checkout, where git would find the checkout's own repository) — R16 says the check passes "only when" the common directories match, which allows a further condition, and this keeps a mistyped path from passing — cost if wrong: a path that R16's wording alone would pass is refused, and the completion changes nothing.
+- Final: Ruling: `read_text`/`write_text` turn CRLF into LF and use the locale encoding (reviewer: declined to judge) — the behaviour predates this branch and is already a 0.1.0 deferred minor — cost if wrong: a CRLF step document is not archived byte for byte.
+- Final: Ruling: a silent `pre-commit` failure gives `git commit ... failed:` with no detail (reviewer: declined to judge) — cosmetic and pre-existing; the restore still runs — cost if wrong: the Operator looks at the hook to learn why.
+- Final: Ruling: `commit.gpgsign` or `tag.gpgSign` prompts in the user's git config (reviewer: declined to judge) — outside the spec; a failed signature is a failed action, which the restore handles — cost if wrong: a signing prompt stalls the completion until answered.
+- Final: Ruling: a second Ctrl-C during `restore()` stops it partway (reviewer: declined to judge) — outside the spec, and the restore is a few quick git calls — cost if wrong: a half-restored repository repaired by hand.
+- Final: Ruling: `--worktree` naming the current checkout passes and changes it (reviewer: declined to judge) — R16 says the checkout's own main worktree passes — cost if wrong: none beyond running without `--worktree`.
 
 ### Deferred minors
+- An interrupted `git mv` can leave its archive file behind (reported as "repair by hand").
+- Inherited `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, or `GIT_COMMON_DIR` override the completion's root.
+- For a missing `--worktree` path, `on-rc-branch` says "(detached HEAD)", and `tag-absent` reads any `rev-parse` failure as absent.
+- The archive directory is created even when the Release has no step documents.
+- No test of a failed completion with `council/releases/released/` already present, of a failed tag after the commit, or of the restore under `--worktree`.
+- `except (BaseException) as error:` is spread over three lines by its trailing comment.
 
 ## Open Questions
 - **Q1** [UPSTREAM] Several requirements change files outside the Implementation step's grant 

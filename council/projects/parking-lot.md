@@ -31,6 +31,20 @@ here.
    is built in the old form only to be reworked.
 
 ## Features Needed
+### Cost/Effort/Model Optimization
+#### High-Level Assumption
+The default model and level of effort is the easiest assumption to use, but not necessarily 
+the best way to manage resources. Certain steps may benefit from more powerful models or higher 
+levels of effort, but others may produce just-as-good results with cheaper models or lower 
+levels of effort.
+
+#### Project Scope:
+ - Devise a way of configuring model and level of effort per-step
+ - As a starting default, configure each step to use Claude Opus 5.5
+ - Configure what models are acceptable alternatives
+ - Devise a feature that replay historic work using different models and compares outcomes
+ - Develop a skill to periodically review model configurations and recommend changes, where 
+   supported by testing data
 
 ## Features In Progress
 

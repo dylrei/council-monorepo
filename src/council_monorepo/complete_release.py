@@ -322,6 +322,10 @@ def complete(release: Release) -> bool:
     except (
         BaseException
     ) as error:  # including Ctrl-C: never leave the repository half-changed
+        if tagging and tag_written(release, original_head):
+            # The last action finished before the interruption: the Release is complete, and
+            # resetting the branch would strand a tag that is never moved or deleted.
+            return True
         problems = restore(root, original_head, originals, moved, created_dirs)
         if problems:
             raise CompletionError(
@@ -331,6 +335,20 @@ def complete(release: Release) -> bool:
             raise
         raise CompletionError(f"{type(error).__name__}: {error}") from error
     return tagging
+
+
+def tag_written(release: Release, original_head: str) -> bool:
+    """Whether the Release's tag exists and points at a completion commit made after
+    `original_head` (so the commit and the tag are both done)."""
+    head = git(release.root, "rev-parse", "HEAD").stdout.strip()
+    tagged = git(
+        release.root, "rev-parse", "-q", "--verify", f"{release.tag}^{{commit}}"
+    )
+    return (
+        tagged.returncode == 0
+        and head != original_head
+        and tagged.stdout.strip() == head
+    )
 
 
 def restore(

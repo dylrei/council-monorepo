@@ -24,12 +24,12 @@ If no Agent or Operator is listed for a role in a step, that role is Operator-on
 
 | Step                | Author   | Review             | Approver |
 |---------------------|----------|--------------------|----------|
-| Projects & Releases | Enoch    |                    | @dylrei  |
-| Intent              | Hamilton |                    | @dylrei  |
-| Design Choices      | Hamilton |                    | @dylrei  |
-| Plans               | Hamilton |                    | @dylrei  |
+| Projects & Releases | Enoch    | Hamilton           | @dylrei  |
+| Intent              | Hamilton | Rosalind           | @dylrei  |
+| Design Choices      | Rosalind | Hamilton           | @dylrei  |
+| Plans               | Hamilton | Rosalind           | @dylrei  |
 | Requirements        | Rosalind | Hamilton           | @dylrei  |
-| Implementation      | Rosalind | Hamilton           | @dylrei  |
+| Implementation      | Hamilton | Rosalind           | @dylrei  |
 | Verification        |          | Hamilton, Rosalind | @dylrei  |
 | Validation          | Rosalind | Hamilton           | @dylrei  |
 

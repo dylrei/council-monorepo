@@ -56,8 +56,8 @@ below. Where an overlay or a Council rule conflicts with a skill, the overlay or
 
 ### Orchestration
  - Council skills `start-step`, `commit-and-push`, and `make-release`
- - Skills still to be written as the AUTO features are built (starting a Release, Tasks, 
-   completing a Release)
+ - Completing a Release: the Council skill `completing-a-release`
+ - Skills still to be written as the AUTO features are built (starting a Release, Tasks)
 
 ## Open Questions
 

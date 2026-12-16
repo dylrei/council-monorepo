@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from council_monorepo.tests.auto.completion import (
     ROOT,
     failed_names,
@@ -88,10 +86,6 @@ def test_r12_only_the_branch_form_decides_whether_it_tags(tmp_path):
     assert WOULD_RUN not in usual_result.stdout
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUTO R13: make-release is outside the Implementation grant (Q1)",
-)
 def test_r13_make_release_logs_instead_of_tagging_on_the_uat_form():
     text = MAKE_RELEASE.read_text()
     start = text.index("\n## Tagging the Release Candidate\n")

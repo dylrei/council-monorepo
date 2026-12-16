@@ -636,6 +636,9 @@ A UAT run in this repo is designed to be thrown away:
   18:44)
 - Adopted. "Completing a Release" now has Enoch retarget every open PR based on the merged Release
   Branch to `main`. (P46, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted; applied by the Operator. "Enoch Roles" in `council/ROLES.md` now gives Enoch the Author
+  Role on `council/artifacts/010_releases/**`, so Enoch can make a Release's working copy as "Build
+  Workflow" describes. (P47, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:56)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

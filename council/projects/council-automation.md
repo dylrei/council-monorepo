@@ -403,6 +403,17 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P52** Completing 0.1.0 with 0.2.0's tooling ("Completing a Release", Release 1.0.0 Completion 
+  Criteria): `make complete-release` runs only on the Release Branch it completes 
+  (`agent/0.1.0/rc`, METHOD D6), but 0.2.0's code is on `agent/0.2.0/rc`, which stacks above 
+  `agent/1.0.0/plans` and so above `agent/0.1.0/rc`. 0.1.0 cannot wait for 0.2.0 to reach `main`, 
+  since merging 0.2.0 would bring all of 0.1.0 with it. Proposal: `make complete-release` takes 
+  the path of a worktree of the Release Branch to complete (e.g. `make complete-release 
+  TAG=0.1.0 WORKTREE=<path>`), runs its checks and actions there, and leaves the commit and tag 
+  on that Release Branch; only the tool's code comes from the newer checkout. Without the 
+  option, it works on the current checkout as today. Rejected alternative: merging 0.2.0's 
+  Implementation into `agent/0.1.0/rc`, which puts unrelated code into 0.1.0's tag. Plans for 
+  AUTO in 1.0.0 put this in `T4`. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 00:08)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

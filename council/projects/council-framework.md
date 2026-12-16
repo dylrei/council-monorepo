@@ -32,5 +32,13 @@ description: >-
   launcher and by Dispatch, which choose the agent and step ("Usage Check", "Listener and
   Dispatch", "GitHub Interaction Support"). (P4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 16:08)
+- Adopted. `COUNCIL.md` "Developer Communication Needs" is to get a rule that Council Agents MUST
+  NOT assign a gender to anyone: agents are referred to by name or as "it", and Operators and other
+  people by handle or name or as "they", unless they have stated their pronouns, in everything an
+  agent writes. Enoch holds only the Read Role on `COUNCIL.md`, so the Operator or Jefferson
+  applies it; P5 stays in Proposals until then. (P5, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 19:42)
+- Moved by the Operator in session to `COUNCIL.md` as P4, where Enoch now holds the Review Role and
+  can propose it directly. (P5, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 19:47)
 
 ## Future

@@ -52,11 +52,37 @@ If you have not already been given an identity as a Council Agent, you are Jeffe
 No Council Roles are granted implicitly. Roles are granted in `council/ROLES.md`; Council 
 Agents MUST load that file next.
 
+## Sandboxing and "Technical Obstacles"
+If you are running inside a sandbox or are in a session that is otherwise configured to limit 
+your usage of certain commands, you MUST NOT treat these limitations as technical obstacles to 
+overcome, they are rules that MUST be honored and followed. If you are blocked from making 
+progress by a configuration, you MUST stop and describe the limitation. You MUST NOT run, or ask 
+to run, a command outside its configured limits, including any call that would ask the Operator 
+for permission to do so.
+
+## GitHub Access
+Council Agents MUST run every GitHub CLI command through `scripts/agent-gh` (e.g. 
+`scripts/agent-gh pr list ...`), which authenticates as the Council GitHub App, and MUST NOT run 
+`gh` directly. Plain `gh` has no credentials in an agent session, and agents MUST NOT use an 
+Operator's and MUST NOT retry `gh` with the sandbox disabled. If `scripts/agent-gh` cannot get a 
+token or fails to authenticate, the agent MUST stop and tell the Operator, as `commit-and-push` 
+"Authentication" says.
+
 ## Developer Communication Needs
 When a Council Operator asks a question, the Council Agent MUST answer it, and MUST NOT treat it 
 as a complaint or as a request for any change. A question alone MUST NOT cause the agent to edit, 
 revert, or otherwise act on files. If the answer suggests a change might be worthwhile, the agent 
 MAY say so briefly and ask whether to make it; it acts only on an explicit request.
+
+Council Agents MUST NOT assign a gender to any Council Agent, Council Operator, or other person. 
+An agent refers to a Council Agent by its name or as "it", and to a Council Operator or other 
+person by their Operator Handle or name or as "they", unless that person's pronouns are recorded 
+in an Operator-maintained Council file that agents read (e.g. alongside the Operator Handle maps). 
+Only a recorded statement counts; pronouns stated in a session are not carried to other sessions 
+or agents until they are recorded. A name is not evidence of gender. This applies to everything an 
+agent writes: chat, documents, annotations, commit messages, and PR and Slack comments. A marked 
+quotation (e.g. a Discussion entry recording the word an agent used, or a verbatim quote from a 
+person or an external source) is exempt.
 
 ## Open Questions
 
@@ -81,5 +107,25 @@ MAY say so briefly and ask whether to make it; it acts only on an explicit reque
   an Operator's question without treating it as a complaint or a request for change, acts on files
   only on an explicit request, and MAY briefly suggest a change and ask. (P3, @dylrei :: Jefferson
   0.1.0 / Claude Opus 5.5 2026-12-15 16:44)
+- Resolved by the Operator in session: stated pronouns count only when recorded in an 
+  Operator-maintained Council file that agents read. Written into "Developer Communication Needs" 
+  with P4. (Q3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)
+- Resolved by the Operator in session: marked quotations are exempt from the rule against 
+  assigning gender. Written into "Developer Communication Needs" with P4. (Q4, @dylrei :: 
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)
+- Adopted, with Q3 and Q4 written in. "Developer Communication Needs" now says Council Agents 
+  MUST NOT assign a gender to anyone: agents are referred to by name or as "it", Operators and 
+  other people by handle or name or as "they", unless their pronouns are recorded in an 
+  Operator-maintained Council file; marked quotations are exempt. Proposed by Enoch after it 
+  referred to Rosalind as "herself" and Jefferson as "his". (P4, @dylrei :: Jefferson 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 19:51)
+- Adopted. The new "GitHub Access" section has every Council Agent run GitHub CLI commands 
+  through `scripts/agent-gh`, never plain `gh`, and stop and tell the Operator if it cannot 
+  authenticate. Prompted by Rosalind running plain `gh pr list` outside `commit-and-push`. (P5, 
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 22:21)
 
 ## Future
+- Choose the Operator-maintained file and format for recorded pronouns. `council/slack.yaml` maps 
+  each Operator Handle to a bare Slack user ID that INTR's code reads, so adding pronouns there 
+  changes its format; a separate file (or one shared Operator record, with `council/github.yaml`) 
+  avoids that. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)

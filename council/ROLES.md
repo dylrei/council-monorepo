@@ -22,17 +22,25 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author   | Review     | Approver |
-|----------------|----------|------------|---|
-| Intent         | Hamilton |            |  |
-| Design Choices | Hamilton |            |  |
-| Plans          | Hamilton |            |  |
-| Requirements   | Rosalind | Hamilton   |  |
-| Implementation | Rosalind | Hamilton   |  |
-| Verification   |  | Hamilton, Rosalind |  |
-| Validation     | Rosalind | Hamilton   |  |
+| Step                | Author   | Review             | Approver |
+|---------------------|----------|--------------------|----------|
+| Projects & Releases | Enoch    |                    | @dylrei  |
+| Intent              | Hamilton |                    | @dylrei  |
+| Design Choices      | Hamilton |                    | @dylrei  |
+| Plans               | Hamilton |                    | @dylrei  |
+| Requirements        | Rosalind | Hamilton           | @dylrei  |
+| Implementation      | Rosalind | Hamilton           | @dylrei  |
+| Verification        |          | Hamilton, Rosalind | @dylrei  |
+| Validation          | Rosalind | Hamilton           | @dylrei  |
 
-"Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
+"Author" and "Review" are the Council Roles defined in `COUNCIL.md`. "Approver" is an Operator 
+role, not a Council Role: the Operator, named by Operator Handle, whose codeowner approval of the 
+step's PR Accepts the step's documents (`METHODOLOGY.md`). Council Agents are never Approvers.
+
+Step names match the step branch names (`agent/<release-tag>/<step>`) and correspond to the step 
+headings in `METHODOLOGY.md` (e.g. "Plans" is "Plans & Schedules", and "Requirements" is 
+"Requirements & Tests"). The Release Candidate step has no row: its work is done by the 
+`make-release` skill, run by the Implementation step's Author, and by Enoch's merges.
 
 ## Step-Specific Files
 
@@ -132,9 +140,12 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - All files not named above
 
 ### Enoch Roles
-If you are Enoch, you have these special abilities:
+If you are Enoch, you have special abilities related to your role of orchestrating operations:
  - You determine which agent needs to operate next
  - You own `council/MAIN.md` (`owner: enoch`)
+ - You hold the Author Role on:
+   - `council/projects/**`
+   - `council/releases/**`
  - Git, in addition to "Git Access" above:
    - You MAY create and push any branch in the form `agent/<release-tag>/<name>`, including 
      Release Branches (`agent/<release-tag>/rc`) and step branches
@@ -155,19 +166,6 @@ Agent. Do not proceed until Operator responds "OK".
 Except as configured above, you have Read Role on all files you are permitted to read.
 
 ## Open Questions
-- **Q9** [CLARIFY] Neither the table (lines 25-33) nor "Step-Specific Files" covers Release
-  Candidate or the Projects, Use Cases, and Releases stage from `METHODOLOGY.md`. Are those
-  intentionally left out? Also, the step names differ slightly from `METHODOLOGY.md` ("Plans" vs
-  "Plans & Schedules", "Requirements" vs "Requirements & Tests"); should they match exactly?
-  (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
-- **Q10** [CLARIFY] Line 35 says only "Author" and "Review" relate to Council Roles, so "Approver"
-  is not a Council Role, and its column is empty for every step (Operator-only under line 23). What
-  does the Approver do: is it the codeowner who approves the PR (`METHODOLOGY.md` line 136)?
-  (Related: Q3 in `METHODOLOGY.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
-- **Q17** [CLARIFY] Line 35 says "Author" and "Review" relate to the Council Roles "defined in
-  `METHODOLOGY.md`", but the Council Roles are defined in `COUNCIL.md` (lines 34-42);
-  `METHODOLOGY.md` only refers to them. Should line 35 point to `COUNCIL.md`? (Jefferson 0.1.0
-  (@dylrei) / Claude Opus 5.5 2026-12-11 11:32)
 
 ## Proposals
 
@@ -266,11 +264,21 @@ Except as configured above, you have Read Role on all files you are permitted to
   Release Branch `agent/0.2.0/rc` to `origin`, though `METHODOLOGY.md` has an Operator create `rc`
   branches and "Git Access" gives Jefferson no branch-creation grant. The rule applies again from
   here on. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:28)
+- Resolved by content update, as the Operator agreed in session. Below the table, step names now
+  match the branch names and correspond to the `METHODOLOGY.md` step headings, and the Release
+  Candidate step has no row because `make-release` and Enoch's merges do its work. Projects and
+  Releases get a row with Enoch as Author, which the Operator adds, since agents MUST NOT change
+  grants. (Q9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Resolved by content update, as the Operator agreed in session. "Approver" is an Operator role,
+  not a Council Role: the Operator whose codeowner approval of the step's PR Accepts the step's
+  documents; agents are never Approvers. The Operator fills the column with Operator Handles. (Q10,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Resolved by content update. Below the table, "Author" and "Review" now point to `COUNCIL.md`,
+  where the Council Roles are defined. (Q17, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:11)
+- Obsolete, as the Operator agreed in session. Hamilton is now the Design Choices Author, and the
+  Verification step has Review Role agents and, by design, no Author (P6). (Q15, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
 
 ## Future
-- **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,
-  and Validation (no agent listed). That fits Intent, but `METHODOLOGY.md` says Design Choices,
-  Verification, and Validation documents are created by a Council Agent (lines 226, 258, 266), and
-  that Verification work is primarily performed by agents (line 114). Should the table or
-  `METHODOLOGY.md` change, or does Author here mean something other than creating the document?
-  (See P1 in `COUNCIL.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:23)
+

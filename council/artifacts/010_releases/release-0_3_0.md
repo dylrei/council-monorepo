@@ -1,0 +1,76 @@
+---
+name: release-0_3_0
+tag: 0.3.0
+status: WIP
+description: >-
+  The working copy for Release 0.3.0, a minor Release of 1.0.0
+---
+
+# Release 0.3.0
+
+## Goals
+1. Run agent sessions in isolated devcontainers, check plan usage before starting Enoch, and 
+   write the UAT procedures, so later minor Releases validate under UAT Isolation
+2. Serve as a canary under AUTO's canary rules ("Development 'Canary' Context"), as a minor 
+   Release of 1.0.0
+
+## Included Work
+### AUTO
+ - "Devcontainer" (`T5`, `T6`, `T7`)
+ - "Usage Check", terminal path (`T8`, `T9`)
+ - The procedures in "UAT Isolation" (`T10`)
+ - "Validation Document Names"
+
+From Tranche B of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
+Its `agent/0.3.0/rc` stacks on `agent/1.0.0/plans`.
+
+Baseline assumption: 0.3.0 uses 1.0.0's Intent and Design Choices, and 0.2.0's where they decide 
+something 1.0.0's do not, referring to them and recording where it departs from them, starting 
+with the change to 0.2.0 AUTO D6's Validation `name` ("Validation Document Names").
+
+## Completion Criteria (Definition of "Done")
+ - An agent session runs in devcontainer 0 without permission prompts, behind the allowlist, with 
+   its own clone and credentials
+ - `make enoch` asks before starting above 95% of plan usage
+ - The UAT procedures are written
+ - 0.3.0's Validation document is `0_3_0-validation.md`, with `name: 0_3_0-validation` unquoted, 
+   and `make check` passes
+ - `T3`'s tag logging is checked by the UAT procedures: on a UAT-form branch 
+   (`agent/uat/<release-tag>/<name>`), `make complete-release` and `make-release` log the 
+   `git tag` command they would have run, and create no tag
+
+## Intent
+
+## Design Choices
+
+## Plans
+
+## Requirements
+
+## Implementation
+
+## Verification
+
+## Release Candidate
+
+## Validation
+Mode: User Acceptance Testing (`user-acceptance-testing`), under UAT Isolation. 0.3.0's Validation 
+is the first run of its own UAT procedures (`T10`), in devcontainer 0, and also checks `T3`'s tag 
+logging on a UAT-form branch.
+
+## Release Approval
+
+## Open Questions
+
+## Proposals
+
+## Discussion
+- Resolved by content update, as the Operator chose (a) in session. "Validation" now sets the mode 
+  to User Acceptance Testing under UAT Isolation: 0.3.0's Validation is the first run of its own 
+  UAT procedures (`T10`), in devcontainer 0, and also checks `T3`'s tag logging. (Q1, @dylrei :: 
+  Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:55)
+- Adopted. "Completion Criteria" now says the UAT procedures check `T3`'s tag logging: on a 
+  UAT-form branch, `make complete-release` and `make-release` log the `git tag` command they would 
+  have run and create no tag. (P1, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:55)
+
+## Future

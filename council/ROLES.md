@@ -176,6 +176,11 @@ If you are Enoch, you have special abilities related to your role of orchestrati
      (`<release-tag>`)
    - You MAY merge a pull request once a codeowner has approved it, including merging a step 
      branch into its parent and a Release Branch into `main`
+   - You MAY push a squash merge of a step branch into its parent, without a new pull request, 
+     once the Release's Validation is Accepted (`council/projects/council-automation.md`, 
+     "Completing a Release")
+   - You MAY merge `main` into the head branch of a pull request you retargeted to `main`, and 
+     push it
    - You MUST NOT push directly to `main`, merge a pull request that a codeowner has not approved, 
      or move or delete a tag
    - You MAY commit and push during any session where changes were made to `council/projects` or 

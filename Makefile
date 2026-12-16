@@ -25,7 +25,7 @@ test-gha:
 
 complete-release:
 	@test -n "$(TAG)" || { echo "usage: make complete-release TAG=<release-tag>" >&2; exit 2; }
-	uv run python -m council_monorepo.complete_release $(TAG)
+	uv run python -m council_monorepo.complete_release $(TAG)$(if $(WORKTREE), --worktree $(WORKTREE))
 
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 
@@ -45,4 +45,4 @@ jefferson:
 ENOCH_PROFILE := council/repos/council/agents/enoch/PROFILE.md
 
 enoch:
-	claude --name enoch --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name enoch --settings .claude/enoch-settings.json --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"

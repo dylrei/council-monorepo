@@ -77,6 +77,17 @@ should leverage that in our assessment work.
   ```
   Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
   (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
+- **P6** Fix the branch command in `start-step` step 2. As written, `git switch -c --no-track 
+  agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>` fails with "fatal: only one 
+  reference expected", because `-c` takes the next argument, `--no-track`, as the new branch's 
+  name. Rosalind hit this starting `agent/0.2.0/validation` and created the branch with the 
+  options swapped. Proposed change to `council/repos/council/agent-skills/start-step/SKILL.md`, 
+  "Steps", step 2:
+  ```markdown
+  2. `git switch --no-track -c agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
+     (`--no-track`, so that no upstream tracking is written to `.git/config`)
+  ```
+  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

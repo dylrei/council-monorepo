@@ -40,6 +40,16 @@ in a separate worktree of `agent/0.1.0/rc`. The step produced AUTO P57 (every Re
 document per Project and step, which MAY refer to an earlier or enclosing Release's).
 
 ## Design Choices
+Accepted: `030_design_choices/0_2_0-AUTO.md` (PR #16), which refers to 1.0.0's Design Choices 
+(`030_design_choices/1_0_0-AUTO.md`): D2, D17, D18, and D24 apply as they are, D1 is replaced by 
+AUTO P57, and the rest belong to later Tranches. New decisions for completing a real Release 
+from another Release's tooling: the completion check accepts `ACTIVE`, 0.1.0's pre-P8 name for 
+`WIP` (D1); the worktree sits at `.worktrees/` and, until AUTO P62 is settled, the Operator 
+creates and removes it at Enoch's request (D2); step branches are squash-merged up only after 
+Validation is Accepted, without new PRs (D3); `main` is merged into each retargeted PR's head 
+(D4); `WORKTREE` makes the worktree the completion's root and must belong to this repository 
+(D5); the new templates use the underscored release tag in `name` (D6). The step produced AUTO 
+P58-P62; P62 is tabled for a later Release.
 
 ## Plans
 

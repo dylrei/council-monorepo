@@ -204,8 +204,8 @@ No CLI command or API reports it to a script before launch. So:
    response refreshes the cache, and a session that hits its limit stops with a usage-limit error
  - The cache is only as fresh as the last session's statusline update; check whether headless 
    (`claude -p`) sessions update it
- - For now, only Enoch is started through the launcher, by `make enoch` and by Dispatch; other 
-   `make <agent>` commands do not use it
+ - From a terminal, only `make enoch` uses the launcher; other `make <agent>` commands do not. 
+   Dispatch starts every session through the launcher, whatever the agent
 
 ### Listener and Dispatch
 Update the "Listener" to make it robust and long-running, receiving events from Slack and 
@@ -345,14 +345,23 @@ end:
 
 ### Approving a Step
 (Moved from the METHOD project, where it was "Process for Approving a Step".) Step approval is 
-codeowner approval of the step's PR, watched by the step's Author (`commit-and-push`), with 
-questions and proposals answered in PR comments ("GitHub Interaction Support"). Approval drives 
-the next step without the Operator starting it:
- - When a step's PR is approved, the step's Author sets its documents to `WIP`
+codeowner approval of the step's PR, with questions and proposals answered in PR comments. The 
+Listener's GitHub adapter ("GitHub Interaction Support") turns the approval into an Event, and 
+Dispatch starts two sessions in order: the step's Author (or, in a step with no Author Role, such 
+as Verification, the agent that opened the step's PR), which sets the step's documents to `WIP` 
+and pushes; then Enoch, which creates the next step's branch and Tasks. Enoch MUST NOT start if 
+the first session fails. Agents MUST NOT watch a PR from inside a session. Approval drives the 
+next step without the Operator starting it:
+ - When a step's PR is approved, the step's Author (or, in a step with no Author Role, the agent 
+   that opened the step's PR) sets the step's documents to `WIP`
  - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers. The 
    Author's Task includes creating the step's documents from the step's template (one per Project 
    per Release for Intent, then one per Accepted document of the previous step), with the 
    frontmatter filled in from the Project's `code` and the `<release-tag>`
+ - As a change for Jefferson: in the same change that turns on the Listener's approval Events, 
+   remove `commit-and-push` "Watching for Approval", including its check of the open PR at the 
+   start of a session, so that only one mechanism acts on an approval. Until then, the in-session 
+   watch stays
 
 ### UAT Isolation
 A UAT run in this repo is designed to be thrown away:
@@ -394,20 +403,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P48** From Design Choices 1.0.0 AUTO D9: approvals are seen by the Listener, not by a 
-  background watch inside a session. A PR approval Event makes Dispatch start the step's Author 
-  (to set the step's documents to `WIP` and push), then Enoch (to create the next step's branch 
-  and Tasks), and agents do not watch PRs from inside a session. Change "Approving a Step" from 
-  "watched by the step's Author (`commit-and-push`)" to "seen by the Listener's GitHub adapter 
-  ('GitHub Interaction Support'), which has Dispatch start the step's Author and then Enoch". 
-  Remove "Watching for Approval" from `commit-and-push`, as a change for Jefferson, once the 
-  Listener's approval Events are built. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:19)
-- **P49** From Design Choices 1.0.0 AUTO D10: every session Dispatch starts, whatever the agent, 
-  goes through the launcher's Usage Check. Change the last bullet of "Usage Check" to: "From a 
-  terminal, only `make enoch` uses the launcher; other `make <agent>` commands do not. Dispatch 
-  starts every session through the launcher, whatever the agent." This settles the conflict with 
-  "GitHub Interaction Support", which already says sessions started by Dispatch go through the 
-  usage check. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:19)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -653,6 +648,20 @@ A UAT run in this repo is designed to be thrown away:
 - Adopted; applied by the Operator. "Enoch Roles" in `council/ROLES.md` now gives Enoch the Author
   Role on `council/artifacts/010_releases/**`, so Enoch can make a Release's working copy as "Build
   Workflow" describes. (P47, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:56)
+- Adopted. The last bullet of "Usage Check" now says that from a terminal only `make enoch` uses
+  the launcher, and that Dispatch starts every session through it, whatever the agent, as
+  "GitHub Interaction Support" and Design Choices 1.0.0 AUTO D10 say. (P49, @dylrei :: Enoch 0.1.0
+  / Claude Opus 5.5 2026-12-15 23:44)
+- Superseded by P50, which revised it to cover steps with no Author Role, keep D9's rule that
+  Enoch does not start if the first session fails, and remove the in-session watch in the same
+  change that turns on approval Events. (P48, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15
+  23:45)
+- Adopted. "Approving a Step" now says the Listener's GitHub adapter turns a PR approval into an
+  Event, and Dispatch starts the step's Author (or, with no Author Role, the agent that opened the
+  PR) to set `WIP`, then Enoch, which does not start if the first session fails; agents do not
+  watch PRs from inside a session. A new bullet has Jefferson remove `commit-and-push` "Watching
+  for Approval" in the same change that turns on approval Events. (P50, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-15 23:45)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

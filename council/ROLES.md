@@ -113,6 +113,20 @@ the Task's `branch` (`council/projects/council-automation.md`, "Agent Tasking").
 only the Read Role on every changed file MUST NOT commit, push, or open a pull request. Agents 
 MUST NOT push to `main`.
 
+### UAT Branches                                                                                                     
+A UAT run (`council/projects/council-automation.md`, "UAT Isolation") uses branches of the form                      
+`agent/uat/<release-tag>/<name>`, the UAT form of `agent/<release-tag>/<name>`. Every rule in                        
+this file for a branch in the usual form, including how the step and the Release are determined                      
+("Step-Specific Files") and which agents may create and push it, applies equally to its UAT form,                    
+with these exceptions:
+ - `agent/uat/<version>/main` stands in for `main`: merges that would go to `main` go to it 
+   instead, and agents MUST NOT push directly to it                                                                  
+- Agents MUST NOT create or push any tag during a UAT run, including release-candidate and 
+  release tags; where a skill or make target would tag, the agent logs the `git tag` command 
+  instead
+- Enoch MAY delete `agent/uat/...` branches during UAT cleanup. Agents MUST NOT delete any other 
+  branch
+
 ## Special Roles
 Two Council Agents have special roles: Jefferson and Enoch.
 
@@ -155,6 +169,8 @@ If you are Enoch, you have special abilities related to your role of orchestrati
      branch into its parent and a Release Branch into `main`
    - You MUST NOT push directly to `main`, merge a pull request that a codeowner has not approved, 
      or move or delete a tag
+   - You MAY commit and push during any session where changes were made to `council/projects` or 
+     `council/releases`
 
 ### Default Agent
 If you have not already been assigned an Agent Role, you are Jefferson.

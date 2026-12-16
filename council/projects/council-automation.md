@@ -157,6 +157,16 @@ Support interactions via GitHub by:
    - When Author has completed the work described by a Task and there are no Open Questions or 
      Proposals, author sets Task `status` COMPLETED.
    - Once a Task has been set to COMPLETED, no agent may modify it.
+ - First test case: `council/repos/council/METHODOLOGY.md` still names a major release's minor 
+   Releases X.Y.0 ("Plans and Schedules", "Release"), where "Major Release Decomposition" now says 
+   (X-1).Y.0. Enoch, as `owner`, creates a Task for Jefferson (`author`), who holds the Author 
+   Role on `METHODOLOGY.md`, to make that change. Its `branch` is the `implementation` branch of 
+   the minor Release that builds Agent Tasking, which already exists, so Jefferson commits and 
+   pushes without creating a branch. The Task exercises creating a Task on the Release Branch, 
+   discovery, the DRAFT -> REVIEW -> WIP -> COMPLETED workflow, the rename to `JEF-T<serial>` and 
+   the move to `branch`, and an author who has no step role and relies on a standing grant (a 
+   Task grants none). Until then, `METHODOLOGY.md` and AUTO disagree on minor-Release numbering; 
+   Release 1.0.0 tolerates this, and AUTO applies
 
 ### Enoch
 Enoch is the agent that conducts work orchestration. Enoch's primary responsibilities are:
@@ -268,8 +278,9 @@ GitHub ("GitHub Interaction Support").
 
 ### Major Release Decomposition
 When a Release document exists for a "major" release (X.0.0), we can perform Intent and Design 
-Choice steps for the whole release, but Plans should decompose that work into "minor" (X.Y.0) 
-Releases to be built and released in sequence.
+Choice steps for the whole release, but Plans should decompose that work into "minor" Releases, 
+tagged (X-1).Y.0 and continuing from the highest (X-1).Y.0 tag already used (e.g. 1.0.0 
+decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
  - Enoch proposes a Release document in `council/releases/` for each minor Release, and creates 
    them at an Operator's request
  - Each minor Release runs every step. In Intent and Design Choices it incorporates the major 
@@ -334,6 +345,30 @@ the next step without the Operator starting it:
    Author's Task includes creating the step's documents from the step's template (one per Project 
    per Release for Intent, then one per Accepted document of the previous step), with the 
    frontmatter filled in from the Project's `code` and the `<release-tag>`
+
+### UAT Isolation
+A UAT run in this repo is designed to be thrown away:
+ - Everything that would merge to `main` merges into a branch `agent/uat/<version>/main` instead, 
+   where `<version>` is the tag of the Release whose UAT it is, so merging is tested without 
+   touching `main`
+ - Every branch the UAT creates is named `agent/uat/<release-tag>/<name>`, the UAT form of 
+   `agent/<release-tag>/<name>` (e.g. `agent/uat/998.1.0/intent`), so it can't collide with a real 
+   Release's branches, and `<release-tag>` stays the Release's own tag
+ - The UAT's trivial release uses a reserved tag no real Release will use: major release 
+   999.0.0, decomposed into minor Releases 998.1.0, 998.2.0, ... (per "Major Release 
+   Decomposition"). Its documents (e.g. `council/releases/release-998_1_0.md`, 
+   `council/artifacts/020_intent/998_1_0-<code>.md`) and branches (e.g. 
+   `agent/uat/998.1.0/intent`) then never share a name with a real Release's. Every UAT reuses 
+   these tags, since cleanup deletes everything the previous UAT left
+ - The UAT never tags the repo. Its records note each point where a release would be tagged and 
+   log the `git tag` command that would have run, without running it. `make complete-release` 
+   (which tags today) and the `make-release` skill need a way to do this
+ - Cleanup deletes `agent/uat/<version>/main` and every other `agent/uat/...` branch the UAT 
+   created
+ - `council/ROLES.md` needs one rule, which the Operator applies: `agent/uat/<release-tag>/<name>` 
+   is the UAT form of `agent/<release-tag>/<name>`, and every rule for that form applies to it, 
+   except that agents MUST NOT create or push tags on it and Enoch MAY delete these branches at 
+   UAT cleanup
 
 ## Features In Progress
 
@@ -542,6 +577,32 @@ the next step without the Operator starting it:
 - Adopted. "Approving a Step" now has the next step's Author's Task include creating the step's
   documents from its template, with the frontmatter filled in. (P34, @dylrei :: Jefferson 0.1.0 /
   Claude Opus 5.5 2026-12-15 16:25)
+- Adopted. "UAT Isolation" is now under "Features Needed": a UAT merges into `uat-<version>` 
+  instead of `main`, never tags the repo but logs the `git tag` commands it would have run, and 
+  deletes its branches at cleanup; the Operator applies the branch grants it needs. (P36, @dylrei 
+  :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:34)
+- Adopted. "Major Release Decomposition" now says a major release X.0.0 decomposes into minor 
+  Releases tagged (X-1).Y.0, continuing from the highest such tag already used (e.g. 1.0.0 into 
+  0.2.0, 0.3.0, ...). (P35, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:36)
+- Adopted. "UAT Isolation" now says every branch a UAT creates takes a `uat-` prefix on its 
+  usual name (e.g. `uat-agent/0.2.0/intent`), so it can't collide with a real Release's branches. 
+  (P37, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:39)
+- Resolved by the Operator in session: the UAT's merge target follows the branch form, as 
+  `agent/uat/<version>/main`. Wording is P38. (Q18, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 
+  2026-12-15 17:44)
+- Adopted. "UAT Isolation" now uses one branch form: the merge target is 
+  `agent/uat/<version>/main`, every UAT branch is `agent/uat/<release-tag>/<name>`, cleanup 
+  deletes them all, and `council/ROLES.md` needs one rule (applied by the Operator) treating that 
+  form like `agent/<release-tag>/<name>`, except no tags and Enoch may delete them at cleanup. 
+  (P38, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:45)
+- Adopted. "UAT Isolation" now reserves tag 999.0.0 for the UAT's trivial major release, with 
+  minor Releases 998.1.0, 998.2.0, ..., so its documents and branches never share a name with a 
+  real Release's; every UAT reuses these tags. (P39, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:51)
+- Adopted. "Agent Tasking" now names its first test case: a Task from Enoch to Jefferson to 
+  change `METHODOLOGY.md`'s minor-Release numbering to (X-1).Y.0, on the `implementation` branch 
+  of the minor Release that builds Agent Tasking. `council/releases/release-1_0_0.md` now says 
+  the discrepancy is tolerated during 1.0.0 and AUTO applies. (P40, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:57)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

@@ -63,6 +63,18 @@ and `WORKTREE` as the completion's root (`T5`), done one after another. Tranche 
 the first use of `WORKTREE` and the skill is on the real `agent/0.1.0/rc`.
 
 ## Requirements
+Accepted: `050_requirements/0_2_0-AUTO.md` (PR #18). Nineteen requirements, each verified by an 
+automated test written in this step under `src/council_monorepo/tests/auto/` and marked 
+`xfail(strict=True)` until Implementation: the Verification and Validation templates and their 
+underscored `name` (R1-R3); `step-documents-active` passing `WIP` or `ACTIVE` (R4-R5); archiving 
+step documents to `council/releases/released/<release-tag>/`, with a new `archive-absent` check 
+and a restore that removes the archive's directories (R6-R9); `on-rc-branch` accepting the UAT 
+form, where the completion prints `would run: git tag ...` instead of tagging (R10-R13); 
+`WORKTREE` passed as `--worktree <path>`, making the worktree the completion's root, with a new 
+`worktree-of-this-repository` check and no worktree created or removed (R14-R17); and the 
+`completing-a-release` skill and its entry in Enoch's `PROFILE.md`, verified by their text 
+(R18-R19). The procedure itself is shown by 0.2.0's Validation. The three METHOD tests that read 
+step documents now read them from the archive path when it exists.
 
 ## Implementation
 

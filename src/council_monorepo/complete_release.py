@@ -26,6 +26,7 @@ STEP_FOLDERS = (
     "100_validation",
 )
 RELEASED = Path("council/releases/released")
+UAT_FORM = re.compile(r"agent/uat/[^/]+/[^/]+")
 
 
 class CompletionError(Exception):
@@ -78,6 +79,22 @@ class Release:
         return f"agent/{self.tag}/rc"
 
     @property
+    def uat_rc_branch(self) -> str:
+        """The UAT form of the Release Branch (`council/ROLES.md`, "UAT Branches")."""
+        return f"agent/uat/{self.tag}/rc"
+
+    def current_branch(self) -> str:
+        return git(self.root, "branch", "--show-current").stdout.strip()
+
+    def on_uat_branch(self) -> bool:
+        """Whether the branch at the completion's root is in the UAT form (AUTO R11)."""
+        return UAT_FORM.fullmatch(self.current_branch()) is not None
+
+    @property
+    def tag_command(self) -> list[str]:
+        return ["tag", "-a", self.tag, "-m", f"Release {self.tag}"]
+
+    @property
     def archive(self) -> Path:
         return RELEASED / self.tag
 
@@ -111,9 +128,12 @@ def check_working_tree_clean(release: Release) -> str | None:
 
 
 def check_on_rc_branch(release: Release) -> str | None:
-    branch = git(release.root, "branch", "--show-current").stdout.strip()
-    if branch != release.rc_branch:
-        return f"the current branch is {branch or '(detached HEAD)'!r}, not {release.rc_branch!r}"
+    branch = release.current_branch()
+    if branch not in (release.rc_branch, release.uat_rc_branch):
+        return (
+            f"the current branch is {branch or '(detached HEAD)'!r}, "
+            f"not {release.rc_branch!r} or {release.uat_rc_branch!r}"
+        )
     return None
 
 
@@ -215,12 +235,14 @@ def run_git(root: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def complete(release: Release) -> None:
-    """Set the statuses, write back the plan, commit once, and tag; or restore and raise.
+def complete(release: Release) -> bool:
+    """Set the statuses, archive, write back the plan, commit once, and tag; or restore and raise.
 
-    Nothing is pushed and no remote is contacted (METHOD R11).
+    On a UAT-form branch the tag is not created (AUTO R11). Returns whether it tagged. Nothing is
+    pushed and no remote is contacted (METHOD R11).
     """
     root = release.root
+    tagging = not release.on_uat_branch()
     working_copy_text = (root / release.working_copy).read_text()
     released = with_status(working_copy_text, "RELEASED")
     changes: dict[Path, str] = {release.working_copy: released, release.plan: released}
@@ -248,7 +270,8 @@ def complete(release: Release) -> None:
             run_git(root, "mv", "--", str(path), str(archived))
             moved.append(archived)
         run_git(root, "commit", "-q", "-m", f"Complete Release {release.tag}")
-        run_git(root, "tag", "-a", release.tag, "-m", f"Release {release.tag}")
+        if tagging:
+            run_git(root, *release.tag_command)
     except (
         BaseException
     ) as error:  # including Ctrl-C: never leave the repository half-changed
@@ -260,6 +283,7 @@ def complete(release: Release) -> None:
         if isinstance(error, CompletionError) or not isinstance(error, Exception):
             raise
         raise CompletionError(f"{type(error).__name__}: {error}") from error
+    return tagging
 
 
 def restore(
@@ -322,11 +346,18 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        complete(release)
+        tagged = complete(release)
     except CompletionError as error:
         print(f"completion failed: {error}", file=sys.stderr)
         return 2
-    print(f"Completed Release {release.tag}: committed and tagged {release.tag}.")
+    if tagged:
+        print(f"Completed Release {release.tag}: committed and tagged {release.tag}.")
+    else:
+        print(f'would run: git tag -a {release.tag} -m "Release {release.tag}"')
+        print(
+            f"Completed Release {release.tag}: committed; not tagged on the UAT-form "
+            f"branch {release.current_branch()!r}."
+        )
     return 0
 
 

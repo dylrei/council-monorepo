@@ -18,8 +18,6 @@ from council_monorepo.tests.method.release_repo import (
     WORKING_COPY,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T4 not implemented")
-
 UAT_RC = f"agent/uat/{TAG}/rc"
 WOULD_RUN = f'would run: git tag -a {TAG} -m "Release {TAG}"'
 MAKE_RELEASE = ROOT / "council/repos/council/agent-skills/make-release/SKILL.md"
@@ -90,6 +88,10 @@ def test_r12_only_the_branch_form_decides_whether_it_tags(tmp_path):
     assert WOULD_RUN not in usual_result.stdout
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="AUTO R13: make-release is outside the Implementation grant (Q1)",
+)
 def test_r13_make_release_logs_instead_of_tagging_on_the_uat_form():
     text = MAKE_RELEASE.read_text()
     start = text.index("\n## Tagging the Release Candidate\n")

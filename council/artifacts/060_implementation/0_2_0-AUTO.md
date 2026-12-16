@@ -35,6 +35,8 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 - T2: complete (commits 6ae99f9..this commit, tests: make test → exit 0 — 142 passed, 20 xfailed)
 - T3: Ruling: `test_r6_step_documents_are_moved_to_the_archive` checks each move with `git diff -M`, but the fixture's seven step documents are identical, and git's rename detection keeps at most four candidate sources per destination, so three correct `git mv` moves show as delete and add — the test now gives each step document a distinct body line before the completion, and its assertions are unchanged; R6's behaviour is settled by the Requirements, only the test's way of seeing it changed — cost if wrong: a Requirements-step test was edited in Implementation, and Rosalind may want it written another way.
 - T3: complete (commits 0b7619e..this commit, tests: make test → exit 0 — 146 passed, 16 xfailed)
+- T4: Ruling: `test_t4_uat.py` had one module-level `xfail` marker over R10-R13, and R13 (`make-release`) is outside this step's grant (Q1) — the marker now applies to `test_r13` alone, so R10-R12 run — cost if wrong: none to behaviour; no assertion changed.
+- T4: complete for R10-R12 (commits 7f16552..this commit, tests: make test → exit 0 — 149 passed, 13 xfailed). R13 waits on Q1.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -48,9 +50,9 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R7 | `test_r7_the_archive_is_part_of_the_one_commit` | yes | — |
 | R8 | `test_r8_an_existing_archive_path_fails_the_checks` | yes | — |
 | R9 | `test_r9_failure_after_checks_restores_the_moves_and_removes_the_archive` | yes | — |
-| R10 | `test_r10_on_rc_branch_accepts_the_uat_form_and_tag_absent_still_runs` | no | — |
-| R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | no | — |
-| R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | no | — |
+| R10 | `test_r10_on_rc_branch_accepts_the_uat_form_and_tag_absent_still_runs` | yes | — |
+| R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | yes | — |
+| R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | yes | — |
 | R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | no (Q1) | — |
 | R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | no (Q1) | — |
 | R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | no | — |

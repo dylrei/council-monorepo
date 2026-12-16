@@ -45,4 +45,4 @@ jefferson:
 ENOCH_PROFILE := council/repos/council/agents/enoch/PROFILE.md
 
 enoch:
-	claude --name enoch --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name enoch --settings .claude/enoch-settings.json --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"

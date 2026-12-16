@@ -333,8 +333,10 @@ Define templates for the Verification and Validation documents
 (`council/artifacts/090_verification/.template.md` and 
 `council/artifacts/100_validation/.template.md`), following the existing step templates (Intent 
 through Implementation):
- - `name: <release-tag>-<project-code>`, `project: <project-code>`, and `release: <release-tag>` in 
-   the frontmatter (Validation, being one document per Release, without `project`)
+ - `name: <release-tag-with-underscores>-<project-code>` (matching the file name, e.g. 
+   `0_1_0-INFRA`), `project: <project-code>`, and `release: <release-tag>` in the frontmatter 
+   (Validation, being one document per Release, without `project`, and named 
+   `<release-tag-with-underscores>`, e.g. `0_1_0`)
  - The project and release in the title
  - The sections the `verify-design-choices` and `user-acceptance-testing` skills write, then the 
    Annotation Sections
@@ -344,20 +346,30 @@ through Implementation):
 (Moved from the METHOD project, where it was "Process for Completing a Release".) Release 0.1.0 
 built `make complete-release` and the `release-approval` skill. Enoch completes a Release end to 
 end:
- - After Validation is Accepted, merge the step branches up the stack to the Release Branch
+ - Only after Validation is Accepted, merge each step branch into its parent with a squash merge 
+   (`git merge --squash`, then one commit), from `validation` up to the Release Branch, pushing 
+   each parent, without opening new PRs, since each step is already Accepted
  - Obtain the Operator's approval in Slack with the `release-approval` skill
  - Run `make complete-release`, which also archives the step documents ("Archive a Release's Step 
    Documents")
  - Push the Release Branch and its tag, and merge the Release Branch into `main` once a codeowner 
    approves
  - Once the Release Branch is merged, retarget every open PR whose base was that Release Branch 
-   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed
+   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed. 
+   Then merge `main` into each retargeted PR's head branch, resolving conflicts on the completed 
+   Release's archived step documents in `main`'s favor, and push it
  - `make complete-release` can take the path of a worktree of the Release Branch it completes (e.g. 
    `make complete-release TAG=0.1.0 WORKTREE=<path>`): it runs its checks and actions there and 
    leaves the commit and tag on that Release Branch, and only the tool's code comes from the 
-   current checkout. Without the option, it works on the current checkout. This lets a newer 
+   current checkout. The worktree is the completion's repository root for every check and action, 
+   and a further check requires it to be a worktree of the same repository, so the tag lands in 
+   the shared refs. Without the option, it works on the current checkout. This lets a newer 
    Release's tooling complete an older Release Branch (e.g. 0.2.0's tooling completing 0.1.0) 
    without merging the newer Release's code into the older one's tag
+ - The worktree sits at a git-ignored path (`.worktrees/`). Enoch's sandbox blocks `git worktree 
+   add` and `git worktree remove`, so Enoch prompts the Operator to create the worktree before 
+   completing and to remove it after pushing, until a later Release settles how Enoch can run 
+   them (P62, in Future)
  - Completing Release 0.1.0 this way would be its first use
 
 ### Approving a Step
@@ -721,6 +733,41 @@ A UAT run in this repo is designed to be thrown away:
   now says that a major release's documents being used "as they are" means the minor Release's
   own documents refer to them, and its closing note points to the `METHODOLOGY.md` rule. (P57,
   @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
+- Adopted. "Completing a Release" now says the skill creates the worktree at a git-ignored path
+  and removes it after pushing, and that Enoch's sessions allow writes to `.git/worktrees`. The
+  sandbox setting itself is not yet changed: Enoch holds no role on the files that set it. (P58,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted, for the Operator to apply: "Enoch Roles" in `council/ROLES.md` is to say Enoch MAY push
+  a squash merge of an Accepted step branch into its parent without a new PR (Release 0.2.0 D3),
+  and a merge of `main` into a retargeted PR's head (D4). Agents MUST NOT change grants. (P59,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted. "Verification and Validation Templates" now gives `name` as the underscored release tag
+  and project code, matching the file name (e.g. `0_1_0-INFRA`; `0_1_0` for Validation). The same
+  change to the templates in `020_intent/` through `060_implementation/` is not yet made: Enoch
+  holds no role on those folders. (P60, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 01:36)
+- Adopted. "Completing a Release" now says, from Release 0.2.0's Design Choices: step branches are
+  squash-merged up only after Validation is Accepted, without new PRs (D3); after retargeting,
+  Enoch merges `main` into each retargeted PR's head, resolving the archived documents in
+  `main`'s favor (D4); and with `WORKTREE`, the worktree is the root for every check and action
+  and must belong to the same repository (D5). (P61, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 01:36)
+- Applied by the Operator. "Enoch Roles" in `council/ROLES.md` now says Enoch MAY push a squash
+  merge of a step branch into its parent without a new pull request once the Release's
+  Validation is Accepted, and MAY merge `main` into the head of a pull request it retargeted to
+  `main` and push it. P59 is fully applied. (P59, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 02:10)
+- Applied by the Operator. The templates in `020_intent/` through `060_implementation/` now give
+  `name` as `<release-tag-with-underscores>-<project-code>`, matching the file name. P60 is fully
+  applied. (P60, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:14)
+
+- Tabled by the Operator in session for a future Release: P62 (Enoch creates and removes the
+  completion worktree with `EnterWorktree` and `ExitWorktree`, backed by `WorktreeCreate` and
+  `WorktreeRemove` hooks), with Q19-Q21, moved to Future. Until then, "Completing a Release" has
+  Enoch prompt the Operator to create and remove the worktree, since Enoch's sandbox blocks `git
+  worktree add` and `git worktree remove`. (P62, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-16 02:20)
+- Tabled with P62 by the Operator in session. (Q19, Q20, Q21, @dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-16 02:20)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task
@@ -730,3 +777,32 @@ A UAT run in this repo is designed to be thrown away:
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs
   (credentials, branch, which agents run there). (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 16:00)
+- **Q19** [UPSTREAM] P62 relies on `WorktreeCreate` and `WorktreeRemove` hooks replacing 
+  `EnterWorktree`'s default git behavior inside a git repository. The tool's own description 
+  mentions the hooks only outside a git repository. Do the hooks take over inside this 
+  repository? (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)
+- **Q20** [UPSTREAM] Do the P62 hooks run outside the session's sandbox? If not, their `git 
+  worktree add` and `git worktree remove` meet the same block on `.git/worktrees` that stopped 
+  Enoch's `git worktree add`. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)
+- **Q21** [UPSTREAM] After `EnterWorktree` moves the session into the completion worktree, can 
+  Enoch still run `make complete-release` from the main checkout, so that the newer Release's 
+  tooling runs (D5)? If not, the worktree's older tooling would run. (Enoch 0.1.0 / Claude Opus 
+  5.5 2026-12-16 02:04)
+- **P62** In "Completing a Release", Enoch creates and removes the completion worktree with 
+  Claude Code's `EnterWorktree` and `ExitWorktree` tools, since the sandbox keeps `.git/worktrees` 
+  read-only except for worktrees a session creates with `EnterWorktree`, and the P58 `allowWrite` 
+  entry does not lift that (a `git worktree add` in an Enoch session failed with "Operation not 
+  permitted"). Hooks in `.claude/enoch-settings.json` replace the tools' default git behavior:
+   - `WorktreeCreate` maps the worktree name to a Release Branch (e.g. `0.1.0-rc` to 
+     `agent/0.1.0/rc`), runs `git worktree add .claude/worktrees/<name> agent/<tag>/rc`, and 
+     returns the path; it refuses any name that does not map to an existing `agent/<tag>/rc`, so 
+     no branch is created
+   - `WorktreeRemove` runs `git worktree remove <path>` without `--force`, so it refuses a 
+     worktree with uncommitted changes
+   - The git-ignored path becomes `.claude/worktrees/` in place of `.worktrees/`, and the 
+     `allowWrite: ["../.git/worktrees"]` entry is removed
+   - The P58 text in "Completing a Release" changes: Enoch enters the worktree with 
+     `EnterWorktree`, runs `make complete-release TAG=<tag> WORKTREE=<path>` from the main 
+     checkout, and leaves with `ExitWorktree` `remove` after pushing
+   - No grant changes, since the hooks only check out existing branches
+  Q19-Q21 are to be answered before adoption. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 02:04)

@@ -43,13 +43,16 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 - T5: complete for R15-R17 and R14's Python side (commits ca8f35b..this commit, tests: make test → exit 0 — 154 passed, 8 xfailed). R14's `Makefile` line waits on Q1.
 - T4: R13 complete (commits 349b868..7d21cb4, tests: make test → exit 0 — 158 passed, 5 xfailed). Jefferson wrote the `make-release` text and removed the `test_r13` marker (Q1). T4 is complete.
 - T6: complete (commits 349b868..7d21cb4, tests: make test → exit 0 — 158 passed, 5 xfailed). Jefferson wrote `completing-a-release` and Enoch's `PROFILE.md` entry and removed the module marker in `test_t6_skill.py` (Q1).
+- T1: complete (commits 845f27c..this commit, tests: make test → exit 0 — 163 passed). The Operator made both templates (Q1); Hamilton removed the module-level marker in `test_t1_templates.py`.
+- T1: Ruling: the Validation template quotes its `name` (`"<release-tag-with-underscores>"`), because filled in, `name: 9_8_7` reads in YAML as the integer 987 and R3's `name` equals the file name fails — R2's assertion on the unfilled `name` is unchanged — cost if wrong: none; a quoted YAML string is the same value.
+- T5: R14 complete (commits 845f27c..this commit, tests: make test → exit 0 — 163 passed). The Operator added the `Makefile` `WORKTREE` line (Q1); Hamilton removed the `test_r14` marker. T5 is complete.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
-| R1 | `test_r1_verification_template` | no (Q1) | — |
-| R2 | `test_r2_validation_template` | no (Q1) | — |
-| R3 | `test_r3_filled_in_copies_pass_the_frontmatter_validation` | no (Q1) | — |
+| R1 | `test_r1_verification_template` | yes | — |
+| R2 | `test_r2_validation_template` | yes | — |
+| R3 | `test_r3_filled_in_copies_pass_the_frontmatter_validation` | yes | — |
 | R4 | `test_r4_wip_and_active_pass_and_other_statuses_fail` | yes | — |
 | R5 | `test_r5_wip_and_active_are_both_completed` | yes | — |
 | R6 | `test_r6_step_documents_are_moved_to_the_archive` | yes | — |
@@ -60,7 +63,7 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | yes | — |
 | R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | yes | — |
 | R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | yes | — |
-| R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | no (Q1) | — |
+| R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | yes | — |
 | R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | yes | — |
 | R16 | `test_r16_the_worktree_must_belong_to_this_repository`, `test_r16_the_checkouts_main_worktree_passes` | yes | — |
 | R17 | `test_r17_no_worktree_is_created_or_removed` | yes | — |
@@ -93,6 +96,7 @@ Fresh reviewer (Claude Opus 5.5, general-purpose subagent, read-only) on the who
 - Final: Ruling: `commit.gpgsign` or `tag.gpgSign` prompts in the user's git config (reviewer: declined to judge) — outside the spec; a failed signature is a failed action, which the restore handles — cost if wrong: a signing prompt stalls the completion until answered.
 - Final: Ruling: a second Ctrl-C during `restore()` stops it partway (reviewer: declined to judge) — outside the spec, and the restore is a few quick git calls — cost if wrong: a half-restored repository repaired by hand.
 - Final: Ruling: `--worktree` naming the current checkout passes and changes it (reviewer: declined to judge) — R16 says the checkout's own main worktree passes — cost if wrong: none beyond running without `--worktree`.
+- T1: Ruling: the Validation template quotes its `name` (`"<release-tag-with-underscores>"`), because filled in, `name: 9_8_7` reads in YAML as the integer 987 and R3's `name` equals the file name fails — R2's assertion on the unfilled `name` is unchanged — cost if wrong: none; a quoted YAML string is the same value.
 
 ### Deferred minors
 - An interrupted `git mv` can leave its archive file behind (reported as "repair by hand").

@@ -9,8 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
-
 from council_monorepo.tests.auto.completion import (
     ARCHIVES,
     failed_names,
@@ -56,10 +54,6 @@ def worktrees(repo: ReleaseRepo) -> str:
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AUTO R14: the Makefile is outside the Implementation grant (Q1)",
-)
 def test_r14_make_passes_worktree_and_a_relative_path_is_resolved(tmp_path):
     setup = with_worktree(tmp_path)
 

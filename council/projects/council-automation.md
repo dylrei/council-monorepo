@@ -424,6 +424,15 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P57** The 1.0.0 documents still say minor Releases use them "as they are", which conflicts 
+  with P56 ("Major Release Decomposition": each minor Release MUST have its own Intent, Design 
+  Choices, and Plans documents). The places are the Intent's "One Intent for the major release" 
+  bullet (`020_intent/1_0_0-AUTO.md`), Design Choices D1 (`030_design_choices/1_0_0-AUTO.md`), and 
+  the Plans "Context" (`040_plans/1_0_0-AUTO.md`). Those documents are WIP, so no agent edits 
+  them. Proposed: "Major Release Decomposition" says that when a major release's Accepted 
+  documents conflict with this section, this section governs, and each minor Release's documents 
+  say so. Raised while writing the 0.2.0 Intent (Q6 there). (Hamilton 0.1.0 / Claude Opus 5.5 
+  2026-12-16 01:03)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

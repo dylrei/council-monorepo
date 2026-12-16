@@ -1,0 +1,82 @@
+---
+name: 0_2_0-AUTO
+status: REVIEW
+project: AUTO
+release: 0.2.0
+description: >-
+  Implementation for AUTO in Release 0.2.0, the first minor Release of 1.0.0
+---
+# Implementation for AUTO in 0.2.0
+
+## Context
+Implements the Accepted Plans `040_plans/0_2_0-AUTO.md` (`T1`-`T6`) and Requirements 
+`050_requirements/0_2_0-AUTO.md` (`R1`-`R19`, the binding authority): the tooling to complete a 
+Release. The completion is `python -m council_monorepo.complete_release <release-tag>` 
+(`src/council_monorepo/complete_release.py`), run by `make complete-release TAG=<release-tag>`.
+
+BASE: `6ae99f9` (the Implementation step branch `agent/0.2.0/implementation` started from 
+`agent/0.2.0/requirements` at this commit). At BASE, `make test` gave 140 passed, 22 xfailed.
+
+This step's grant (`council/ROLES.md`, "Step-Specific Files") covers 
+`council/artifacts/060_implementation/**` and `src/council_monorepo/**`. `T1`, `R13`, the 
+`Makefile` part of `R14`, and `T6` change files outside it (Q1).
+
+## Pre-flight
+| Consumer | Producer | Produces / consumes | Found |
+|---|---|---|---|
+| `T4` | `T3` | the archive of the step documents | `R11`'s test asserts a step document has left its original path. `T3` is done before `T4`; no conflict. |
+| `T5` | `T3` | the archive, and `archive-absent` reported after `plan-exists` | `R15`'s test asserts the archive in the worktree, and `R16` reports `worktree-of-this-repository` after `archive-absent`. `T3` is done before `T5`; no conflict. |
+| `T5` | `T4` | `on-rc-branch` and tagging, decided by the branch at the completion's root | Both read the branch at the root, which `T5` makes the worktree. No conflict. |
+| METHOD `T3` tests | `T3` | step documents at their archive paths after a completion | The METHOD tests read the archive path when it exists (Requirements, Context). No conflict. |
+| `T6` | `T2`-`T5` | `make complete-release TAG=<release-tag> WORKTREE=<path>` | `T6` and the `Makefile` line are outside this step's grant (Q1). |
+
+## Ledger
+- T1: blocked on Q1 (every file it changes is outside this step's grant). Taken up after `T5`.
+- T2: complete (commits 6ae99f9..this commit, tests: make test → exit 0 — 142 passed, 20 xfailed)
+
+## Requirements Coverage
+| Requirement | Tests | xfail removed | Live check |
+|---|---|---|---|
+| R1 | `test_r1_verification_template` | no (Q1) | — |
+| R2 | `test_r2_validation_template` | no (Q1) | — |
+| R3 | `test_r3_filled_in_copies_pass_the_frontmatter_validation` | no (Q1) | — |
+| R4 | `test_r4_wip_and_active_pass_and_other_statuses_fail` | yes | — |
+| R5 | `test_r5_wip_and_active_are_both_completed` | yes | — |
+| R6 | `test_r6_step_documents_are_moved_to_the_archive` | no | — |
+| R7 | `test_r7_the_archive_is_part_of_the_one_commit` | no | — |
+| R8 | `test_r8_an_existing_archive_path_fails_the_checks` | no | — |
+| R9 | `test_r9_failure_after_checks_restores_the_moves_and_removes_the_archive` | no | — |
+| R10 | `test_r10_on_rc_branch_accepts_the_uat_form_and_tag_absent_still_runs` | no | — |
+| R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | no | — |
+| R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | no | — |
+| R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | no (Q1) | — |
+| R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | no (Q1) | — |
+| R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | no | — |
+| R16 | `test_r16_the_worktree_must_belong_to_this_repository`, `test_r16_the_checkouts_main_worktree_passes` | no | — |
+| R17 | `test_r17_no_worktree_is_created_or_removed` | no | — |
+| R18 | `test_r18_the_skill_describes_each_step_in_order` | no (Q1) | — |
+| R19 | `test_r19_enochs_profile_names_the_skill` | no (Q1) | — |
+
+## Final Review
+
+### Rulings I made
+
+### Deferred minors
+
+## Open Questions
+- **Q1** [UPSTREAM] Several requirements change files outside the Implementation step's grant 
+  (`council/artifacts/060_implementation/**`, `src/council_monorepo/**`): `R1`-`R3` 
+  (`council/artifacts/090_verification/.template.md`, 
+  `council/artifacts/100_validation/.template.md`), `R13` 
+  (`council/repos/council/agent-skills/make-release/SKILL.md`), the `WORKTREE` line of `R14` 
+  (`Makefile`), and `R18`-`R19` (a new `council/repos/council/agent-skills/completing-a-release/SKILL.md` 
+  and `council/repos/council/agents/enoch/PROFILE.md`). Hamilton holds only the Read Role on them. 
+  Who makes these edits? Their tests stay `xfail` until they are made; the Python side of `R14` is 
+  built here. In 0.1.0 the Operator made such edits (METHOD Q1). (Hamilton 0.1.0 / Claude Opus 
+  5.5 2026-12-16 11:35)
+
+## Proposals
+
+## Discussion
+
+## Future

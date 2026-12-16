@@ -115,14 +115,18 @@ def check_working_copy_testing(release: Release) -> str | None:
     return None
 
 
+# `ACTIVE` is the pre-P8 name for `WIP`, which 0.1.0's step documents still carry (AUTO D1).
+ACTIVE_STATUSES = ("WIP", "ACTIVE")
+
+
 def check_step_documents_active(release: Release) -> str | None:
     not_active = [
         f"{path} ({status_of(release.root / path)})"
         for path in release.step_documents()
-        if status_of(release.root / path) != "WIP"
+        if status_of(release.root / path) not in ACTIVE_STATUSES
     ]
     if not_active:
-        return "not WIP: " + ", ".join(not_active)
+        return "not WIP or ACTIVE: " + ", ".join(not_active)
     return None
 
 

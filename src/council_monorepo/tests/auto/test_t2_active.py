@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from council_monorepo.tests.auto.completion import (
     archive_path,
     failure_lines,
@@ -15,8 +13,6 @@ from council_monorepo.tests.method.release_repo import (
     STEP_DOCUMENTS,
     build_release_repo,
 )
-
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T2 not implemented")
 
 
 def completed_text(repo, path: str) -> str:

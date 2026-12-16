@@ -28,6 +28,16 @@ Its `agent/0.2.0/rc` stacks on `agent/1.0.0/plans`.
    with its step documents archived, as the skill's first use and as 0.2.0's Validation
 
 ## Intent
+Accepted: `020_intent/0_2_0-AUTO.md` (PR #15), which refers to 1.0.0's Intent 
+(`020_intent/1_0_0-AUTO.md`) for whatever does not change. No new goals: 0.2.0 delivers 1.0.0's 
+Release-completion tooling and completes 0.1.0 with it, and the canary goal applies unchanged. In 
+scope are the four features in "Included Work"; every other 1.0.0 feature is out, and the 
+UAT-branch tag-logging check moves to 0.3.0. The only priority is completing 0.1.0 early. 
+Tradeoff: 0.2.0 is validated by completing the real 0.1.0, not a thrown-away test. Hazard: as a 
+one-time exception to "a UAT never tags the repo and never touches `main`", Enoch tags `0.1.0` 
+only after @dylrei approves, the merge into `main` waits for a codeowner, and the completion runs 
+in a separate worktree of `agent/0.1.0/rc`. The step produced AUTO P57 (every Release has its own 
+document per Project and step, which MAY refer to an earlier or enclosing Release's).
 
 ## Design Choices
 

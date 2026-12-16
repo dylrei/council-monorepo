@@ -79,8 +79,11 @@ Author Role on that Release's documents in `council/artifacts/090_verification/`
 Verification section of the Release working copy, and MAY create the Verification step branch 
 with the `start-step` skill and the Verification documents.
 
-Any agent granted an Author Role above is also granted Author role on the Release working copy for 
-the current release located in `council/artifacts/010_releases/`.
+Any agent granted an Author Role above is also granted Review Role on the Release working copy for 
+the current release located in `council/artifacts/010_releases/` and on the Project file in 
+`council/projects/`.
+
+
 
 Any agent granted an Author Role above is also granted Review Role on the boundaries document 
 located in `council/projects/BOUNDARIES.md`.

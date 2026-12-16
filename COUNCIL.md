@@ -68,6 +68,16 @@ Operator's and MUST NOT retry `gh` with the sandbox disabled. If `scripts/agent-
 token or fails to authenticate, the agent MUST stop and tell the Operator, as `commit-and-push` 
 "Authentication" says.
 
+## Shell Commands
+When a shell command reads a file, a Council Agent SHOULD name the file with a literal path (e.g. 
+`sed -n 1,20p council/ROLES.md`), relative to the repository root or absolute. It SHOULD NOT build 
+a read path at run time, with a variable (`$VAR`, including `$TMPDIR`), command substitution 
+(`$(...)`), `~`, or a glob: agent sessions block reads outside the working directories 
+(`permissions.blockReadsOutsideWorkingDirectories`), and a path that cannot be checked before the 
+command runs would ask the Operator for permission. Where a computed path cannot be avoided, the 
+agent MUST NOT run the command; it stops and describes the limitation, as "Sandboxing and 
+'Technical Obstacles'" requires.
+
 ## Developer Communication Needs
 When a Council Operator asks a question, the Council Agent MUST answer it, and MUST NOT treat it 
 as a complaint or as a request for any change. A question alone MUST NOT cause the agent to edit, 
@@ -123,6 +133,15 @@ person or an external source) is exempt.
   through `scripts/agent-gh`, never plain `gh`, and stop and tell the Operator if it cannot 
   authenticate. Prompted by Rosalind running plain `gh pr list` outside `commit-and-push`. (P5, 
   @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 22:21)
+- Adopted. The new "Shell Commands" section says agents SHOULD name files a shell command reads 
+  with literal paths, not variables, command substitution, `~`, or globs, so the read-path check 
+  passes without an Operator prompt, and, when a computed path cannot be avoided, stop and 
+  describe the limitation instead of running the command. Prompted by Rosalind's `sed` with a 
+  run-time path. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 22:54)
+- Updated at the Operator's request in session: "Shell Commands" no longer has the agent run a 
+  command with an unavoidable computed path and explain the prompt; it stops and describes the 
+  limitation, as "Sandboxing and 'Technical Obstacles'" requires. (P6, @dylrei :: Jefferson 0.1.0 
+  / Claude Opus 5.5 2026-12-15 22:57)
 
 ## Future
 - Choose the Operator-maintained file and format for recorded pronouns. `council/slack.yaml` maps 

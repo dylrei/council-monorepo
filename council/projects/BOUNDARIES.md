@@ -49,6 +49,12 @@ When working on a Project, a Council Agent:
   - Any overlap or conflict between AUTO and INFRA is resolved in favor of AUTO: AUTO owns the 
     contested responsibility, and MAY change the INFRA pieces it covers as AUTO work, without 
     bringing INFRA into the Release.
+  - Refined by Design Choices for 1.0.0: AUTO D3 (the Listener runs in its own container and hands 
+    Events to Dispatch only through the queue), D16 (one Listener receives every Slack Event, and 
+    `await` reads Slack Events from the Listener's log instead of its own connection), D4 (Events 
+    are persisted in a durable file queue, superseding INFRA D7's "Events MUST NOT be 
+    persisted"), and D5 and D33 (AUTO's GitHub adapter polls as the Council GitHub App and filters 
+    its input).
 
 ### AUTO / INTR
   - INTR owns posting to Slack, the Operator Handle to Slack user ID map, the approval rules, 
@@ -59,20 +65,15 @@ When working on a Project, a Council Agent:
   - Any overlap or conflict between AUTO and INTR is resolved in favor of AUTO: AUTO owns the 
     contested responsibility, and MAY change the INTR pieces it covers as AUTO work, without 
     bringing INTR into the Release.
+  - Refined by Design Choices for 1.0.0: AUTO D16 (`await` keeps its interface and filters but 
+    reads Slack Events from the Listener), D9 (step approvals from GitHub are AUTO's, not INTR's 
+    approval rules), D11 (the launcher asks the Operator with INTR's `post` and `await`), D20 
+    (headless sessions notify with INTR's `post`), and D27 (the Operator Handle to GitHub login 
+    map is `council/github.yaml`).
 
 ## Open Questions
 
 ## Proposals
-- **P2** Record the boundary refinements from the Accepted Design Choices for AUTO in 1.0.0 
-  (`030_design_choices/1_0_0-AUTO.md`), as "How to Use This File" requires. Under "AUTO / INFRA", 
-  add: "Refined by Design Choices for 1.0.0: AUTO D3 and D16 (one Listener receives every Slack 
-  Event, and `await` reads Slack Events from the Listener's log instead of its own connection), 
-  D4 (Events are persisted in a durable file queue, superseding INFRA D7's 'Events MUST NOT be 
-  persisted'), and D5 and D33 (AUTO's GitHub adapter polls as the Council GitHub App and filters 
-  its input)." Under "AUTO / INTR", add: "Refined by Design Choices for 1.0.0: AUTO D16 (`await` 
-  keeps its interface and filters but reads Slack Events from the Listener), D20 (headless 
-  sessions notify with INTR's `post`), and D27 (the Operator Handle to GitHub login map is 
-  `council/github.yaml`)." (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:33)
 
 ## Discussion
 - Adopted, with the Operator's addition in session that any overlap or conflict between AUTO and 
@@ -89,5 +90,15 @@ When working on a Project, a Council Agent:
 - Resolved by adopting P1. Changes to the Slack adapter that a long-running Listener needs (e.g. 
   a dropped connection, redelivered events) MAY be made by AUTO, under "AUTO / INFRA". (Q3, 
   @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:06)
+- Resolved by the Operator in session: P2's D3 summary now says the Listener runs in its own 
+  container and hands Events to Dispatch only through the queue; the single-Listener summary moved 
+  to D16. (Q4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 23:38)
+- Resolved by the Operator in session: P2's "AUTO / INTR" line now also lists D9 (step approvals 
+  from GitHub are AUTO's) and D11 (the launcher asks with INTR's `post` and `await`). (Q5, 
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 23:38)
+- Adopted, with Q4 and Q5 written in. "AUTO / INFRA" and "AUTO / INTR" now each end with a 
+  "Refined by Design Choices for 1.0.0" line recording the Accepted AUTO Design Choices that 
+  refine them, as "How to Use This File" requires. (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 
+  5.5 2026-12-15 23:40)
 
 ## Future

@@ -85,8 +85,9 @@ The agent then tells the Operator the tag it created.
 
 When the approved commit's branch is in the UAT form (`agent/uat/`, AUTO "UAT Isolation"), the
 agent MUST NOT create or push the tag. It works out the serial as in steps 1-2, then logs the
-`git tag` command it would have run (step 3) instead of tagging and pushing the tag, and tells the
-Operator. Off the UAT form, it tags as usual.
+`git tag` command it would have run (step 3) instead of tagging and pushing the tag: it records
+the command in the "Release Candidate" section of the Release working copy, below the "Feature
+Coverage" table, and tells the Operator. Off the UAT form, it tags as usual.
 
 If any feature is not implemented or not decided, the agent MUST NOT tag. It tells the Operator
 the result, listing every feature that is not implemented or not decided.

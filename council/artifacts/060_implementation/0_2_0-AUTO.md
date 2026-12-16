@@ -94,7 +94,7 @@ One-time exception authorized by the Operator in session: a fresh reviewer (Clau
 - Second: Ruling: 0.1.0's `prototype-slack-roundtrip` branch is not in the skill's squash-merge list (reviewer: declined to judge) — prototype branches are never merged into a step branch (`METHODOLOGY.md`) — cost if wrong: none.
 - Second: minor (deferred): `tag_written` resolves `<tag>^{commit}` without `refs/tags/`; a branch of the same name would be ambiguous, though git prefers the tag.
 - Second: minor (deferred): `test_interrupt_after_the_tag_is_written_keeps_the_completion` does not assert that `complete()` returns `True`.
-- Second: minor (Jefferson's file, in Q2): five `completing-a-release` and `make-release` wording gaps.
+- Second: minor (Jefferson's file, in Q2): five `completing-a-release` and `make-release` wording gaps; fixed by Jefferson (Q2).
 
 ### Rulings I made
 - T3: Ruling: `test_r6_step_documents_are_moved_to_the_archive` checks each move with `git diff -M`, but the fixture's seven step documents are identical, and git's rename detection keeps at most four candidate sources per destination, so three correct `git mv` moves show as delete and add — the test now gives each step document a distinct body line before the completion, and its assertions are unchanged; R6's behaviour is settled by the Requirements, only the test's way of seeing it changed — cost if wrong: a Requirements-step test was edited in Implementation, and Rosalind may want it written another way.
@@ -123,11 +123,17 @@ One-time exception authorized by the Operator in session: a fresh reviewer (Clau
 - The interrupt-after-tag test does not assert that `complete()` returns `True`.
 
 ## Open Questions
-- **Q2** [UNEXPECTED] The second final review found five Important defects in `council/repos/council/agent-skills/completing-a-release/SKILL.md` (R18, Jefferson's file; Hamilton holds the Read Role), each of which would stop or misdirect Enoch completing 0.1.0: (1) step 2 requires the Validation documents to be `WIP`, but 0.1.0's are the pre-P8 `ACTIVE` (AUTO D1); (2) step 3 does not say the squash merges run in the worktree, where the Release Branch is checked out, leaving the current checkout on the branch whose tooling runs the completion; (3) step 8 retargets every open PR based on the Release Branch, which includes the completed Release's own `intent` PR, and the skill does not say what happens to the squash-merged step PRs; (4) step 4 follows `release-approval`'s restatement, which tells the approver everything stays local and omits the archive and the merge into `main`; (5) git work in the worktree (steps 3-5) likely fails in Enoch's sandbox, which keeps `.git/worktrees` read-only (D2), and the skill does not say to stop (medium confidence). It also found five Minors: the "changed nothing" wording for an exit-2 failed restore, the not-yet-existing `LOCAL=1` example, no handling when the Release Branch has no PR into `main`, undefined `<version>` and UAT-form branch names in the UAT section, and `make-release` not naming where it logs the `git tag` command. R18's test passes, so none blocks the requirement as written. Who fixes them, and before this step is approved? Recommended: Jefferson fixes the five Important items before approval, since 0.2.0's Validation is the skill's first use. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:28)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: Jefferson's fixes to
+  `council/repos/council/agent-skills/completing-a-release/SKILL.md` and `make-release/SKILL.md`
+  settle Q2. Step 2 accepts the pre-P8 `ACTIVE`; the squash merges run in the worktree, which ends
+  on the Release Branch; the Release's own step PRs are closed, and only other Releases' PRs are
+  retargeted; step 4's restatement describes this procedure; a new "Git Work in the Worktree"
+  section has the Operator run git commands that change the worktree, one at a time; and the five
+  Minors are addressed. (Q2, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:52)
 - One-time exception authorized by the Operator in session: a second final whole-branch review of `0594c11..862ffe6`, covering the commits after the first review, to settle the confusion over that review's partial range; recorded under "Second final review". (@dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:28)
 - Resolved by the Operator in session: Jefferson writes the `make-release` text (`R13`), the
   `completing-a-release` skill (`R18`), and Enoch's `PROFILE.md` entry (`R19`); the Operator makes

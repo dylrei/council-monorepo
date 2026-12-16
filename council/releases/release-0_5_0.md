@@ -20,7 +20,7 @@ description: >-
  - "Usage Check", Slack path (`T23`)
 
 From Tranche D of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
-Its `agent/0.5.0/rc` stacks on `agent/0.4.0/rc`.
+Its `agent/0.5.0/rc` stacks on `agent/1.0.0/plans`.
 
 ## Completion Criteria (Definition of "Done")
  - With the stack running, a tick starts Enoch only when there is possibly work

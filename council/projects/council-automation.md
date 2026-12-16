@@ -301,13 +301,15 @@ decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
    step it runs.) Where a major release's documents say its minor Releases use them "as they
    are", that means the minor Release's own documents refer to them, not that the minor Release
    has none.
- - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
-   later minor Release's `rc` on the previous one's
- - A completed minor Release's Release Branch merges into `main` as "Completing a Release" 
-   describes. Because its `rc` stacks on the major release's `plans` branch, the major release's 
-   Intent, Design Choices, and Plans documents reach `main` with it, still WIP
+ - Every minor Release's `rc` branch stacks on the major release's `plans` branch, created from 
+   it once the previous minor Release is completed, so it holds every earlier minor Release 
+   (PARK P8)
+ - A completed minor Release's Release Branch merges back into the major release's `plans` 
+   branch, with a merge commit, as "Completing a Release" describes, not into `main`; the major 
+   release's Intent, Design Choices, and Plans documents reach `main` only when the major release 
+   is completed
  - The major release stays WIP, and is Verified, Validated, and tagged only after its last minor 
-   Release is completed; its `verification` branch stacks on the last minor Release's `rc`
+   Release is completed; its `verification` branch stacks on its `plans` branch after that
 
 This canary project is a major release and should be decomposed accordingly.
 
@@ -375,12 +377,14 @@ end:
  - Obtain the Operator's approval in Slack with the `release-approval` skill
  - Run `make complete-release`, which also archives the step documents ("Archive a Release's Step 
    Documents")
- - Push the Release Branch and its tag, and merge the Release Branch into `main` once a codeowner 
-   approves
+ - Push the Release Branch and its tag, and merge the Release Branch into its parent, with a merge 
+   commit, once a codeowner approves: `main`, or, for a minor Release, its major release's `plans` 
+   branch (PARK P8)
  - Once the Release Branch is merged, retarget every open PR whose base was that Release Branch 
-   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed. 
-   Then merge `main` into each retargeted PR's head branch, resolving conflicts on the completed 
-   Release's archived step documents in `main`'s favor, and push it
+   (e.g. the next Release's `rc` PR) to that parent; it stays open until its own Release is 
+   completed. When the parent is `main`, merge `main` down every open Release stack, in stack order 
+   from its `rc`, resolving conflicts on the completed Release's archived step documents in 
+   `main`'s favor, and push each branch
  - `make complete-release` can take the path of a worktree of the Release Branch it completes (e.g. 
    `make complete-release TAG=0.1.0 WORKTREE=<path>`): it runs its checks and actions there and 
    leaves the commit and tag on that Release Branch, and only the tool's code comes from the 
@@ -893,6 +897,13 @@ A UAT run in this repo is designed to be thrown away:
   starting with the change to 0.2.0 AUTO D6; and "Completion Criteria" adds 0.3.0's Validation
   document as `0_3_0-validation.md` with an unquoted `name`. (P65, @dylrei :: Enoch 0.1.0 /
   Claude Opus 5.5 2026-12-16 13:21)
+- Adopted PARK P8 (`council/projects/parking-lot.md`). "Major Release Decomposition" now stacks
+  every minor Release's `rc` on the major release's `plans` branch, created once the previous
+  minor Release is completed, merges it back into `plans` rather than `main`, and stacks the major
+  release's `verification` on `plans` after its last minor Release. "Completing a Release" merges
+  a Release Branch into its parent with a merge commit, retargets PRs to that parent, and, when the
+  parent is `main`, merges `main` down every open Release stack. (@dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-16 14:36)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

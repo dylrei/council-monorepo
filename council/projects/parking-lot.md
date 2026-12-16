@@ -191,5 +191,11 @@ should leverage that in our assessment work.
   agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`. Enoch holds only the Read Role
   on `council/repos/council/agent-skills/`, so Jefferson or the Operator applies it; P6 stays in
   Proposals until then. (P6, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:30)
+- Adopted by the Operator in session. Applied by Enoch to AUTO ("Major Release Decomposition",
+  "Completing a Release") and to the stacking lines of the 0.3.0 to 0.6.0 plans in
+  `council/releases/`, each of whose `rc` now stacks on `agent/1.0.0/plans`. `METHODOLOGY.md`
+  ("Release") and `completing-a-release` steps 7 and 8 are outside Enoch's roles, so Jefferson or
+  the Operator applies them; P8 stays in Proposals until then. (P8, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-16 14:36)
 
 ## Future

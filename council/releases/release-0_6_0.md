@@ -21,7 +21,8 @@ description: >-
  - "Use Case: Incorporating Upstream Changes" (`T29`)
 
 From Tranche E of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
-Its `agent/0.6.0/rc` stacks on `agent/0.5.0/rc`, and 1.0.0's Verification stacks on it.
+Its `agent/0.6.0/rc` stacks on `agent/1.0.0/plans`, and 1.0.0's Verification stacks on `agent/1.0.0/plans` 
+after 0.6.0 is completed.
 
 ## Completion Criteria (Definition of "Done")
  - An Operator answers a question, requests changes, and approves a step in GitHub, and each 

@@ -22,7 +22,7 @@ description: >-
  - "Validation Document Names"
 
 From Tranche B of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
-Its `agent/0.3.0/rc` stacks on `agent/0.2.0/rc`.
+Its `agent/0.3.0/rc` stacks on `agent/1.0.0/plans`.
 
 Baseline assumption: 0.3.0 uses 1.0.0's Intent and Design Choices, and 0.2.0's where they decide 
 something 1.0.0's do not, referring to them and recording where it departs from them, starting 

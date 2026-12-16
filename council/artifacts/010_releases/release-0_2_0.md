@@ -19,6 +19,8 @@ description: >-
  - "Archive a Release's Step Documents" (`T2`)
  - The tag logging in "UAT Isolation" (`T3`)
  - "Completing a Release", with `WORKTREE` (`T4`)
+ - The completion accepts pre-P8 `ACTIVE` (added in Design Choices; `030_design_choices/0_2_0-AUTO.md` 
+   D1, Accepted in PR #16)
 
 From Tranche A of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
 Its `agent/0.2.0/rc` stacks on `agent/1.0.0/plans`.
@@ -52,14 +54,66 @@ Validation is Accepted, without new PRs (D3); `main` is merged into each retarge
 P58-P62; P62 is tabled for a later Release.
 
 ## Plans
+Accepted: `040_plans/0_2_0-AUTO.md` (PR #17), which refers to 1.0.0's Plans 
+(`040_plans/1_0_0-AUTO.md`) for Tranche A. Six tickets in two tranches. Tranche A, the 
+completion tooling: Verification and Validation templates (`T1`), the completion accepting 
+pre-P8 `ACTIVE` (`T2`), archiving step documents (`T3`), tag logging on UAT-form branches (`T4`), 
+and `WORKTREE` as the completion's root (`T5`), done one after another. Tranche B: Enoch's 
+`completing-a-release` skill (`T6`), blocked by `T2`-`T5`. 1.0.0 `T4` is split into `T5` and 
+`T6`, and D1 is its own ticket (`T2`). Operator actions: creating and removing the worktree of 
+`agent/0.1.0/rc`, the Slack approval, and the codeowner approval of the merge into `main`. Risk: 
+the first use of `WORKTREE` and the skill is on the real `agent/0.1.0/rc`.
 
 ## Requirements
+Accepted: `050_requirements/0_2_0-AUTO.md` (PR #18). Nineteen requirements, each verified by an 
+automated test written in this step under `src/council_monorepo/tests/auto/` and marked 
+`xfail(strict=True)` until Implementation: the Verification and Validation templates and their 
+underscored `name` (R1-R3); `step-documents-active` passing `WIP` or `ACTIVE` (R4-R5); archiving 
+step documents to `council/releases/released/<release-tag>/`, with a new `archive-absent` check 
+and a restore that removes the archive's directories (R6-R9); `on-rc-branch` accepting the UAT 
+form, where the completion prints `would run: git tag ...` instead of tagging (R10-R13); 
+`WORKTREE` passed as `--worktree <path>`, making the worktree the completion's root, with a new 
+`worktree-of-this-repository` check and no worktree created or removed (R14-R17); and the 
+`completing-a-release` skill and its entry in Enoch's `PROFILE.md`, verified by their text 
+(R18-R19). The procedure itself is shown by 0.2.0's Validation. The three METHOD tests that read 
+step documents now read them from the archive path when it exists.
 
 ## Implementation
+Accepted: `060_implementation/0_2_0-AUTO.md` (PR #19, approved at `baf7e3e`). All six tickets are 
+complete and every requirement (R1-R19) passes with no `xfail`: the Verification and Validation 
+templates (R1-R3); `step-documents-active` passing `WIP` or `ACTIVE` (R4-R5); archiving step 
+documents to `council/releases/released/<release-tag>/` in the completion's one commit, with an 
+`archive-absent` check and a restore that removes the archive's directories (R6-R9); 
+`on-rc-branch` accepting the UAT form, where the completion and `make-release` log the `git tag` 
+command instead of tagging (R10-R13); `make complete-release ... WORKTREE=<path>` making the 
+worktree the completion's root, with a `worktree-of-this-repository` check and no worktree 
+created or removed (R14-R17); and Enoch's `completing-a-release` skill and `PROFILE.md` entry 
+(R18-R19). Q1 settled who edited the files outside the Implementation grant: the Operator made 
+the templates and the `Makefile` line, and Jefferson the skill texts and Enoch's profile. Two 
+final reviews ran: the first (`6ae99f9..0594c11`) led to a fix keeping a completion whose tag is 
+already written when interrupted; the second, a one-time exception for the commits after it 
+(`0594c11..862ffe6`), led to the frontmatter check skipping `.worktrees/` and to Jefferson's 
+fixes to `completing-a-release` (Q2), including that the Operator runs git commands that change 
+the worktree. `make test` gives 164 passed.
 
 ## Verification
 
 ## Release Candidate
+`make-release` was run on the approved Implementation at `c9ac173` (2026-12-16) and did not tag: 
+four features waited on Implementation Q1. After Q1 and Q2 were resolved, it ran again on the 
+approved Implementation, the head of `agent/0.2.0/implementation` (`baf7e3e`), and tagged it 
+`0.2.0-rc.1` (2026-12-16). Every feature is implemented, and no feature is left not decided. 
+`make test` gives 164 passed, with no `xfail` markers.
+
+### Feature Coverage
+| Feature | Origin | Decided by | Traces to | Implemented | Evidence |
+|---|---|---|---|---|---|
+| AUTO: "Verification and Validation Templates" | listed | Release document | AUTO D6; AUTO T1; AUTO R1-R3 | yes | `tests/auto/test_t1_templates.py` pass, no `xfail`; ledger T1 complete |
+| AUTO: "Archive a Release's Step Documents" | listed | Release document | AUTO T3; AUTO R6-R9 | yes | `tests/auto/test_t3_archive.py` pass, no `xfail`; ledger T3 complete |
+| AUTO: the tag logging in "UAT Isolation" | listed | Release document | AUTO D17 (1.0.0); AUTO T4; AUTO R10-R13 | yes | `tests/auto/test_t4_uat.py` pass, no `xfail`; ledger T4 complete (R10-R12, R13) |
+| AUTO: "Completing a Release", with `WORKTREE` | listed | Release document | AUTO D2-D5, D18 and D24 (1.0.0); AUTO T5, T6; AUTO R14-R19 | yes | `tests/auto/test_t5_worktree.py` and `test_t6_skill.py` pass, no `xfail`; ledger T5 (R15-R17, R14) and T6 complete |
+| AUTO: the completion accepts pre-P8 `ACTIVE` | added | Accepted Design Choices (`030_design_choices/0_2_0-AUTO.md` D1, PR #16) and Plans (`T2`, PR #17) | AUTO D1; AUTO T2; AUTO R4-R5 | yes | `tests/auto/test_t2_active.py` pass, no `xfail`; ledger T2 complete |
+| Completion Criterion: 0.1.0 completed with `completing-a-release` from a worktree, step documents archived | listed | Release document | AUTO D2-D5; AUTO T3, T5, T6; AUTO R6-R9, R14-R19 | yes (tooling) | the features above; the completion itself is 0.2.0's Validation |
 
 ## Validation
 Mode: User Acceptance Testing (`user-acceptance-testing`), not under UAT Isolation. As a one-time 
@@ -68,6 +122,20 @@ one: Enoch completes `agent/0.1.0/rc` with the tooling at `0.2.0-rc.<n>` (from a
 "Completing a Release"), creating and pushing the real `0.1.0` tag, and @dylrei confirms the 
 result. No test repository is used. `T3`'s tag logging on a UAT-form branch is checked in 0.3.0, 
 whose UAT procedures (`T10`) first use UAT-form branches.
+
+Release Candidate `0.2.0-rc.1` passed on 2026-12-16 (`council/artifacts/100_validation/0_2_0.md`;
+PR #21), with @dylrei observing every step.
+ - S1, completing 0.1.0: Enoch completed Release 0.1.0 with `completing-a-release` from a
+   worktree of `agent/0.1.0/rc`, after @dylrei's approval and `confirm 0.1.0` in Slack. The step
+   documents are archived under `council/releases/released/0.1.0/` as `COMPLETED`. The working
+   copy and the plan are `RELEASED`. `8cb59a5` and the annotated tag `0.1.0` are on `origin`, and
+   PR #22 merged `agent/0.1.0/rc` into `main` (`aa5b406`). S1.9 failed as scripted: PR #8 could
+   not be approved by @dylrei, who had pushed its latest commits, and was squash-merged without
+   approval and reverted. @dylrei accepted the PR #22 route as meeting S1's pass condition, with
+   the failure recorded as a gap.
+ - S2, the canary's gaps: @dylrei agreed that the thirteen gaps listed are real and recorded where
+   they can be acted on. Four were found in S1, including the PR #8 approval and the merge deny
+   that blocked Enoch (PARK P7).
 
 ## Release Approval
 

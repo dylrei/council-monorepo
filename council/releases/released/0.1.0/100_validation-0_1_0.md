@@ -1,6 +1,6 @@
 ---
 name: 0_1_0
-status: ACTIVE
+status: COMPLETED
 release: 0.1.0
 description: >-
   Validation of Release Candidate 0.1.0-rc.2

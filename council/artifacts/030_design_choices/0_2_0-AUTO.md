@@ -51,17 +51,22 @@ Release from another Release's tooling raises. "Decisions" below settles them (D
 - **Consequences:** a small allowance in the check, removed once 0.1.0 is completed (Future). 
   Easy to reverse.
 
-### D2: `completing-a-release` creates and removes the worktree
-- **Decision:** The `completing-a-release` skill MUST create the worktree of the Release Branch 
-  with `git worktree add`, at a path in the repository that git ignores, and MUST remove it after 
-  the Release Branch and tag are pushed. `make complete-release` MUST NOT create or remove 
-  worktrees; it only uses the path it is given (D5).
-- **Options considered:** the skill creates it; `make complete-release` creates it; the Operator 
-  creates it.
+### D2: The completion worktree is created and removed outside `make complete-release`
+- **Decision:** The worktree of the Release Branch MUST sit at the git-ignored path 
+  `.worktrees/`. Until a later Release settles how Enoch can run `git worktree add` and `git 
+  worktree remove` (AUTO P62, in Future), the `completing-a-release` skill MUST have Enoch ask the 
+  Operator to create the worktree before completing and to remove it after the Release Branch and 
+  tag are pushed. `make complete-release` MUST NOT create or remove worktrees; it only uses the 
+  path it is given (D5).
+- **Options considered:** the skill creates it with `git worktree add`; `make complete-release` 
+  creates it; the Operator creates it at Enoch's request; Enoch uses `EnterWorktree` and 
+  `ExitWorktree` with hooks (AUTO P62).
 - **Rationale:** creating and removing the worktree belong to the procedure, not to the 
-  completion's checks and actions, which stay testable on any given path.
-- **Consequences:** agent sessions' sandbox makes `.git/worktrees` read-only, so `git worktree 
-  add` fails in Enoch's session until the sandbox allows it (AUTO P58).
+  completion's checks and actions, which stay testable on any given path. Enoch's sandbox keeps 
+  `.git/worktrees` read-only, so `git worktree add` fails in Enoch's session, and P62's approach 
+  has unanswered questions (AUTO Q19-Q21).
+- **Consequences:** completing a Release needs two Operator actions, one before and one after. 
+  Easy to reverse once P62 or another approach is adopted.
 
 ### D3: Step branches are squash-merged up, after Validation, without new PRs
 - **Decision:** Only after the Release's Validation is Accepted, Enoch MUST merge each step 
@@ -126,7 +131,7 @@ Release from another Release's tooling raises. "Decisions" below settles them (D
   Roles"). D3's merges happen only after Validation is Accepted and stay below `main`, and D4 
   merges `main` into another branch, never into `main`.
 - *The completion runs in a separate worktree of 0.1.0's Release Branch, not in the checkout 
-  where 0.2.0 is being worked on:* D2 (the skill creates and removes it), D5 (`WORKTREE` makes it 
+  where 0.2.0 is being worked on:* D2 (at `.worktrees/`, created and removed at Enoch's request), D5 (`WORKTREE` makes it 
   the root, and it must be a worktree of this repository).
 
 ## Terms
@@ -146,6 +151,10 @@ Release from another Release's tooling raises. "Decisions" below settles them (D
 - Resolved by the Operator in session: `completing-a-release` creates and removes the worktree; 
   the sandbox gap is AUTO P58. Written into D2. (Q2, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 
   2026-12-16 01:27)
+- Revised to follow AUTO P58 as the Operator adopted it, with P62 tabled: the worktree sits at 
+  `.worktrees/`, and Enoch asks the Operator to create and remove it, since Enoch's sandbox 
+  blocks `git worktree add` and `git worktree remove`. D2 is rewritten to match. (Q2, @dylrei :: 
+  Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 02:17)
 - Resolved by the Operator in session: step branches merge up with merge commits, without new 
   PRs; Enoch's push grant is AUTO P59. Written into D3. (Q3, @dylrei :: Rosalind 0.1.0 / Claude 
   Opus 5.5 2026-12-16 01:27)

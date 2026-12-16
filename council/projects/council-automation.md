@@ -19,6 +19,9 @@ Structure Council Methodology to automate work and streamline agent-operator int
 This project is a "canary" project in the sense that it is both something we want to do, but 
 also a project intended to surface and address gaps in our workflow.
 
+These rules also govern work on any Release that includes AUTO work, and on its minor Releases: a 
+gap found in any step becomes a Proposal here, not an Open Question in the step's document.
+
 Because what is proposed here represents methodology changes, it is expected that many features 
 and needs here will conflict with prior instructions, settings, and rules. Where such 
 contradictions are identified:
@@ -289,6 +292,9 @@ decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
    necessary
  - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
    later minor Release's `rc` on the previous one's
+ - A completed minor Release's Release Branch merges into `main` as "Completing a Release" 
+   describes. Because its `rc` stacks on the major release's `plans` branch, the major release's 
+   Intent, Design Choices, and Plans documents reach `main` with it, still WIP
  - The major release stays WIP, and is Verified, Validated, and tagged only after its last minor 
    Release is completed; its `verification` branch stacks on the last minor Release's `rc`
 
@@ -333,6 +339,8 @@ end:
    Documents")
  - Push the Release Branch and its tag, and merge the Release Branch into `main` once a codeowner 
    approves
+ - Once the Release Branch is merged, retarget every open PR whose base was that Release Branch 
+   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed
  - Completing Release 0.1.0 this way would be its first use
 
 ### Approving a Step
@@ -359,10 +367,19 @@ A UAT run in this repo is designed to be thrown away:
    Decomposition"). Its documents (e.g. `council/releases/release-998_1_0.md`, 
    `council/artifacts/020_intent/998_1_0-<code>.md`) and branches (e.g. 
    `agent/uat/998.1.0/intent`) then never share a name with a real Release's. Every UAT reuses 
-   these tags, since cleanup deletes everything the previous UAT left
+   these tags, since cleanup deletes everything the previous UAT left. Its Project uses the 
+   reserved code `UATX`, which no real Project will use, so its documents (e.g. 
+   `998_1_0-UATX.md`) are named apart from real Projects' as well
  - The UAT never tags the repo. Its records note each point where a release would be tagged and 
    log the `git tag` command that would have run, without running it. `make complete-release` 
    (which tags today) and the `make-release` skill need a way to do this
+ - Once UAT Isolation is built, every later Release runs its Validation under it. It uses a 
+   trivial release only when its features need one to test, and otherwise tests them directly. 
+   When it does, the Validation Author prepares the trivial Project as part of the Test Plan, and 
+   the Operator approves it before the UAT starts. Each trivial Release document names a minimal 
+   Validation: a one-step UAT script in which the Operator confirms the trivial feature is present
+ - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which can 
+   delete branches but not PRs
  - Cleanup deletes `agent/uat/<version>/main` and every other `agent/uat/...` branch the UAT 
    created
  - `council/ROLES.md` needs one rule, which the Operator applies: `agent/uat/<release-tag>/<name>` 
@@ -603,6 +620,22 @@ A UAT run in this repo is designed to be thrown away:
   of the minor Release that builds Agent Tasking. `council/releases/release-1_0_0.md` now says 
   the discrepancy is tolerated during 1.0.0 and AUTO applies. (P40, @dylrei :: Enoch 0.1.0 / 
   Claude Opus 5.5 2026-12-15 17:57)
+- Adopted. "Major Release Decomposition" now says a completed minor Release merges into `main`,
+  bringing the major release's WIP Intent, Design Choices, and Plans documents with it. (P41,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:38)
+- Adopted. "UAT Isolation" now reserves the project code `UATX` for the UAT's trivial Project.
+  (P42, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:38)
+- Adopted. "UAT Isolation" now says every Release built after it validates under it, using a
+  trivial release (prepared by the Validation Author, approved by the Operator, with a one-step
+  Validation) only when its features need one. (P43, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 18:44)
+- Adopted. "UAT Isolation" now says every UAT PR title starts with `UAT:`, and the PRs stay in
+  GitHub history after cleanup. (P44, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted. "Development 'Canary' Context" now says its rules also govern any Release that includes
+  AUTO work, and its minor Releases. (P45, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15
+  18:44)
+- Adopted. "Completing a Release" now has Enoch retarget every open PR based on the merged Release
+  Branch to `main`. (P46, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

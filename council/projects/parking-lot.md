@@ -77,44 +77,6 @@ should leverage that in our assessment work.
   ```
   Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
   (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
-- **P6** Fix the branch command in `start-step` step 2. As written, `git switch -c --no-track 
-  agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>` fails with "fatal: only one 
-  reference expected", because `-c` takes the next argument, `--no-track`, as the new branch's 
-  name. Rosalind hit this starting `agent/0.2.0/validation` and created the branch with the 
-  options swapped. Proposed change to `council/repos/council/agent-skills/start-step/SKILL.md`, 
-  "Steps", step 2:
-  ```markdown
-  2. `git switch --no-track -c agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
-     (`--no-track`, so that no upstream tracking is written to `.git/config`)
-  ```
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
-- **P8** Give minor Releases one stacking and merge rule: each minor Release's `rc` stacks on its 
-  major release's `plans` branch and merges back into it when the minor Release is completed. 
-  Today `METHODOLOGY.md` ("Release") stacks the first minor Release's `rc` on the major release's 
-  `plans` and each later one on the previous minor Release's `rc`, while `completing-a-release` 
-  step 7 merges every Release Branch into `main`, which for a minor Release would carry the major 
-  release's Intent, Design Choices, and Plans into `main` while the major release is `WIP`. For 
-  0.2.0, @dylrei decided in session that `agent/0.2.0/rc` merges into `agent/1.0.0/plans` (PR 
-  #14), and Enoch then merged `main` down the 1.0.0 stack by hand. A completed minor Release's 
-  `rc` stops at its tag, so the next minor Release stacked on it misses whatever later reached 
-  the major release's stack (for 0.3.0: `main` with Release 0.1.0's completion, and PARK P7's 
-  settings files, both on `agent/1.0.0/plans`). Proposed changes:
-   - `METHODOLOGY.md`, "Release": "Every minor Release's `rc` branch stacks on its major release's 
-     `plans` branch, created from it once the previous minor Release is completed, so it holds 
-     every earlier minor Release. The major release's `verification` branch stacks on `plans` 
-     after its last minor Release is completed." This replaces stacking on the previous minor 
-     Release's `rc` and stacking `verification` on the last one's `rc`.
-   - `completing-a-release` step 7: "Merge the Release Branch into its parent, with a merge 
-     commit: `main`, or, for a minor Release, its major release's `plans` branch (the base of its 
-     `rc` PR)." Step 8 retargets the PRs whose base was the Release Branch to that parent instead 
-     of `main`.
-   - `completing-a-release` step 8, added: "When a Release Branch was merged into `main`, merge 
-     `main` down every open Release stack, in stack order from its `rc`, so each stack holds the 
-     completed Release."
-   - The 0.3.0 to 0.6.0 plans in `council/releases/` (e.g. "Its `agent/0.3.0/rc` stacks on 
-     `agent/0.2.0/rc`") say each `rc` stacks on `agent/1.0.0/plans`.
-  Not covered: a minor Release that must start before the previous one is completed. 
-  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:30)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal
@@ -197,5 +159,13 @@ should leverage that in our assessment work.
   ("Release") and `completing-a-release` steps 7 and 8 are outside Enoch's roles, so Jefferson or
   the Operator applies them; P8 stays in Proposals until then. (P8, @dylrei :: Enoch 0.1.0 /
   Claude Opus 5.5 2026-12-16 14:36)
+- Applied by Jefferson in `4eee58b` on `agent/1.0.0/plans`: `start-step` step 2 now reads
+  `git switch --no-track -c ...`. Removed from Proposals. (P6, @dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-16 14:53)
+- Applied by Jefferson in `4eee58b` on `agent/1.0.0/plans`: `METHODOLOGY.md` "Release" stacks
+  every minor Release's `rc` on its major release's `plans` and merges it back there, and
+  `completing-a-release` steps 4, 7, and 8 and "UAT Form" merge a Release Branch into its parent.
+  With Enoch's changes to AUTO and the 0.3.0 to 0.6.0 plans, P8 is fully applied. Removed from
+  Proposals. (P8, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:53)
 
 ## Future

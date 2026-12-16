@@ -123,6 +123,20 @@ one: Enoch completes `agent/0.1.0/rc` with the tooling at `0.2.0-rc.<n>` (from a
 result. No test repository is used. `T3`'s tag logging on a UAT-form branch is checked in 0.3.0, 
 whose UAT procedures (`T10`) first use UAT-form branches.
 
+Release Candidate `0.2.0-rc.1` passed on 2026-12-16 (`council/artifacts/100_validation/0_2_0.md`;
+PR #21), with @dylrei observing every step.
+ - S1, completing 0.1.0: Enoch completed Release 0.1.0 with `completing-a-release` from a
+   worktree of `agent/0.1.0/rc`, after @dylrei's approval and `confirm 0.1.0` in Slack. The step
+   documents are archived under `council/releases/released/0.1.0/` as `COMPLETED`. The working
+   copy and the plan are `RELEASED`. `8cb59a5` and the annotated tag `0.1.0` are on `origin`, and
+   PR #22 merged `agent/0.1.0/rc` into `main` (`aa5b406`). S1.9 failed as scripted: PR #8 could
+   not be approved by @dylrei, who had pushed its latest commits, and was squash-merged without
+   approval and reverted. @dylrei accepted the PR #22 route as meeting S1's pass condition, with
+   the failure recorded as a gap.
+ - S2, the canary's gaps: @dylrei agreed that the thirteen gaps listed are real and recorded where
+   they can be acted on. Four were found in S1, including the PR #8 approval and the merge deny
+   that blocked Enoch (PARK P7).
+
 ## Release Approval
 
 ## Open Questions

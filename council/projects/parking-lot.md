@@ -15,11 +15,22 @@ here.
 
 ## Features Needed
 ### Workflow Streamlining
-Core Principles:
- - Cleanup and end-of-step work should take place **before** a PR approval, not after it
- - 
-Changes that cut steps, pushes, or Operator actions from the step workflow without weakening 
-its approvals. Parked: P1 (record acceptance with a local commit, not a push).
+#### Core Principles
+ - End-of-step work should take place **before** a PR approval, not after it
+ - End-of-step work should be done by the Author of the step, not Enoch
+
+#### High-Level Sequence
+ - Core Step work completed and reviewed (e.g., questions asked and resolved, step documents 
+   filled in)
+ - Operator signals acceptance of work
+ - Author considers step "completed" but takes no git actions
+ - Author marks step document WIP
+ - Author updates Project document with records of step activity
+ - Future: Author creates Task for Enoch stating that step X for Release Y has been completed
+ - Author runs commit-and-push
+
+#### Changes Required
+
 
 ## Features In Progress
 

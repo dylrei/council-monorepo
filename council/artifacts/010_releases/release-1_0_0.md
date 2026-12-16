@@ -120,10 +120,35 @@ Release runs its own Validation under it, so it and Devcontainer come early.
 
 
 ## Intent
+Accepted: `020_intent/1_0_0-AUTO.md` (PR #11). An Operator takes a Release from an approved plan to 
+completion while agents do each step's work, driven by Tasks and orchestrated by Enoch; the 
+Operator answers questions, decides proposals, and approves steps in GitHub and Slack. All 15 AUTO 
+features are in scope. Out of scope: PR comments not on a question or proposal, notification 
+channels other than Slack, and devcontainer uses beyond `INDEX=0`. The minor Releases share this 
+one Intent. Guardrails: only mapped Operators' PR comments are acted on; Enoch merges only 
+approved PRs and never pushes to `main`; a UAT never tags or touches `main`; no agent starts above 
+95% of plan usage without permission; a Task grants no role; agents stop and report gaps.
 
 ## Design Choices
+Accepted: `030_design_choices/1_0_0-AUTO.md` (D1-D33, PR #12), one document for all of 1.0.0, 
+used as is by each minor Release. Key choices: Python in this repository; the Listener in its own 
+container and Dispatch in a devcontainer, sharing a durable file queue of Events; the GitHub 
+adapter polls the API and filters to mapped Operators; Dispatch routes Events by one fixed table 
+that also picks each session's branch, runs each session in its own worktree, and records it; a 
+periodic tick starts one Enoch session, only when there is possibly work; approvals reach agents 
+as Listener Events, replacing the in-session PR watch (D9); every Dispatch session goes through 
+the Usage Check (D10); devcontainers have their own clone, credentials, and an in-container 
+firewall, and headless sessions skip permission prompts; UAT mode comes from the branch name. 
+These led to AUTO P48-P51.
 
 ## Plans
+Accepted: `040_plans/1_0_0-AUTO.md` (T1-T29, PR #13). 1.0.0 is built as five minor Releases, in 
+order: 0.2.0 (templates, archiving, logged tags, and `completing-a-release`, then completing 0.1.0 
+from a worktree of `agent/0.1.0/rc`, AUTO P52); 0.3.0 (Devcontainer, Usage Check, UAT 
+procedures); 0.4.0 (Tasks and Enoch's skills); 0.5.0 (Listener and Dispatch); 0.6.0 (GitHub 
+interaction and Approving a Step). 0.2.0's `rc` stacks on `agent/1.0.0/plans`. Main risks: 
+whether headless sessions refresh the usage cache, the firewall under Docker on macOS, the first 
+real use of `WORKTREE`, and the size of Tranche D.
 
 ## Requirements
 

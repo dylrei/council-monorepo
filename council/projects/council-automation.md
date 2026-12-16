@@ -360,6 +360,11 @@ the first session fails. Once the Listener's approval Events are turned on, agen
 a PR from inside a session. Approval drives the next step without the Operator starting it:
  - When a step's PR is approved, the step's Author (or, in a step with no Author Role, the agent 
    that opened the step's PR) sets the step's documents to `WIP`
+ - Enoch writes a short summary of the approved step into that step's section of the Release's 
+   working copy in `council/artifacts/010_releases/`: what was Accepted (documents and PR), the 
+   main decisions or plan, and any AUTO Proposals the step produced. Enoch writes the summary, 
+   then adds it to the working copy and commits it on the approved step's branch, before creating 
+   the next step's branch
  - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers. The 
    Author's Task includes creating the step's documents from the step's template (one per Project 
    per Release for Intent, then one per Accepted document of the previous step), with the 
@@ -677,6 +682,11 @@ A UAT run in this repo is designed to be thrown away:
   and tag there while the tool's code comes from the current checkout, so 0.2.0's tooling can
   complete 0.1.0 without merging 0.2.0 into 0.1.0's tag. (P52, @dylrei :: Enoch 0.1.0 / Claude Opus
   5.5 2026-12-16 00:11)
+- Adopted. "Approving a Step" now has Enoch write a short summary of each approved step into that
+  step's section of the Release's working copy (what was Accepted, the main decisions or plan, and
+  any AUTO Proposals), committed on the approved step's branch before the next step's branch is
+  created. Enoch wrote 1.0.0's Intent, Design Choices, and Plans summaries the same way. (P53,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:20)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

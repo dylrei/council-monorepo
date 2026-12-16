@@ -82,6 +82,9 @@ with the `start-step` skill and the Verification documents.
 Any agent granted an Author Role above is also granted Author role on the Release working copy for 
 the current release located in `council/artifacts/010_releases/`.
 
+Any agent granted an Author Role above is also granted Review Role on the boundaries document 
+located in `council/projects/BOUNDARIES.md`.
+
 ## Owned Files
 A Council `.md` file whose frontmatter has an `owner` key is owned; a file without `owner` is not, 
 and follows the role assignments elsewhere in this file. On an owned file, regardless of any grant 

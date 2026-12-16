@@ -1,6 +1,6 @@
 ---
 name: boundaries
-status: DRAFT
+status: REVIEW
 description: Establishes boundaries between interacting or overlapping Projects and how agents 
   apply them.
 ---
@@ -36,3 +36,48 @@ When working on a Project, a Council Agent:
     the Operator Handle to Slack user ID map, and the approval rules.
   - INTR's `await` command is built on an INFRA Subscription.
   - Refined by Design Choices for 0.1.0: INFRA D6, INTR D9.
+
+### AUTO / INFRA
+  - INFRA owns the Event, the Router, Subscriptions, and the Slack adapter with its Socket Mode 
+    connection.
+  - AUTO owns running the Listener as one long-running service in its own container, with a 
+    health check and restart policy, and Dispatch, which starts agent sessions for routed 
+    Events ("Listener and Dispatch").
+  - AUTO owns the GitHub adapter, which turns PR review comments and approvals into Events. AUTO 
+    MAY extend the Event and Router to carry them, but MUST NOT change how existing Slack Events 
+    are received or routed.
+  - Any overlap or conflict between AUTO and INFRA is resolved in favor of AUTO: AUTO owns the 
+    contested responsibility, and MAY change the INFRA pieces it covers as AUTO work, without 
+    bringing INFRA into the Release.
+
+### AUTO / INTR
+  - INTR owns posting to Slack, the Operator Handle to Slack user ID map, the approval rules, 
+    and `await`.
+  - AUTO owns replies posted to GitHub PR threads, the Operator Handle to GitHub login map (e.g. 
+    `council/github.yaml`), and the rule that only mapped Operators' comments are acted on.
+  - AUTO uses INTR's `post` and `await` (e.g. for the Usage Check and Operator notification).
+  - Any overlap or conflict between AUTO and INTR is resolved in favor of AUTO: AUTO owns the 
+    contested responsibility, and MAY change the INTR pieces it covers as AUTO work, without 
+    bringing INTR into the Release.
+
+## Open Questions
+
+## Proposals
+
+## Discussion
+- Adopted, with the Operator's addition in session that any overlap or conflict between AUTO and 
+  INFRA, or AUTO and INTR, is resolved in favor of AUTO. "Boundaries" now has "AUTO / INFRA" and 
+  "AUTO / INTR"; AUTO MAY change the INFRA and INTR pieces a contested responsibility covers, as 
+  AUTO work. Because of that rule, "AUTO / INTR" no longer says AUTO uses `post` and `await` 
+  "without changing them". (P1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:06)
+- Resolved by adopting P1. The connection `await` uses overlaps AUTO's single Listener, so AUTO 
+  owns the change that has `await` receive its Events from the Listener, under both "AUTO / 
+  INFRA" and "AUTO / INTR". (Q1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:06)
+- Resolved by adopting P1. INTR keeps its existing approval rules; approvals AUTO adds (step 
+  approvals from GitHub, "Approving a Step") overlap them and so are AUTO's, under "AUTO / INTR". 
+  (Q2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:06)
+- Resolved by adopting P1. Changes to the Slack adapter that a long-running Listener needs (e.g. 
+  a dropped connection, redelivered events) MAY be made by AUTO, under "AUTO / INFRA". (Q3, 
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:06)
+
+## Future

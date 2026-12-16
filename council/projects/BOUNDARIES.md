@@ -63,6 +63,16 @@ When working on a Project, a Council Agent:
 ## Open Questions
 
 ## Proposals
+- **P2** Record the boundary refinements from the Accepted Design Choices for AUTO in 1.0.0 
+  (`030_design_choices/1_0_0-AUTO.md`), as "How to Use This File" requires. Under "AUTO / INFRA", 
+  add: "Refined by Design Choices for 1.0.0: AUTO D3 and D16 (one Listener receives every Slack 
+  Event, and `await` reads Slack Events from the Listener's log instead of its own connection), 
+  D4 (Events are persisted in a durable file queue, superseding INFRA D7's 'Events MUST NOT be 
+  persisted'), and D5 and D33 (AUTO's GitHub adapter polls as the Council GitHub App and filters 
+  its input)." Under "AUTO / INTR", add: "Refined by Design Choices for 1.0.0: AUTO D16 (`await` 
+  keeps its interface and filters but reads Slack Events from the Listener), D20 (headless 
+  sessions notify with INTR's `post`), and D27 (the Operator Handle to GitHub login map is 
+  `council/github.yaml`)." (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:33)
 
 ## Discussion
 - Adopted, with the Operator's addition in session that any overlap or conflict between AUTO and 

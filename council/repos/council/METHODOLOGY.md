@@ -196,7 +196,8 @@ Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manag
 With regard to annotation, WIP and TESTING have the same meaning as REVIEW; RELEASED has the same meaning as ACTIVE. In the future, these statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
 Acceptance of a Release prompts creation of a Release Branch - a branch off `main` (or stacked 
-on the previous release's `rc` branch) with a name in the form `agent/<release-tag>/rc`. 
+on the previous release's `rc` branch, or, for a minor Release, on its major release's `plans` 
+branch, as below) with a name in the form `agent/<release-tag>/rc`. 
 This branch creates the basis for a "stack" of branches, with each branch on the list branching from the branch immediately above it:
 
 - `agent/<release-tag>/rc`
@@ -212,7 +213,7 @@ From Design Choices on, each step branch is created by the Council Agent that ho
 Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
 `intent` branches are created by a Council Operator.
 
-For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), the first minor Release's `rc` branch stacks on the major release's `plans` branch, each later minor Release's `rc` on the previous minor Release's `rc`, and the major release's `verification` branch on the last minor Release's `rc`. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
+For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), every minor Release's `rc` branch stacks on the major release's `plans` branch, created from it once the previous minor Release is completed, so that it holds every earlier minor Release. A completed minor Release's Release Branch merges back into the major release's `plans` branch, not into `main`. The major release's `verification` branch stacks on `plans` after its last minor Release is completed. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
 
 Before a Release is completed, each step branch is merged into its parent in stack order, from `validation` up to the Release Branch, and the completion runs on the Release Branch (METHOD Design Choices D6, Release 0.1.0).
 
@@ -441,6 +442,14 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   reference, but MUST record that the reference was evaluated and why it still holds. This
   replaces the rule that a minor Release MAY incorporate its major release's Intent and Design
   Choices documents. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
+- Adopted PARK P8 in `council/projects/parking-lot.md`. "Release" now says every minor Release's
+  `rc` stacks on its major release's `plans` branch, created from it once the previous minor
+  Release is completed, so it holds every earlier minor Release; a completed minor Release's
+  Release Branch merges back into `plans`, not into `main`; and the major release's
+  `verification` stacks on `plans` after its last minor Release. This replaces stacking each minor
+  Release's `rc` on the previous one's and `verification` on the last one's. The Release Branch
+  sentence above the stack list now names the major release's `plans` as a minor Release's base.
+  (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 14:41)
 
 ## Future
 

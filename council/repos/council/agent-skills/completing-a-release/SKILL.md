@@ -61,8 +61,8 @@ Commands that only read the worktree, writing files in it, and pushing from it a
    `council/releases/released/<release-tag>/`, set the Release working copy to RELEASED and the
    step documents to COMPLETED, write the working copy back to the plan in `council/releases/`,
    make one commit and the annotated tag `<release-tag>` on the Release Branch, have Enoch push
-   the branch and the tag, and merge the Release Branch into `main` once a codeowner approves its
-   PR. In that skill's step 7, the Operator makes the commit, since it is in the worktree. In
+   the branch and the tag, and merge the Release Branch into its parent (`main`, or, for a minor
+   Release, its major release's `plans` branch; see step 7) once a codeowner approves its PR. In that skill's step 7, the Operator makes the commit, since it is in the worktree. In
    place of that skill's step 8, Enoch continues with step 5 below. A refusal, a request for
    changes, or no reply ends the procedure as `release-approval` step 9 says.
 5. **Run the completion.** Enoch asks the Operator to run, from the current checkout,
@@ -78,19 +78,22 @@ Commands that only read the worktree, writing files in it, and pushing from it a
 6. **Push the Release Branch and the tag.** `git push origin agent/<release-tag>/rc`, then
    `git push origin <release-tag>`. This overrides `release-approval`'s rule that the agent does
    not push, as "Enoch Roles" in `council/ROLES.md` allows.
-7. **Merge the Release Branch into `main`.** If the Release Branch has no open PR into `main`,
-   Enoch opens one (`scripts/agent-gh pr create --base main --head agent/<release-tag>/rc`). Once a
-   codeowner approves it, Enoch merges it into `main`. If the session cannot merge (e.g. its
-   settings deny merging), Enoch says so and asks the Operator how to proceed.
+7. **Merge the Release Branch into its parent.** The parent is `main`, or, for a minor Release,
+   its major release's `plans` branch (the base of its `rc` PR; `METHODOLOGY.md`, "Release"). If
+   the Release Branch has no open PR into its parent, Enoch opens one (`scripts/agent-gh pr create
+   --base <parent> --head agent/<release-tag>/rc`). Once a codeowner approves it, Enoch merges it
+   into the parent with a merge commit. If the session cannot merge (e.g. its settings deny
+   merging), Enoch says so and asks the Operator how to proceed.
 8. **Close the Release's step PRs and bring the next stack up to date.** Each of the Release's
    own step PRs that is still open (its head is an `agent/<release-tag>/<step>` branch, squash-
    merged in step 3) is closed with a comment naming the squash commit on its parent; it is not
    retargeted. Enoch then retargets each other open PR whose base was the Release Branch (e.g. the
-   next Release's `rc` PR) to `main`; it stays open until its own Release is completed. In the
-   current checkout, Enoch merges `main` into each retargeted PR's head branch, resolving
-   conflicts on the completed Release's archived step documents in `main`'s favor, pushes it, and
-   switches back to the branch it started on. Any other conflict stops the procedure, and Enoch
-   tells the Operator.
+   next Release's `rc` PR) to the Release Branch's parent (step 7); it stays open until its own
+   Release is completed. When the parent is `main`, Enoch, in the current checkout, merges `main`
+   down every open Release stack, in stack order from its `rc`, so each stack holds the completed
+   Release, resolving conflicts on the completed Release's archived step documents in `main`'s
+   favor and pushing each branch. Enoch then switches back to the branch it started on. Any other
+   conflict stops the procedure, and Enoch tells the Operator.
 9. **Ask for the worktree's removal.** Enoch asks the Operator to remove the worktree (e.g.
    `git worktree remove .worktrees/<release-tag>`), and tells the Operator the Release is
    completed.
@@ -98,8 +101,9 @@ Commands that only read the worktree, writing files in it, and pushing from it a
 ## UAT Form
 A Release Branch is in the UAT form when it is named `agent/uat/<release-tag>/rc`, as every branch
 of a UAT is named `agent/uat/<release-tag>/<name>` (AUTO "UAT Isolation"). In the UAT form:
- - `main` means `agent/uat/<version>/main`, where `<version>` is the tag of the Release whose UAT
-   it is, in steps 4, 7, and 8
+ - where the Release Branch's parent would be `main` (steps 4, 7, and 8), it is
+   `agent/uat/<version>/main`, where `<version>` is the tag of the Release whose UAT it is; a
+   minor Release's parent is its major release's UAT-form `plans` branch, as usual
  - the completion logs the `git tag` command it would have run instead of tagging, so step 6
    pushes no tag, and the restatement in step 4 says no tag is made
 
@@ -108,5 +112,12 @@ of a UAT is named `agent/uat/<release-tag>/<name>` (AUTO "UAT Isolation"). In th
 ## Proposals
 
 ## Discussion
+- Adopted PARK P8 in `council/projects/parking-lot.md`. Step 7 merges the Release Branch into
+  its parent with a merge commit once a codeowner approves its PR: `main`, or, for a minor
+  Release, its major release's `plans` branch, opening the PR if there is none. Step 8 retargets
+  the other PRs based on the Release Branch to that parent and, when the parent is `main`, merges
+  `main` down every open Release stack from its `rc`. Step 4's restatement and "UAT Form" now name
+  the Release Branch's parent; a UAT-form parent is `agent/uat/<version>/main` only where it
+  would be `main`. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 14:41)
 
 ## Future

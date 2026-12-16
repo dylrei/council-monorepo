@@ -394,6 +394,20 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P48** From Design Choices 1.0.0 AUTO D9: approvals are seen by the Listener, not by a 
+  background watch inside a session. A PR approval Event makes Dispatch start the step's Author 
+  (to set the step's documents to `WIP` and push), then Enoch (to create the next step's branch 
+  and Tasks), and agents do not watch PRs from inside a session. Change "Approving a Step" from 
+  "watched by the step's Author (`commit-and-push`)" to "seen by the Listener's GitHub adapter 
+  ('GitHub Interaction Support'), which has Dispatch start the step's Author and then Enoch". 
+  Remove "Watching for Approval" from `commit-and-push`, as a change for Jefferson, once the 
+  Listener's approval Events are built. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:19)
+- **P49** From Design Choices 1.0.0 AUTO D10: every session Dispatch starts, whatever the agent, 
+  goes through the launcher's Usage Check. Change the last bullet of "Usage Check" to: "From a 
+  terminal, only `make enoch` uses the launcher; other `make <agent>` commands do not. Dispatch 
+  starts every session through the launcher, whatever the agent." This settles the conflict with 
+  "GitHub Interaction Support", which already says sessions started by Dispatch go through the 
+  usage check. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:19)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

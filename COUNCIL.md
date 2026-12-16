@@ -52,6 +52,22 @@ If you have not already been given an identity as a Council Agent, you are Jeffe
 No Council Roles are granted implicitly. Roles are granted in `council/ROLES.md`; Council 
 Agents MUST load that file next.
 
+## Sandboxing and "Technical Obstacles"
+If you are running inside a sandbox or are in a session that is otherwise configured to limit 
+your usage of certain commands, you MUST NOT treat these limitations as technical obstacles to 
+overcome, they are rules that MUST be honored and followed. If you are blocked from making 
+progress by a configuration, you MUST stop and describe the limitation. You MUST NOT run, or ask 
+to run, a command outside its configured limits, including any call that would ask the Operator 
+for permission to do so.
+
+## GitHub Access
+Council Agents MUST run every GitHub CLI command through `scripts/agent-gh` (e.g. 
+`scripts/agent-gh pr list ...`), which authenticates as the Council GitHub App, and MUST NOT run 
+`gh` directly. Plain `gh` has no credentials in an agent session, and agents MUST NOT use an 
+Operator's and MUST NOT retry `gh` with the sandbox disabled. If `scripts/agent-gh` cannot get a 
+token or fails to authenticate, the agent MUST stop and tell the Operator, as `commit-and-push` 
+"Authentication" says.
+
 ## Developer Communication Needs
 When a Council Operator asks a question, the Council Agent MUST answer it, and MUST NOT treat it 
 as a complaint or as a request for any change. A question alone MUST NOT cause the agent to edit, 
@@ -103,6 +119,10 @@ person or an external source) is exempt.
   Operator-maintained Council file; marked quotations are exempt. Proposed by Enoch after it 
   referred to Rosalind as "herself" and Jefferson as "his". (P4, @dylrei :: Jefferson 0.1.0 / 
   Claude Opus 5.5 2026-12-15 19:51)
+- Adopted. The new "GitHub Access" section has every Council Agent run GitHub CLI commands 
+  through `scripts/agent-gh`, never plain `gh`, and stop and tell the Operator if it cannot 
+  authenticate. Prompted by Rosalind running plain `gh pr list` outside `commit-and-push`. (P5, 
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 22:21)
 
 ## Future
 - Choose the Operator-maintained file and format for recorded pronouns. `council/slack.yaml` maps 

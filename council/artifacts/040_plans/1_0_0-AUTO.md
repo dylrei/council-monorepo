@@ -53,10 +53,11 @@ Sequence" gives the order of the minor Releases and the reason for it.
   Release end to end: merges the step branches up the stack once Validation is Accepted, obtains 
   approval with `release-approval`, runs `make complete-release`, pushes the Release Branch and 
   tag, merges the Release Branch into `main` once a codeowner approves, and retargets open PRs 
-  whose base was that Release Branch. Enoch's `PROFILE.md` maps the skill to its request. If AUTO 
-  P52 is adopted, `make complete-release` also runs against a worktree of another Release Branch, 
-  so that 0.1.0 can be completed with 0.2.0's tooling.
-- **Decisions:** AUTO "Completing a Release", `AUTO D17`, `AUTO D24`
+  whose base was that Release Branch. Enoch's `PROFILE.md` maps the skill to its request. 
+  `make complete-release TAG=<release-tag> WORKTREE=<path>` runs its checks and actions in a 
+  worktree of that Release Branch, leaving the commit and tag there, so that 0.1.0 is completed 
+  with 0.2.0's tooling; without `WORKTREE`, it works on the current checkout.
+- **Decisions:** AUTO "Completing a Release" (with AUTO P52), `AUTO D17`, `AUTO D24`
 - **Blocked by:** `T2`, `T3`
 - **Estimate:** 1 session; Operator approves in Slack and approves the merge PR
 
@@ -350,7 +351,8 @@ Sequence" gives the order of the minor Releases and the reason for it.
 - Enoch proposes a Release document in `council/releases/` for each of 0.2.0 through 0.6.0 and 
   creates them at an Operator's request ("Major Release Decomposition"). 0.2.0's `rc` stacks on 
   `agent/1.0.0/plans`, and each later minor Release's on the previous one's.
-- Completing 0.1.0 with 0.2.0's tooling depends on AUTO P52 (`T4`).
+- 0.1.0 is completed from a worktree of `agent/0.1.0/rc`, with 0.2.0's tooling (`T4`, AUTO 
+  "Completing a Release").
 - After 0.1.0 is completed, Enoch retargets PR #10 to `main` (Release 1.0.0, "Included Work").
 - Operator actions: running Docker and logging in to Claude in each devcontainer (`T5`, `T6`, 
   `T8`); the Slack approval and codeowner approvals for completing 0.1.0 (`T4`); the GitHub login 
@@ -365,8 +367,8 @@ Sequence" gives the order of the minor Releases and the reason for it.
   terminal sessions, and Usage Check needs another design before `T21`.
 - If the in-container firewall does not work under Docker on the Operator's Mac (`T5`, `T8`), 
   D7 needs another design before any devcontainer work proceeds.
-- `T4` depends on AUTO P52; if it is rejected, completing 0.1.0 with 0.2.0's tooling needs 
-  another approach, and 0.2.0's Validation changes with it.
+- Completing 0.1.0 from a worktree (`T4`) is the first use of `WORKTREE`, on a real Release 
+  Branch; a test-repository run first reduces the risk of a bad commit or tag.
 - `T21`, `T26`, and the whole of Tranche D are the largest and least certain estimates.
 - As a canary, each step may find gaps that become AUTO Proposals and change later tickets.
 

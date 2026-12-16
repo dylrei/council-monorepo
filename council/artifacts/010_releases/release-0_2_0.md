@@ -79,36 +79,41 @@ form, where the completion prints `would run: git tag ...` instead of tagging (R
 step documents now read them from the archive path when it exists.
 
 ## Implementation
-Accepted: `060_implementation/0_2_0-AUTO.md` (PR #19, approved at `c9ac173`). `T2`-`T5` are 
-complete: `step-documents-active` passes `WIP` or `ACTIVE` (R4-R5); the completion archives step 
-documents to `council/releases/released/<release-tag>/` in its one commit, with an 
+Accepted: `060_implementation/0_2_0-AUTO.md` (PR #19, approved at `baf7e3e`). All six tickets are 
+complete and every requirement (R1-R19) passes with no `xfail`: the Verification and Validation 
+templates (R1-R3); `step-documents-active` passing `WIP` or `ACTIVE` (R4-R5); archiving step 
+documents to `council/releases/released/<release-tag>/` in the completion's one commit, with an 
 `archive-absent` check and a restore that removes the archive's directories (R6-R9); 
-`on-rc-branch` accepts the UAT form, where the completion prints `would run: git tag ...` instead 
-of tagging (R10-R12); and `--worktree <path>` makes the worktree the completion's root, with a 
-`worktree-of-this-repository` check and no worktree created or removed (R15-R17, and R14's Python 
-side). `T1`, R13, the `Makefile` line of R14, and `T6` change files outside the Implementation 
-step's grant and wait on the document's Q1; their tests stay `xfail`. A fresh final review found 
-one Important defect, fixed before approval: Ctrl-C after `git tag` had written the tag no longer 
-resets the branch under it. Five rulings and six deferred minors are recorded in the document. 
-`make test` gives 155 passed, 8 xfailed.
+`on-rc-branch` accepting the UAT form, where the completion and `make-release` log the `git tag` 
+command instead of tagging (R10-R13); `make complete-release ... WORKTREE=<path>` making the 
+worktree the completion's root, with a `worktree-of-this-repository` check and no worktree 
+created or removed (R14-R17); and Enoch's `completing-a-release` skill and `PROFILE.md` entry 
+(R18-R19). Q1 settled who edited the files outside the Implementation grant: the Operator made 
+the templates and the `Makefile` line, and Jefferson the skill texts and Enoch's profile. Two 
+final reviews ran: the first (`6ae99f9..0594c11`) led to a fix keeping a completion whose tag is 
+already written when interrupted; the second, a one-time exception for the commits after it 
+(`0594c11..862ffe6`), led to the frontmatter check skipping `.worktrees/` and to Jefferson's 
+fixes to `completing-a-release` (Q2), including that the Operator runs git commands that change 
+the worktree. `make test` gives 164 passed.
 
 ## Verification
 
 ## Release Candidate
-`make-release` was run on the approved Implementation, the head of 
-`agent/0.2.0/implementation` (`c9ac173`), on 2026-12-16. No release candidate was tagged: four 
-features are not implemented, all waiting on Q1 of `060_implementation/0_2_0-AUTO.md`. No feature 
-is left not decided.
+`make-release` was run on the approved Implementation at `c9ac173` (2026-12-16) and did not tag: 
+four features waited on Implementation Q1. After Q1 and Q2 were resolved, it ran again on the 
+approved Implementation, the head of `agent/0.2.0/implementation` (`baf7e3e`), and tagged it 
+`0.2.0-rc.1` (2026-12-16). Every feature is implemented, and no feature is left not decided. 
+`make test` gives 164 passed, with no `xfail` markers.
 
 ### Feature Coverage
 | Feature | Origin | Decided by | Traces to | Implemented | Evidence |
 |---|---|---|---|---|---|
-| AUTO: "Verification and Validation Templates" | listed | Release document | AUTO D6; AUTO T1; AUTO R1-R3 | no | R1-R3 tests `xfail`; no T1 ledger `complete` line; Implementation Q1 open |
+| AUTO: "Verification and Validation Templates" | listed | Release document | AUTO D6; AUTO T1; AUTO R1-R3 | yes | `tests/auto/test_t1_templates.py` pass, no `xfail`; ledger T1 complete |
 | AUTO: "Archive a Release's Step Documents" | listed | Release document | AUTO T3; AUTO R6-R9 | yes | `tests/auto/test_t3_archive.py` pass, no `xfail`; ledger T3 complete |
-| AUTO: the tag logging in "UAT Isolation" | listed | Release document | AUTO D17 (1.0.0); AUTO T4; AUTO R10-R13 | no | R10-R12 pass, no `xfail`; R13 (`make-release` text) `xfail`; ledger T4 complete for R10-R12 only; Implementation Q1 open |
-| AUTO: "Completing a Release", with `WORKTREE` | listed | Release document | AUTO D2-D5, D18 and D24 (1.0.0); AUTO T5, T6; AUTO R14-R19 | no | R15-R17 pass, no `xfail`; R14 (`Makefile`), R18-R19 (skill, Enoch's `PROFILE.md`) `xfail`; no T6 ledger line; Implementation Q1 open |
+| AUTO: the tag logging in "UAT Isolation" | listed | Release document | AUTO D17 (1.0.0); AUTO T4; AUTO R10-R13 | yes | `tests/auto/test_t4_uat.py` pass, no `xfail`; ledger T4 complete (R10-R12, R13) |
+| AUTO: "Completing a Release", with `WORKTREE` | listed | Release document | AUTO D2-D5, D18 and D24 (1.0.0); AUTO T5, T6; AUTO R14-R19 | yes | `tests/auto/test_t5_worktree.py` and `test_t6_skill.py` pass, no `xfail`; ledger T5 (R15-R17, R14) and T6 complete |
 | AUTO: the completion accepts pre-P8 `ACTIVE` | added | Accepted Design Choices (`030_design_choices/0_2_0-AUTO.md` D1, PR #16) and Plans (`T2`, PR #17) | AUTO D1; AUTO T2; AUTO R4-R5 | yes | `tests/auto/test_t2_active.py` pass, no `xfail`; ledger T2 complete |
-| Completion Criterion: 0.1.0 completed with `completing-a-release` from a worktree, step documents archived | listed | Release document | AUTO D2-D5; AUTO T3, T5, T6; AUTO R6-R9, R14-R19 | no | depends on T6 and R14 (Q1); shown by 0.2.0's Validation |
+| Completion Criterion: 0.1.0 completed with `completing-a-release` from a worktree, step documents archived | listed | Release document | AUTO D2-D5; AUTO T3, T5, T6; AUTO R6-R9, R14-R19 | yes (tooling) | the features above; the completion itself is 0.2.0's Validation |
 
 ## Validation
 Mode: User Acceptance Testing (`user-acceptance-testing`), not under UAT Isolation. As a one-time 

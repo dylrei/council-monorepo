@@ -1,9 +1,9 @@
 ---
 name: release-0_2_0
 tag: 0.2.0
-status: REVIEW
+status: WIP
 description: >-
-  The plan file for Release 0.2.0, a minor Release of 1.0.0
+  The plan file for Release 0.2.0
 ---
 
 # Release 0.2.0

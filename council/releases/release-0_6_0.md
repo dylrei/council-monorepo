@@ -1,7 +1,7 @@
 ---
 name: release-0_6_0
 tag: 0.6.0
-status: DRAFT
+status: REVIEW
 description: >-
   The plan file for Release 0.6.0, a minor Release of 1.0.0
 ---

@@ -1,7 +1,7 @@
 ---
 name: release-0_3_0
 tag: 0.3.0
-status: DRAFT
+status: REVIEW
 description: >-
   The plan file for Release 0.3.0, a minor Release of 1.0.0
 ---
@@ -28,6 +28,9 @@ Its `agent/0.3.0/rc` stacks on `agent/0.2.0/rc`.
    its own clone and credentials
  - `make enoch` asks before starting above 95% of plan usage
  - The UAT procedures are written
+ - `T3`'s tag logging is checked by the UAT procedures: on a UAT-form branch 
+   (`agent/uat/<release-tag>/<name>`), `make complete-release` and `make-release` log the 
+   `git tag` command they would have run, and create no tag
 
 ## Intent
 
@@ -44,6 +47,9 @@ Its `agent/0.3.0/rc` stacks on `agent/0.2.0/rc`.
 ## Release Candidate
 
 ## Validation
+Mode: User Acceptance Testing (`user-acceptance-testing`), under UAT Isolation. 0.3.0's Validation 
+is the first run of its own UAT procedures (`T10`), in devcontainer 0, and also checks `T3`'s tag 
+logging on a UAT-form branch.
 
 ## Release Approval
 
@@ -52,5 +58,12 @@ Its `agent/0.3.0/rc` stacks on `agent/0.2.0/rc`.
 ## Proposals
 
 ## Discussion
+- Resolved by content update, as the Operator chose (a) in session. "Validation" now sets the mode 
+  to User Acceptance Testing under UAT Isolation: 0.3.0's Validation is the first run of its own 
+  UAT procedures (`T10`), in devcontainer 0, and also checks `T3`'s tag logging. (Q1, @dylrei :: 
+  Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:55)
+- Adopted. "Completion Criteria" now says the UAT procedures check `T3`'s tag logging: on a 
+  UAT-form branch, `make complete-release` and `make-release` log the `git tag` command they would 
+  have run and create no tag. (P1, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 00:55)
 
 ## Future

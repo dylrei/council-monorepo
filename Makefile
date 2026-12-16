@@ -30,17 +30,17 @@ complete-release:
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 
 hamilton:
-	claude --name hamilton --append-system-prompt "You are Hamilton, a Council Agent. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name hamilton --settings .claude/hamilton-settings.json --append-system-prompt "You are Hamilton, a Council Agent. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
 
 ROSALIND_PROFILE := council/repos/council/agents/rosalind/PROFILE.md
 
 rosalind:
-	claude --name rosalind --append-system-prompt "You are Rosalind, a Council Agent. Before doing anything else, read $(ROSALIND_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name rosalind --settings .claude/rosalind-settings.json --append-system-prompt "You are Rosalind, a Council Agent. Before doing anything else, read $(ROSALIND_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
 
 JEFFERSON_PROFILE := council/repos/council/agents/jefferson/PROFILE.md
 
 jefferson:
-	claude --name jefferson --append-system-prompt "You are Jefferson, a Council Agent. Before doing anything else, read $(JEFFERSON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+	claude --name jefferson --settings .claude/jefferson-settings.json --append-system-prompt "You are Jefferson, a Council Agent. Before doing anything else, read $(JEFFERSON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
 
 ENOCH_PROFILE := council/repos/council/agents/enoch/PROFILE.md
 

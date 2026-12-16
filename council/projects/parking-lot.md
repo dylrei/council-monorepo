@@ -88,20 +88,6 @@ should leverage that in our assessment work.
      (`--no-track`, so that no upstream tracking is written to `.git/config`)
   ```
   (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
-- **P7** Deny merging pull requests to every agent but Enoch through per-agent settings. 
-  `.claude/settings.local.json` is loaded by every agent session, and a deny rule in any settings 
-  source overrides an allow in any other, so its `Bash(scripts/agent-gh pr merge:*)` deny also 
-  blocked Enoch, which `council/ROLES.md` ("Enoch Roles") lets merge approved PRs. During 0.2.0 
-  Validation S1 the deny was moved out of `.claude/settings.local.json` and an allow put in 
-  `.claude/enoch-settings.json`, so for now `council/ROLES.md` is the only thing that keeps other 
-  agents from merging. Proposed change: give `hamilton`, `rosalind`, and `jefferson` their own 
-  settings files (e.g. `.claude/hamilton-settings.json`), each with
-  ```json
-  { "permissions": { "deny": ["Bash(scripts/agent-gh pr merge:*)"] } }
-  ```
-  and pass each with `--settings` in its `Makefile` target, as `enoch` already does. Not covered: 
-  where agent settings files are tracked, since `.claude/settings.local.json` is git-ignored. 
-  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:50)
 - **P8** Say where a minor Release's Release Branch merges when the Release is completed. 
   `completing-a-release` step 7 merges the Release Branch into `main`, but a minor Release's `rc` 
   stacks on its major release's `plans` branch, or on the previous minor Release's `rc` 
@@ -177,5 +163,14 @@ should leverage that in our assessment work.
   current template), and the change is queued for Release 0.3.0. Moved to AUTO as "Validation
   Document Names"; queuing it is AUTO P65. (P5, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
   2026-12-16 13:20)
+- Adopted by the Operator in session and applied by the Operator on `agent/1.0.0/plans`, outside a
+  Release step, as a one-time exception to "How Work Leaves PARK". `.claude/hamilton-settings.json`,
+  `.claude/rosalind-settings.json`, and `.claude/jefferson-settings.json` each deny
+  `scripts/agent-gh pr merge`, and the `Makefile` passes each with `--settings`, as `enoch` already
+  passes `.claude/enoch-settings.json`, which allows merging. Agent settings files are tracked in
+  git. A checkout that switches to a branch without them leaves them behind as untracked files,
+  since agent sandboxes block writes to them, and the switch back then fails until they are
+  deleted; they reach `rc` and `main` only when Release 1.0.0 is completed. (P7, @dylrei :: Enoch
+  0.1.0 / Claude Opus 5.5 2026-12-16 14:24)
 
 ## Future

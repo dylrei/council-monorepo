@@ -403,6 +403,11 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P51** In "Approving a Step", change "Agents MUST NOT watch a PR from inside a session." to 
+  "Once the Listener's approval Events are turned on, agents MUST NOT watch a PR from inside a 
+  session." As written, the rule contradicts the section's last bullet, which keeps the 
+  in-session watch until the same change that turns on approval Events removes it. This matches 
+  Design Choices 1.0.0 AUTO D9 as updated. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:52)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

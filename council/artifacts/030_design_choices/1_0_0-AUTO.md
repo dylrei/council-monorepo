@@ -127,7 +127,8 @@ in AUTO.
   (or, in a step with no Author Role, such as Verification, the agent that opened the step's PR), 
   which sets the step's documents to `WIP` and pushes; then (2) Enoch, which creates the next 
   step's branch and Tasks ("Approving a Step"). They are two queue entries, and the second MUST 
-  NOT start if the first fails. Agents MUST NOT watch a PR from inside a session.
+  NOT start if the first fails. Once the Listener's approval Events are turned on, agents MUST 
+  NOT watch a PR from inside a session.
 - **Options considered:** Keep the step's Author watching its PR in the background 
   (`commit-and-push` "Watching for Approval"); have the Listener drive approvals.
 - **Rationale:** The Listener already polls PRs (D5). A session watching in the background is 
@@ -145,8 +146,8 @@ in AUTO.
   Dispatch session ("GitHub Interaction Support").
 - **Rationale:** The 95% guardrail exists for unattended starts, and every Dispatch start is 
   unattended.
-- **Consequences:** "Usage Check" in the AUTO Project says only Enoch is started through the 
-  launcher, so its wording has to change (P49 in `council/projects/council-automation.md`).
+- **Consequences:** AUTO "Usage Check" says the same (P49 in 
+  `council/projects/council-automation.md`).
 
 ### D11: Above 95% with no terminal, the launcher asks once and holds the queue
 - **Decision:** When usage is above 95% and no terminal is attached, the launcher MUST ask the 

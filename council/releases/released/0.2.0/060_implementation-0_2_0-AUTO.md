@@ -1,6 +1,6 @@
 ---
 name: 0_2_0-AUTO
-status: WIP
+status: COMPLETED
 project: AUTO
 release: 0.2.0
 description: >-

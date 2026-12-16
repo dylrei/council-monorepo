@@ -1,7 +1,7 @@
 ---
 name: release-0_2_0
 tag: 0.2.0
-status: TESTING
+status: RELEASED
 description: >-
   The working copy for Release 0.2.0
 ---

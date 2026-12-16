@@ -102,6 +102,18 @@ should leverage that in our assessment work.
   and pass each with `--settings` in its `Makefile` target, as `enoch` already does. Not covered: 
   where agent settings files are tracked, since `.claude/settings.local.json` is git-ignored. 
   (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:50)
+- **P8** Say where a minor Release's Release Branch merges when the Release is completed. 
+  `completing-a-release` step 7 merges the Release Branch into `main`, but a minor Release's `rc` 
+  stacks on its major release's `plans` branch, or on the previous minor Release's `rc` 
+  (`METHODOLOGY.md`, "Release"), so merging it into `main` would also carry the major release's 
+  Intent, Design Choices, and Plans into `main` while the major release is still `WIP`. For 
+  0.2.0, @dylrei decided in session that `agent/0.2.0/rc` merges into `agent/1.0.0/plans` through 
+  its approved PR #14, leaving the tag `0.2.0` off `main` until 1.0.0 is completed. Proposed 
+  change to `council/repos/council/agent-skills/completing-a-release/SKILL.md`, step 7: "Merge the 
+  Release Branch into its parent: `main`, or, for a minor Release, the branch its `rc` is stacked 
+  on (its PR's base)", with step 8 retargeting PRs to that parent instead of `main`. Not covered: 
+  whether `main` is merged into the major release's stack when a minor Release completes. 
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:12)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

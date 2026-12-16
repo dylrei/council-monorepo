@@ -1,7 +1,7 @@
 ---
 name: release-0_2_0
 tag: 0.2.0
-status: WIP
+status: TESTING
 description: >-
   The working copy for Release 0.2.0
 ---
@@ -97,6 +97,11 @@ fixes to `completing-a-release` (Q2), including that the Operator runs git comma
 the worktree. `make test` gives 164 passed.
 
 ## Verification
+Verification of AUTO is complete and Accepted (`council/artifacts/090_verification/0_2_0-AUTO.md`, 
+PR #20, 2026-12-16). Rosalind and Hamilton each assessed the Implementation against every Design 
+Choice and the Release against its Completion Criteria. One nonconformance, D3 (the Operator runs 
+the squash merges and commits in the worktree, not Enoch), was accepted by @dylrei (Verification 
+Q1).
 
 ## Release Candidate
 `make-release` was run on the approved Implementation at `c9ac173` (2026-12-16) and did not tag: 

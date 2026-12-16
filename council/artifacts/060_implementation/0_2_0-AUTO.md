@@ -37,6 +37,10 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 - T3: complete (commits 0b7619e..this commit, tests: make test → exit 0 — 146 passed, 16 xfailed)
 - T4: Ruling: `test_t4_uat.py` had one module-level `xfail` marker over R10-R13, and R13 (`make-release`) is outside this step's grant (Q1) — the marker now applies to `test_r13` alone, so R10-R12 run — cost if wrong: none to behaviour; no assertion changed.
 - T4: complete for R10-R12 (commits 7f16552..this commit, tests: make test → exit 0 — 149 passed, 13 xfailed). R13 waits on Q1.
+- T5: Ruling: `test_t5_worktree.py` had one module-level `xfail` marker over R14-R17, and `test_r14` runs `make`, whose `WORKTREE` line is outside this step's grant (Q1) — the marker now applies to `test_r14` alone, and R14's Python side (`--worktree ../wt` from the checkout) was checked by hand: exit 0, the worktree's working copy `RELEASED`, the checkout's branch unchanged — cost if wrong: R14's relative-path assertion runs only once Q1 is resolved.
+- T5: Ruling: `test_r17_no_worktree_is_created_or_removed` compared `git worktree list --porcelain` before and after, which includes each worktree's `HEAD`, and R15 requires a successful completion to commit in the worktree, moving its `HEAD` — R17's first sentence (MUST NOT create or remove worktrees) and R15 settle it: the test now compares the list without its `HEAD` lines, so worktrees and their branches must be the same — cost if wrong: R17's text ("`git worktree list` MUST be the same") reads more strictly than the test now checks; the Requirements wording may want aligning.
+- T5: Ruling: `worktree-of-this-repository` also fails when `<path>` is not the top level of its worktree (e.g. a plain directory inside this checkout, where git would find the checkout's own repository) — R16 says the check passes "only when" the common directories match, which allows a further condition, and this keeps a mistyped path from passing — cost if wrong: a path that R16's wording alone would pass is refused, and the completion changes nothing.
+- T5: complete for R15-R17 and R14's Python side (commits ca8f35b..this commit, tests: make test → exit 0 — 154 passed, 8 xfailed). R14's `Makefile` line waits on Q1.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -55,9 +59,9 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | yes | — |
 | R13 | `test_r13_make_release_logs_instead_of_tagging_on_the_uat_form` | no (Q1) | — |
 | R14 | `test_r14_make_passes_worktree_and_a_relative_path_is_resolved` | no (Q1) | — |
-| R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | no | — |
-| R16 | `test_r16_the_worktree_must_belong_to_this_repository`, `test_r16_the_checkouts_main_worktree_passes` | no | — |
-| R17 | `test_r17_no_worktree_is_created_or_removed` | no | — |
+| R15 | `test_r15_checks_and_actions_run_in_the_worktree`, `test_r15_checks_are_made_in_the_worktree` | yes | — |
+| R16 | `test_r16_the_worktree_must_belong_to_this_repository`, `test_r16_the_checkouts_main_worktree_passes` | yes | — |
+| R17 | `test_r17_no_worktree_is_created_or_removed` | yes | — |
 | R18 | `test_r18_the_skill_describes_each_step_in_order` | no (Q1) | — |
 | R19 | `test_r19_enochs_profile_names_the_skill` | no (Q1) | — |
 

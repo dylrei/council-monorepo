@@ -28,8 +28,6 @@ from council_monorepo.tests.method.release_repo import (
     ReleaseRepo,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="AUTO T5 not implemented")
-
 OTHER_BRANCH = "agent/1.0.0/rc"
 
 
@@ -48,9 +46,20 @@ def with_worktree(tmp_path: Path) -> Setup:
 
 
 def worktrees(repo: ReleaseRepo) -> str:
-    return repo.git("worktree", "list", "--porcelain")
+    """The worktrees and their branches. Each one's `HEAD` line is left out: a successful
+    completion commits in the worktree (R15), which moves its HEAD without adding or removing a
+    worktree."""
+    return "\n".join(
+        line
+        for line in repo.git("worktree", "list", "--porcelain").splitlines()
+        if not line.startswith("HEAD ")
+    )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="AUTO R14: the Makefile is outside the Implementation grant (Q1)",
+)
 def test_r14_make_passes_worktree_and_a_relative_path_is_resolved(tmp_path):
     setup = with_worktree(tmp_path)
 

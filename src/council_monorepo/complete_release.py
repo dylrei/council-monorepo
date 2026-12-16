@@ -1,6 +1,8 @@
 """Complete a Release: `python -m council_monorepo.complete_release <release-tag>`.
 
-Run from the repository root (`make complete-release TAG=<release-tag>`). The completion first
+Run from the repository root (`make complete-release TAG=<release-tag>`). With
+`--worktree <path>`, the completion's root is `<path>`, a worktree of the same repository, and
+every check and action runs there (AUTO R14-R16). The completion first
 runs every check (METHOD R4) and, if any fails, reports each failed check on its own line of
 standard error and exits 1 without changing anything (METHOD R5).
 """
@@ -34,9 +36,12 @@ class CompletionError(Exception):
 
 
 def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["git", *args], cwd=root, capture_output=True, text=True, check=False
-    )
+    try:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, check=False
+        )
+    except OSError as error:  # e.g. a --worktree path that does not exist
+        return subprocess.CompletedProcess(["git", *args], 1, "", str(error))
 
 
 def frontmatter(text: str) -> dict[str, str] | None:
@@ -61,6 +66,8 @@ class Release:
 
     root: Path
     tag: str
+    # The current checkout, when `--worktree` makes another directory the root (AUTO R16).
+    checkout: Path | None = None
 
     @property
     def file_name(self) -> str:
@@ -203,10 +210,50 @@ CHECKS: list[tuple[str, Callable[[Release], str | None]]] = [
 ]
 
 
+def common_dir(directory: Path) -> Path | None:
+    """`git rev-parse --git-common-dir` in `directory`, as an absolute path; None if not git."""
+    result = git(directory, "rev-parse", "--git-common-dir")
+    if result.returncode != 0:
+        return None
+    return (directory / result.stdout.strip()).resolve()
+
+
+def top_level(directory: Path) -> Path | None:
+    result = git(directory, "rev-parse", "--show-toplevel")
+    return Path(result.stdout.strip()).resolve() if result.returncode == 0 else None
+
+
+def check_worktree_of_this_repository(release: Release) -> str | None:
+    assert release.checkout is not None
+    ours = common_dir(release.checkout)
+    if ours is None:
+        return (
+            f"the current directory {str(release.checkout)!r} is not a git repository"
+        )
+    theirs = common_dir(release.root)
+    if theirs is None:
+        return f"{str(release.root)!r} is not a git repository"
+    if theirs != ours:
+        return (
+            f"{str(release.root)!r} is a worktree of {str(theirs)!r}, not {str(ours)!r}"
+        )
+    if top_level(release.root) != release.root.resolve():
+        return f"{str(release.root)!r} is not the top level of a worktree"
+    return None
+
+
 def failed_checks(release: Release) -> list[str]:
-    """One line per failed check, in METHOD R4's order: `<check-name>: <detail>`."""
+    """One line per failed check, in METHOD R4's order: `<check-name>: <detail>`.
+
+    With `--worktree`, `worktree-of-this-repository` is checked last (AUTO R16).
+    """
+    checks = list(CHECKS)
+    if release.checkout is not None:
+        checks.append(
+            ("worktree-of-this-repository", check_worktree_of_this_repository)
+        )
     failures = []
-    for name, check in CHECKS:
+    for name, check in checks:
         detail = check(release)
         if detail is not None:
             failures.append(f"{name}: {detail}")
@@ -329,15 +376,24 @@ def restore(
     return problems
 
 
+USAGE = "usage: python -m council_monorepo.complete_release <release-tag> [--worktree <path>]"
+
+
+def parse(args: list[str]) -> Release | None:
+    """The Release to complete, rooted at `--worktree` when given (AUTO R14); None if misused."""
+    if len(args) == 1 and args[0]:
+        return Release(Path.cwd(), args[0])
+    if len(args) == 3 and args[0] and args[1] == "--worktree" and args[2]:
+        checkout = Path.cwd()
+        return Release((checkout / args[2]).absolute(), args[0], checkout=checkout)
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if len(args) != 1 or not args[0]:
-        print(
-            "usage: python -m council_monorepo.complete_release <release-tag>",
-            file=sys.stderr,
-        )
+    release = parse(sys.argv[1:] if argv is None else argv)
+    if release is None:
+        print(USAGE, file=sys.stderr)
         return 2
-    release = Release(Path.cwd(), args[0])
 
     failures = failed_checks(release)
     if failures:

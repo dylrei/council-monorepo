@@ -399,6 +399,85 @@ a PR from inside a session. Approval drives the next step without the Operator s
    start of a session, so that only one mechanism acts on an approval. Until then, the in-session 
    watch stays
 
+### Workflow Streamlining
+(Moved from PARK, `council/projects/parking-lot.md`, where it was described.) Queued for Release 
+0.4.0 (P64), which builds `T17` (Enoch's `approving-a-step`) and Tasks.
+
+#### Core Principles
+ - End-of-step work should take place **before** a PR approval, not after it
+ - End-of-step work should be done by the Author of the step, not Enoch
+
+#### High-Level Sequence
+ - Core Step work completed and reviewed for all projects in step (e.g., questions asked and 
+   resolved, step documents filled in)
+ - Operator or Enoch (>=0.4.0) signals acceptance of work
+ - Author marks step document WIP, which signals the step is "completed" but Author takes no git 
+   actions 
+ - Author updates Project document with records of step activity
+ - Future (>=0.4.0): Author creates Task for Enoch stating that step X for Release Y has been 
+   completed
+ - Author runs commit-and-push
+ - Future (>=0.4.0): Enoch processes Task and begins watching PR for approval
+ - Codeowner approves PR
+ - Enoch creates next branch needed
+ - Future (>=0.4.0): Enoch prompts Author of next step to begin work
+
+#### Changes Required
+`METHODOLOGY.md`:
+ - "Accepted" (line 140) stays codeowner approval of the step's PR, which now carries the commit 
+   that sets `WIP`
+ - Step Boundaries (lines 211-213): Enoch creates every step branch: `rc` and `intent` when a 
+   Release starts (`start-release`), in place of an Operator, and each later step's branch once 
+   the step above it is Accepted, in place of the step's Author with `start-step`
+ - `status` workflow (line 235): the step's Author sets `WIP` once acceptance is signaled, 
+   before the PR is approved; `WIP` means the step is "completed", and the step is Accepted when 
+   the PR is approved. Acceptance is signaled by an Operator's statement in a CLI session (any 
+   Operator), or by Enoch (>=0.4.0); the PR approval still needs the step's Approver
+ - Before acceptance is signaled, the step's documents for every Project in the step have no 
+   Open Questions or open Proposals, `make check` and `make test` pass, and the PR description is 
+   final
+ - When changes are requested on a completed step, Enoch sets its documents from `WIP` back to 
+   `REVIEW`, and the step runs the sequence again from the top
+ - In a step with no Author (e.g. Verification), Enoch acts as its Author in this sequence
+
+This Project (AUTO):
+ - "Approving a Step" is rewritten to this sequence: the Author's closing work (`WIP`, the 
+   working-copy summary, commit and push) moves before the approval, and an approval starts only 
+   Enoch, which creates the next step's branch (and, from 0.4.0, Tasks); the summary moves from 
+   Enoch to the Author
+ - Before creating the next step's branch, Enoch confirms that the approval was given on the 
+   PR's current head commit, and creates the branch from that commit; if the approval is older 
+   than the head, Enoch stops and tells the Operator. GitHub dismisses a stale approval only 
+   after a lag, so Enoch does not rely on the dismissal, and no rule forbids pushing to an 
+   approved step's branch
+ - "Enoch" gains handling PR events: approvals, and requests for changes (resetting `WIP` to 
+   `REVIEW`)
+
+Skills (`council/repos/council/agent-skills/`):
+ - A new end-of-step skill for Authors: check the conditions above, set `WIP`, write the 
+   working-copy summary, finalize the PR description, and run `commit-and-push`
+ - `start-step` is replaced or decomposed: Enoch creates and pushes the branch; the next Author 
+   starts work on the branch Enoch created
+ - `commit-and-push` "Watching for Approval": the Author no longer sets `WIP` on approval; until 
+   Tasks exist, the Operator tells Enoch the PR's status, and no agent watches the PR in session
+
+`council/ROLES.md`:
+ - Allow Enoch to be able to change `status` on the current step's document from WIP to REVIEW 
+   in cases where changes are requested on a step considered completed 
+ - A step's Author holds the Author Role on its step's section of the Release working copy, as 
+   Verification's Review Role agents do now
+ - Enoch holds the Author Role for this sequence in a step with no Author (e.g. Verification)
+ - "Git Access" and "Step-Specific Files": the step's Author no longer creates the step's branch; 
+   Enoch does, under its existing branch grant
+
+Enoch's `PROFILE.md`:
+ - "Role and Scope of Work" adds creating step branches after approval, resetting `WIP` to 
+   `REVIEW`, and acting as Author in steps with no Author; Enoch no longer writes step summaries
+ - "Orchestration" drops `start-step` and names the skill that replaces it
+
+In Release 0.4.0: its own Design Choices replace 1.0.0 AUTO D9 (an 
+approval starts only Enoch) and its Plans revise `T17`.
+
 ### UAT Isolation
 A UAT run in this repo is designed to be thrown away:
  - Everything that would merge to `main` merges into a branch `agent/uat/<version>/main` instead, 
@@ -771,6 +850,16 @@ A UAT run in this repo is designed to be thrown away:
 - Closed by the Operator in session: moved to PARK (`council/projects/parking-lot.md`), where it
   is restated as PARK P1 under "Workflow Streamlining". (P63, @dylrei :: Enoch 0.1.0 / Claude Opus
   5.5 2026-12-16 09:42)
+- Moved from PARK (`council/projects/parking-lot.md`) at the Operator's request in session, as
+  PARK's "How Work Leaves PARK" and its adopted P2 describe: "Workflow Streamlining" now follows
+  "Approving a Step", which it revises, with its principles, sequence, and changes required.
+  Queuing it for Release 0.4.0 is P64. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:23)
+- Adopted. `council/releases/release-0_4_0.md` now queues "Workflow Streamlining": "Included
+  Work" adds it and says how it changes `T17`; Goal 2 no longer says "using 1.0.0's Intent and
+  Design Choices as they are", which is now a baseline assumption under "Included Work", starting
+  with replacing 1.0.0 AUTO D9, with `T28`'s automation staying in 0.6.0; and "Completion
+  Criteria" adds closing a step before the approval and Enoch creating the next step's branch
+  after it. (P64, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 11:25)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

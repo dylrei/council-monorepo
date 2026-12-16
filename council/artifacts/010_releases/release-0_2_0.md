@@ -52,6 +52,15 @@ Validation is Accepted, without new PRs (D3); `main` is merged into each retarge
 P58-P62; P62 is tabled for a later Release.
 
 ## Plans
+Accepted: `040_plans/0_2_0-AUTO.md` (PR #17), which refers to 1.0.0's Plans 
+(`040_plans/1_0_0-AUTO.md`) for Tranche A. Six tickets in two tranches. Tranche A, the 
+completion tooling: Verification and Validation templates (`T1`), the completion accepting 
+pre-P8 `ACTIVE` (`T2`), archiving step documents (`T3`), tag logging on UAT-form branches (`T4`), 
+and `WORKTREE` as the completion's root (`T5`), done one after another. Tranche B: Enoch's 
+`completing-a-release` skill (`T6`), blocked by `T2`-`T5`. 1.0.0 `T4` is split into `T5` and 
+`T6`, and D1 is its own ticket (`T2`). Operator actions: creating and removing the worktree of 
+`agent/0.1.0/rc`, the Slack approval, and the codeowner approval of the merge into `main`. Risk: 
+the first use of `WORKTREE` and the skill is on the real `agent/0.1.0/rc`.
 
 ## Requirements
 

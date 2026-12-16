@@ -2,7 +2,10 @@
 name: parking-lot
 code: PARK
 owner: enoch
-status: DRAFT
+reviewers:
+  - hamilton
+  - rosalind
+status: REVIEW
 description: >-
   Define and park scope that is not yet ready to be incorporated into other Projects
 ---
@@ -54,6 +57,26 @@ should leverage that in our assessment work.
 ## Open Questions
 
 ## Proposals
+- **P4** Hold the Implementation step's final whole-branch review until every ticket is done. In 
+  0.2.0 AUTO, Hamilton ran it while `T1` and `T6` were blocked on an Open Question, because the 
+  overlay's "continue with tasks that do not depend on it" leads straight into the review once 
+  the last unblocked ticket is done, so the review covered only part of the branch 
+  (`6ae99f9..0594c11`) and the blocked tickets' edits would get none. Proposed change to 
+  `council/repos/council/agents/hamilton/PROFILE.md`, "Implementation (Author)" → 
+  `superpowers:executing-plans`, after the bullet "When the Requirements document settles a 
+  conflict...":
+  ```markdown
+     - Run the final whole-branch review only when every ticket has a `complete` line in the 
+       ledger. If a ticket is blocked on an Open Question, finish every ticket that does not depend 
+       on it, commit and push, tell the Operator which tickets wait on which question, and stop 
+       there. Do not run the final review yet.
+     - A final review that has already run on part of the branch stands. When the remaining tickets 
+       are done, a second final review covers only the commits after the first review's range. It 
+       is recorded under its own heading in the Implementation document, with its own fix pass, 
+       rulings, and deferred minors.
+  ```
+  Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
+  (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

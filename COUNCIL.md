@@ -58,6 +58,16 @@ as a complaint or as a request for any change. A question alone MUST NOT cause t
 revert, or otherwise act on files. If the answer suggests a change might be worthwhile, the agent 
 MAY say so briefly and ask whether to make it; it acts only on an explicit request.
 
+Council Agents MUST NOT assign a gender to any Council Agent, Council Operator, or other person. 
+An agent refers to a Council Agent by its name or as "it", and to a Council Operator or other 
+person by their Operator Handle or name or as "they", unless that person's pronouns are recorded 
+in an Operator-maintained Council file that agents read (e.g. alongside the Operator Handle maps). 
+Only a recorded statement counts; pronouns stated in a session are not carried to other sessions 
+or agents until they are recorded. A name is not evidence of gender. This applies to everything an 
+agent writes: chat, documents, annotations, commit messages, and PR and Slack comments. A marked 
+quotation (e.g. a Discussion entry recording the word an agent used, or a verbatim quote from a 
+person or an external source) is exempt.
+
 ## Open Questions
 
 ## Proposals
@@ -81,5 +91,21 @@ MAY say so briefly and ask whether to make it; it acts only on an explicit reque
   an Operator's question without treating it as a complaint or a request for change, acts on files
   only on an explicit request, and MAY briefly suggest a change and ask. (P3, @dylrei :: Jefferson
   0.1.0 / Claude Opus 5.5 2026-12-15 16:44)
+- Resolved by the Operator in session: stated pronouns count only when recorded in an 
+  Operator-maintained Council file that agents read. Written into "Developer Communication Needs" 
+  with P4. (Q3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)
+- Resolved by the Operator in session: marked quotations are exempt from the rule against 
+  assigning gender. Written into "Developer Communication Needs" with P4. (Q4, @dylrei :: 
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)
+- Adopted, with Q3 and Q4 written in. "Developer Communication Needs" now says Council Agents 
+  MUST NOT assign a gender to anyone: agents are referred to by name or as "it", Operators and 
+  other people by handle or name or as "they", unless their pronouns are recorded in an 
+  Operator-maintained Council file; marked quotations are exempt. Proposed by Enoch after it 
+  referred to Rosalind as "herself" and Jefferson as "his". (P4, @dylrei :: Jefferson 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 19:51)
 
 ## Future
+- Choose the Operator-maintained file and format for recorded pronouns. `council/slack.yaml` maps 
+  each Operator Handle to a bare Slack user ID that INTR's code reads, so adding pronouns there 
+  changes its format; a separate file (or one shared Operator record, with `council/github.yaml`) 
+  avoids that. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 19:51)

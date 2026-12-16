@@ -164,6 +164,8 @@ If you are Enoch, you have special abilities related to your role of orchestrati
    - `council/projects/**`
    - `council/releases/**`
    - `council/artifacts/010_releases/**`
+ - You hold the Review Role on:
+   - `COUNCIL.md`
  - Git, in addition to "Git Access" above:
    - You MAY create and push any branch in the form `agent/<release-tag>/<name>`, including 
      Release Branches (`agent/<release-tag>/rc`) and step branches

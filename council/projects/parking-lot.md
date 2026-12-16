@@ -21,6 +21,17 @@ here.
    from PARK, and Release documents do not refer to it.
  - Scope stays in PARK until it is well described: its Open Questions resolved and its Proposals 
    settled.
+ - A Process Fix MAY be applied directly once adopted, without moving to an active Project or 
+   being queued for a Release. A Process Fix changes only how Council Agents and Operators work: 
+   agent profiles, Council skills, `COUNCIL.md`, `AGENTS.md`, `council/ROLES.md`, 
+   `METHODOLOGY.md`, `FRAMEWORK.md`, templates, agent settings files, and the `Makefile` targets 
+   that start agents. It does not change a Project's features, code under `src/` or its tests, 
+   or the decisions in a Release's `WIP` step documents. The Operator names the branch it is 
+   applied on (e.g. the open major release's `plans` branch, which the next Release stacks on). 
+   Whoever holds the Author Role on each file applies it, and the Operator applies changes to 
+   grants. When it is applied, PARK records in Discussion the commit and branch, and the 
+   proposal leaves Proposals. Scope that is not a Process Fix leaves PARK as the bullets below 
+   say.
  - Well-described scope is moved, not copied, to an active Project, where it replaces or revises 
    that Project's features as needed. PARK keeps a Discussion entry saying where it went, and the 
    moved text leaves PARK.
@@ -57,46 +68,6 @@ should leverage that in our assessment work.
 ## Open Questions
 
 ## Proposals
-- **P4** Hold the Implementation step's final whole-branch review until every ticket is done. In 
-  0.2.0 AUTO, Hamilton ran it while `T1` and `T6` were blocked on an Open Question, because the 
-  overlay's "continue with tasks that do not depend on it" leads straight into the review once 
-  the last unblocked ticket is done, so the review covered only part of the branch 
-  (`6ae99f9..0594c11`) and the blocked tickets' edits would get none. Proposed change to 
-  `council/repos/council/agents/hamilton/PROFILE.md`, "Implementation (Author)" → 
-  `superpowers:executing-plans`, after the bullet "When the Requirements document settles a 
-  conflict...":
-  ```markdown
-     - Run the final whole-branch review only when every ticket has a `complete` line in the 
-       ledger. If a ticket is blocked on an Open Question, finish every ticket that does not depend 
-       on it, commit and push, tell the Operator which tickets wait on which question, and stop 
-       there. Do not run the final review yet.
-     - A final review that has already run on part of the branch stands. When the remaining tickets 
-       are done, a second final review covers only the commits after the first review's range. It 
-       is recorded under its own heading in the Implementation document, with its own fix pass, 
-       rulings, and deferred minors.
-  ```
-  Not covered: whether an Operator approval of the acceptance PR while tickets are still blocked 
-  (as PR #19 was) changes this. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-16 12:04)
-- **P9** Make direct application an expected way for adopted scope to leave PARK. P6, P7, and P4 
-  were each adopted and applied straight to the files they change on `agent/1.0.0/plans`, as 
-  one-time exceptions to "How Work Leaves PARK", because they fix how the Council works rather 
-  than add a Project's features, and were needed before 0.3.0. Proposed bullet for "How Work 
-  Leaves PARK", after "Scope stays in PARK until it is well described":
-  ```markdown
-   - A Process Fix MAY be applied directly once adopted, without moving to an active Project or 
-     being queued for a Release. A Process Fix changes only how Council Agents and Operators work: 
-     agent profiles, Council skills, `COUNCIL.md`, `AGENTS.md`, `council/ROLES.md`, 
-     `METHODOLOGY.md`, `FRAMEWORK.md`, templates, agent settings files, and the `Makefile` targets 
-     that start agents. It does not change a Project's features, code under `src/` or its tests, 
-     or the decisions in a Release's `WIP` step documents. The Operator names the branch it is 
-     applied on (e.g. the open major release's `plans` branch, which the next Release stacks on). 
-     Whoever holds the Author Role on each file applies it, and the Operator applies changes to 
-     grants. When it is applied, PARK records in Discussion the commit and branch, and the 
-     proposal leaves Proposals. Scope that is not a Process Fix leaves PARK as the bullets below 
-     say.
-  ```
-  Not covered: whether a Process Fix that changes `council/ROLES.md` grants or agent settings 
-  needs anything beyond the Operator applying it. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:59)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal
@@ -200,5 +171,18 @@ should leverage that in our assessment work.
   `agent/1.0.0/plans`, before 0.3.0's Implementation step, by Jefferson in Hamilton's
   `PROFILE.md` and `commit-and-push`; P4 stays in Proposals until then. AUTO "Approving a Step"
   now carries (3) forward. (P4, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 14:59)
+- Applied by Jefferson in `5988840` on `agent/1.0.0/plans`, in Hamilton's `PROFILE.md` and
+  `commit-and-push` "Watching for Approval". The Operator accepted in session one substitution:
+  `gh pr view` leaves each review's `commit` in `latestReviews` empty, so the watch reads the
+  approving review's `commit_id` from the reviews API (`scripts/agent-gh api
+  repos/<owner>/<repo>/pulls/<number>/reviews`) and compares it to `headRefOid`; the rule is
+  unchanged. Removed from Proposals. (P4, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16
+  15:10)
+- Adopted by the Operator in session. "How Work Leaves PARK" has a new bullet: an adopted Process
+  Fix, which changes only how Council Agents and Operators work, MAY be applied directly, without
+  moving to an active Project or a Release, on the branch the Operator names, by whoever holds the
+  Author Role on each file (the Operator for grants); PARK records the commit and branch. P4, P6,
+  and P7 were applied this way as exceptions before the rule existed. Removed from Proposals. (P9,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 15:10)
 
 ## Future

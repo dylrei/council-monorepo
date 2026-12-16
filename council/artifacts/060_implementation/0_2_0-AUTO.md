@@ -33,6 +33,8 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 ## Ledger
 - T1: blocked on Q1 (every file it changes is outside this step's grant). Taken up after `T5`.
 - T2: complete (commits 6ae99f9..this commit, tests: make test → exit 0 — 142 passed, 20 xfailed)
+- T3: Ruling: `test_r6_step_documents_are_moved_to_the_archive` checks each move with `git diff -M`, but the fixture's seven step documents are identical, and git's rename detection keeps at most four candidate sources per destination, so three correct `git mv` moves show as delete and add — the test now gives each step document a distinct body line before the completion, and its assertions are unchanged; R6's behaviour is settled by the Requirements, only the test's way of seeing it changed — cost if wrong: a Requirements-step test was edited in Implementation, and Rosalind may want it written another way.
+- T3: complete (commits 0b7619e..this commit, tests: make test → exit 0 — 146 passed, 16 xfailed)
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -42,10 +44,10 @@ This step's grant (`council/ROLES.md`, "Step-Specific Files") covers
 | R3 | `test_r3_filled_in_copies_pass_the_frontmatter_validation` | no (Q1) | — |
 | R4 | `test_r4_wip_and_active_pass_and_other_statuses_fail` | yes | — |
 | R5 | `test_r5_wip_and_active_are_both_completed` | yes | — |
-| R6 | `test_r6_step_documents_are_moved_to_the_archive` | no | — |
-| R7 | `test_r7_the_archive_is_part_of_the_one_commit` | no | — |
-| R8 | `test_r8_an_existing_archive_path_fails_the_checks` | no | — |
-| R9 | `test_r9_failure_after_checks_restores_the_moves_and_removes_the_archive` | no | — |
+| R6 | `test_r6_step_documents_are_moved_to_the_archive` | yes | — |
+| R7 | `test_r7_the_archive_is_part_of_the_one_commit` | yes | — |
+| R8 | `test_r8_an_existing_archive_path_fails_the_checks` | yes | — |
+| R9 | `test_r9_failure_after_checks_restores_the_moves_and_removes_the_archive` | yes | — |
 | R10 | `test_r10_on_rc_branch_accepts_the_uat_form_and_tag_absent_still_runs` | no | — |
 | R11 | `test_r11_uat_form_logs_the_tag_command_instead_of_tagging` | no | — |
 | R12 | `test_r12_only_the_branch_form_decides_whether_it_tags` | no | — |

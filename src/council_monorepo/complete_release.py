@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -25,6 +25,7 @@ STEP_FOLDERS = (
     "090_verification",
     "100_validation",
 )
+RELEASED = Path("council/releases/released")
 
 
 class CompletionError(Exception):
@@ -75,6 +76,14 @@ class Release:
     @property
     def rc_branch(self) -> str:
         return f"agent/{self.tag}/rc"
+
+    @property
+    def archive(self) -> Path:
+        return RELEASED / self.tag
+
+    def archive_path(self, step_document: Path) -> Path:
+        """Where the completion moves a step document (AUTO R6)."""
+        return self.archive / f"{step_document.parent.name}-{step_document.name}"
 
     def step_documents(self) -> list[Path]:
         """`.md` files in the step folders whose frontmatter `release` is this Release's tag."""
@@ -151,6 +160,17 @@ def check_plan_exists(release: Release) -> str | None:
     return None
 
 
+def check_archive_absent(release: Release) -> str | None:
+    existing = [
+        str(archived)
+        for archived in map(release.archive_path, release.step_documents())
+        if (release.root / archived).exists()
+    ]
+    if existing:
+        return "already exists: " + ", ".join(existing)
+    return None
+
+
 CHECKS: list[tuple[str, Callable[[Release], str | None]]] = [
     ("working-tree-clean", check_working_tree_clean),
     ("on-rc-branch", check_on_rc_branch),
@@ -159,6 +179,7 @@ CHECKS: list[tuple[str, Callable[[Release], str | None]]] = [
     ("tag-absent", check_tag_absent),
     ("working-copy-exists", check_working_copy_exists),
     ("plan-exists", check_plan_exists),
+    ("archive-absent", check_archive_absent),
 ]
 
 
@@ -203,22 +224,35 @@ def complete(release: Release) -> None:
     working_copy_text = (root / release.working_copy).read_text()
     released = with_status(working_copy_text, "RELEASED")
     changes: dict[Path, str] = {release.working_copy: released, release.plan: released}
-    for path in release.step_documents():
+    step_documents = release.step_documents()
+    for path in step_documents:
         changes[path] = with_status((root / path).read_text(), "COMPLETED")
 
     original_head = run_git(root, "rev-parse", "HEAD")
     originals = {path: (root / path).read_bytes() for path in changes}
     paths = [str(path) for path in changes]
+    # The archive directories that do not exist yet, outermost first: a restore removes them.
+    created_dirs = [
+        directory
+        for directory in (RELEASED, release.archive)
+        if not (root / directory).exists()
+    ]
+    moved: list[Path] = []
     try:
         for path, text in changes.items():
             (root / path).write_text(text)
         run_git(root, "add", "--", *paths)
+        (root / release.archive).mkdir(parents=True, exist_ok=True)
+        for path in step_documents:
+            archived = release.archive_path(path)
+            run_git(root, "mv", "--", str(path), str(archived))
+            moved.append(archived)
         run_git(root, "commit", "-q", "-m", f"Complete Release {release.tag}")
         run_git(root, "tag", "-a", release.tag, "-m", f"Release {release.tag}")
     except (
         BaseException
     ) as error:  # including Ctrl-C: never leave the repository half-changed
-        problems = restore(root, original_head, originals)
+        problems = restore(root, original_head, originals, moved, created_dirs)
         if problems:
             raise CompletionError(
                 f"{error}; restore also failed, repair by hand: {'; '.join(problems)}"
@@ -228,10 +262,18 @@ def complete(release: Release) -> None:
         raise CompletionError(f"{type(error).__name__}: {error}") from error
 
 
-def restore(root: Path, original_head: str, originals: dict[Path, bytes]) -> list[str]:
+def restore(
+    root: Path,
+    original_head: str,
+    originals: dict[Path, bytes],
+    moved: Sequence[Path] = (),
+    created_dirs: Sequence[Path] = (),
+) -> list[str]:
     """Put HEAD, the index, and the files back as they were before the completion (METHOD R12).
 
-    Returns what could not be restored, if anything.
+    Archived step documents (`moved`) are removed and the archive directories the completion
+    created (`created_dirs`, outermost first) are deleted (AUTO R9). Returns what could not be
+    restored, if anything.
     """
     problems = []
     if git(root, "rev-parse", "HEAD").stdout.strip() != original_head:
@@ -240,7 +282,8 @@ def restore(root: Path, original_head: str, originals: dict[Path, bytes]) -> lis
             problems.append(
                 f"HEAD not reset to {original_head}: {result.stderr.strip()}"
             )
-    result = git(root, "reset", "-q", "--", *(str(path) for path in originals))
+    index_paths = [str(path) for path in [*originals, *moved]]
+    result = git(root, "reset", "-q", "--", *index_paths)
     if result.returncode != 0:
         problems.append(f"index not reset: {result.stderr.strip()}")
     for path, data in originals.items():
@@ -248,6 +291,17 @@ def restore(root: Path, original_head: str, originals: dict[Path, bytes]) -> lis
             (root / path).write_bytes(data)
         except OSError as error:
             problems.append(f"{path} not restored: {error}")
+    for path in moved:
+        try:
+            (root / path).unlink(missing_ok=True)
+        except OSError as error:
+            problems.append(f"{path} not removed: {error}")
+    for directory in reversed(created_dirs):
+        try:
+            if (root / directory).exists():
+                (root / directory).rmdir()
+        except OSError as error:
+            problems.append(f"{directory} not removed: {error}")
     return problems
 
 

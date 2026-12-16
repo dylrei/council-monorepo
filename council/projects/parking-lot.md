@@ -68,6 +68,23 @@ should leverage that in our assessment work.
 ## Open Questions
 
 ## Proposals
+- **P10** Have Enoch create a Release's `rc` and `intent` branches when an Operator starts the 
+  Release. `METHODOLOGY.md` ("Release") says "The `rc` and `intent` branches are created by a 
+  Council Operator", but Enoch already holds the grant to create them (`council/ROLES.md`, "Enoch 
+  Roles"), already sets the Release to `WIP` when an Operator finalizes it, and created both for 
+  0.3.0 at @dylrei's request (and `rc` for 0.2.0 and 1.0.0). AUTO ("Approving a Step", Changes 
+  Required) plans this for a `start-release` skill not yet built; this brings the rule forward as 
+  a Process Fix. Proposed change to `METHODOLOGY.md`, "Release", replacing that sentence:
+  ```markdown
+  The `rc` and `intent` branches are created by Enoch when a Council Operator finalizes the 
+  Release and copies its plan to `010_releases/`: Enoch sets the Release to `WIP`, creates 
+  `agent/<release-tag>/rc` from its base (`main`, or, for a minor Release, its major release's 
+  `plans` branch), commits the plan and working copy there, opens the Release Branch's PR into 
+  that base, and creates `agent/<release-tag>/intent` from the Release Branch.
+  ```
+  and to Enoch's `PROFILE.md`, "Role and Scope of Work": "starts Releases (creating the `rc` and 
+  `intent` branches)". Not covered: whether Enoch also opens the Intent step's PR, which today 
+  the Intent Author opens with `commit-and-push`. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 15:14)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

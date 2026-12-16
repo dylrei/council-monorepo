@@ -350,8 +350,8 @@ Listener's GitHub adapter ("GitHub Interaction Support") turns the approval into
 Dispatch starts two sessions in order: the step's Author (or, in a step with no Author Role, such 
 as Verification, the agent that opened the step's PR), which sets the step's documents to `WIP` 
 and pushes; then Enoch, which creates the next step's branch and Tasks. Enoch MUST NOT start if 
-the first session fails. Agents MUST NOT watch a PR from inside a session. Approval drives the 
-next step without the Operator starting it:
+the first session fails. Once the Listener's approval Events are turned on, agents MUST NOT watch 
+a PR from inside a session. Approval drives the next step without the Operator starting it:
  - When a step's PR is approved, the step's Author (or, in a step with no Author Role, the agent 
    that opened the step's PR) sets the step's documents to `WIP`
  - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers. The 
@@ -403,11 +403,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P51** In "Approving a Step", change "Agents MUST NOT watch a PR from inside a session." to 
-  "Once the Listener's approval Events are turned on, agents MUST NOT watch a PR from inside a 
-  session." As written, the rule contradicts the section's last bullet, which keeps the 
-  in-session watch until the same change that turns on approval Events removes it. This matches 
-  Design Choices 1.0.0 AUTO D9 as updated. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-15 23:52)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -667,6 +662,10 @@ A UAT run in this repo is designed to be thrown away:
   watch PRs from inside a session. A new bullet has Jefferson remove `commit-and-push` "Watching
   for Approval" in the same change that turns on approval Events. (P50, @dylrei :: Enoch 0.1.0 /
   Claude Opus 5.5 2026-12-15 23:45)
+- Adopted. "Approving a Step" now says agents MUST NOT watch a PR from inside a session once the
+  Listener's approval Events are turned on, so the rule no longer contradicts the section's last
+  bullet, which keeps the in-session watch until then. (P51, @dylrei :: Enoch 0.1.0 / Claude Opus
+  5.5 2026-12-15 23:53)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

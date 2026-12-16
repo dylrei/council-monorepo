@@ -32,11 +32,12 @@ here.
 
 ## Features Needed
 ### Cost/Effort/Model Optimization
-#### High-Level Assumption
-The default model and level of effort is the easiest assumption to use, but not necessarily 
-the best way to manage resources. Certain steps may benefit from more powerful models or higher 
-levels of effort, but others may produce just-as-good results with cheaper models or lower 
-levels of effort.
+#### Key Assumption
+Certain steps may benefit from more powerful models or higher levels of effort, but others may 
+produce just-as-good results with cheaper models or lower levels of effort. We should have an 
+ongoing process for assessing best-fit of models and levels of effort with step work. Historic 
+results represent a point of reference that Operator(s) considered acceptable, therefore we 
+should leverage that in our assessment work.
 
 #### Project Scope:
  - Devise a way of configuring model and level of effort per-step

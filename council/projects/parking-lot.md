@@ -88,6 +88,20 @@ should leverage that in our assessment work.
      (`--no-track`, so that no upstream tracking is written to `.git/config`)
   ```
   (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-16 13:34)
+- **P7** Deny merging pull requests to every agent but Enoch through per-agent settings. 
+  `.claude/settings.local.json` is loaded by every agent session, and a deny rule in any settings 
+  source overrides an allow in any other, so its `Bash(scripts/agent-gh pr merge:*)` deny also 
+  blocked Enoch, which `council/ROLES.md` ("Enoch Roles") lets merge approved PRs. During 0.2.0 
+  Validation S1 the deny was moved out of `.claude/settings.local.json` and an allow put in 
+  `.claude/enoch-settings.json`, so for now `council/ROLES.md` is the only thing that keeps other 
+  agents from merging. Proposed change: give `hamilton`, `rosalind`, and `jefferson` their own 
+  settings files (e.g. `.claude/hamilton-settings.json`), each with
+  ```json
+  { "permissions": { "deny": ["Bash(scripts/agent-gh pr merge:*)"] } }
+  ```
+  and pass each with `--settings` in its `Makefile` target, as `enoch` already does. Not covered: 
+  where agent settings files are tracked, since `.claude/settings.local.json` is git-ignored. 
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 13:50)
 
 ## Discussion
 - Resolved by the Operator in session: until Enoch signals acceptance (0.4.0 or later), the signal

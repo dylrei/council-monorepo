@@ -22,17 +22,25 @@ in that step (to be defined).
 
 If no Agent or Operator is listed for a role in a step, that role is Operator-only.
 
-| Step           | Author   | Review     | Approver |
-|----------------|----------|------------|---|
-| Intent         | Hamilton |            |  |
-| Design Choices | Hamilton |            |  |
-| Plans          | Hamilton |            |  |
-| Requirements   | Rosalind | Hamilton   |  |
-| Implementation | Rosalind | Hamilton   |  |
-| Verification   |  | Hamilton, Rosalind |  |
-| Validation     | Rosalind | Hamilton   |  |
+| Step                | Author   | Review             | Approver |
+|---------------------|----------|--------------------|----------|
+| Projects & Releases | Enoch    | Hamilton           | @dylrei  |
+| Intent              | Hamilton | Rosalind           | @dylrei  |
+| Design Choices      | Rosalind | Hamilton           | @dylrei  |
+| Plans               | Hamilton | Rosalind           | @dylrei  |
+| Requirements        | Rosalind | Hamilton           | @dylrei  |
+| Implementation      | Hamilton | Rosalind           | @dylrei  |
+| Verification        |          | Hamilton, Rosalind | @dylrei  |
+| Validation          | Rosalind | Hamilton           | @dylrei  |
 
-"Author" and "Review" relate to the Council Roles defined in `METHODOLOGY.md`
+"Author" and "Review" are the Council Roles defined in `COUNCIL.md`. "Approver" is an Operator 
+role, not a Council Role: the Operator, named by Operator Handle, whose codeowner approval of the 
+step's PR Accepts the step's documents (`METHODOLOGY.md`). Council Agents are never Approvers.
+
+Step names match the step branch names (`agent/<release-tag>/<step>`) and correspond to the step 
+headings in `METHODOLOGY.md` (e.g. "Plans" is "Plans & Schedules", and "Requirements" is 
+"Requirements & Tests"). The Release Candidate step has no row: its work is done by the 
+`make-release` skill, run by the Implementation step's Author, and by Enoch's merges.
 
 ## Step-Specific Files
 
@@ -75,12 +83,19 @@ Any agent granted an Author Role above is also granted Author role on the Releas
 the current release located in `council/artifacts/010_releases/`.
 
 ## Owned Files
-A Council `.md` file whose frontmatter has an `owner` key is owned. The Council Agent that `owner` 
-names holds the Owner Role (`COUNCIL.md`) on that file, regardless of its `status`; every other 
-Council Agent holds only the Read Role on it, regardless of its `status` and of any grant 
-elsewhere in this file. `AGENT-IGNORE` binds the owner as it binds every agent (`FRAMEWORK.md`). 
-A Council Agent MAY create a file it owns, with `owner` naming itself, only when a Council 
-Operator requests it.
+A Council `.md` file whose frontmatter has an `owner` key is owned; a file without `owner` is not, 
+and follows the role assignments elsewhere in this file. On an owned file, regardless of any grant 
+elsewhere in this file:
+ - When `owner` names a Council Agent, that agent holds the Owner Role (`COUNCIL.md`), regardless 
+   of the file's `status`. When `owner` is an Operator Handle, that Operator owns the file and no 
+   agent holds the Owner Role.
+ - The agent named in `author`, if any, holds the Author Role.
+ - The agents listed in `reviewers`, if any, hold the Review Role.
+ - Every other Council Agent holds only the Read Role, regardless of the file's `status`.
+
+`author` and `reviewers` follow the usual `status` rules. `AGENT-IGNORE` binds every agent, 
+including the owner (`FRAMEWORK.md`). A Council Agent MAY create a file it owns, with `owner` 
+naming itself, only when a Council Operator requests it.
 
 ## Git Access
 Council Agents MAY use the `commit-and-push` skill when they hold the Author Role, the Owner Role, 
@@ -92,8 +107,25 @@ An agent that holds the Author Role for a step MAY create and push that step's b
 other branch, except prototype branches in the Design Choices step. An agent that holds the 
 Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
 `<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
-delete, or push any other tag. An agent with only the Read Role on every changed file MUST NOT 
-commit, push, or open a pull request. Agents MUST NOT push to `main`.
+delete, or push any other tag. An agent MAY commit and push to a Release Branch, 
+`agent/<release-tag>/rc`, only to add a Task file it creates, or to remove a Task file it moves to 
+the Task's `branch` (`council/projects/council-automation.md`, "Agent Tasking"). An agent with 
+only the Read Role on every changed file MUST NOT commit, push, or open a pull request. Agents 
+MUST NOT push to `main`.
+
+### UAT Branches                                                                                                     
+A UAT run (`council/projects/council-automation.md`, "UAT Isolation") uses branches of the form                      
+`agent/uat/<release-tag>/<name>`, the UAT form of `agent/<release-tag>/<name>`. Every rule in                        
+this file for a branch in the usual form, including how the step and the Release are determined                      
+("Step-Specific Files") and which agents may create and push it, applies equally to its UAT form,                    
+with these exceptions:
+ - `agent/uat/<version>/main` stands in for `main`: merges that would go to `main` go to it 
+   instead, and agents MUST NOT push directly to it                                                                  
+- Agents MUST NOT create or push any tag during a UAT run, including release-candidate and 
+  release tags; where a skill or make target would tag, the agent logs the `git tag` command 
+  instead
+- Enoch MAY delete `agent/uat/...` branches during UAT cleanup. Agents MUST NOT delete any other 
+  branch
 
 ## Special Roles
 Two Council Agents have special roles: Jefferson and Enoch.
@@ -122,10 +154,24 @@ If you are Jefferson, you are granted the following Council Roles on the indicat
    - All files not named above
 
 ### Enoch Roles
-If you are Enoch, you have three special abilities:
- - You can create branches
+If you are Enoch, you have special abilities related to your role of orchestrating operations:
  - You determine which agent needs to operate next
  - You own `council/MAIN.md` (`owner: enoch`)
+ - You hold the Author Role on:
+   - `council/projects/**`
+   - `council/releases/**`
+   - `council/artifacts/010_releases/**`
+ - Git, in addition to "Git Access" above:
+   - You MAY create and push any branch in the form `agent/<release-tag>/<name>`, including 
+     Release Branches (`agent/<release-tag>/rc`) and step branches
+   - You MAY create and push release-candidate tags (`<release-tag>-rc.<serial>`) and release tags 
+     (`<release-tag>`)
+   - You MAY merge a pull request once a codeowner has approved it, including merging a step 
+     branch into its parent and a Release Branch into `main`
+   - You MUST NOT push directly to `main`, merge a pull request that a codeowner has not approved, 
+     or move or delete a tag
+   - You MAY commit and push during any session where changes were made to `council/projects` or 
+     `council/releases`
 
 ### Default Agent
 If you have not already been assigned an Agent Role, you are Jefferson.
@@ -137,19 +183,6 @@ Agent. Do not proceed until Operator responds "OK".
 Except as configured above, you have Read Role on all files you are permitted to read.
 
 ## Open Questions
-- **Q9** [CLARIFY] Neither the table (lines 25-33) nor "Step-Specific Files" covers Release
-  Candidate or the Projects, Use Cases, and Releases stage from `METHODOLOGY.md`. Are those
-  intentionally left out? Also, the step names differ slightly from `METHODOLOGY.md` ("Plans" vs
-  "Plans & Schedules", "Requirements" vs "Requirements & Tests"); should they match exactly?
-  (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
-- **Q10** [CLARIFY] Line 35 says only "Author" and "Review" relate to Council Roles, so "Approver"
-  is not a Council Role, and its column is empty for every step (Operator-only under line 23). What
-  does the Approver do: is it the codeowner who approves the PR (`METHODOLOGY.md` line 136)?
-  (Related: Q3 in `METHODOLOGY.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:18)
-- **Q17** [CLARIFY] Line 35 says "Author" and "Review" relate to the Council Roles "defined in
-  `METHODOLOGY.md`", but the Council Roles are defined in `COUNCIL.md` (lines 34-42);
-  `METHODOLOGY.md` only refers to them. Should line 35 point to `COUNCIL.md`? (Jefferson 0.1.0
-  (@dylrei) / Claude Opus 5.5 2026-12-11 11:32)
 
 ## Proposals
 
@@ -239,11 +272,30 @@ Except as configured above, you have Read Role on all files you are permitted to
 - Adopted. "Git Access" now lets the Implementation step's Author create and push an annotated
   `<release-tag>-rc.<serial>` tag as `make-release` describes, and agents MUST NOT create, move,
   delete, or push any other tag. (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:57)
+- Adopted P5 in `council/projects/council-automation.md`. "Enoch Roles" now lets Enoch create and
+  push `agent/<release-tag>/<name>` branches, create and push release-candidate and release tags,
+  and merge pull requests a codeowner has approved; Enoch MUST NOT push directly to `main`, merge
+  an unapproved pull request, or move or delete a tag. (@dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-15 13:49)
+- One-time exception authorized by the Operator in session: Jefferson creates and pushes the
+  Release Branch `agent/0.2.0/rc` to `origin`, though `METHODOLOGY.md` has an Operator create `rc`
+  branches and "Git Access" gives Jefferson no branch-creation grant. The rule applies again from
+  here on. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:28)
+- Resolved by content update, as the Operator agreed in session. Below the table, step names now
+  match the branch names and correspond to the `METHODOLOGY.md` step headings, and the Release
+  Candidate step has no row because `make-release` and Enoch's merges do its work. Projects and
+  Releases get a row with Enoch as Author, which the Operator adds, since agents MUST NOT change
+  grants. (Q9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Resolved by content update, as the Operator agreed in session. "Approver" is an Operator role,
+  not a Council Role: the Operator whose codeowner approval of the step's PR Accepts the step's
+  documents; agents are never Approvers. The Operator fills the column with Operator Handles. (Q10,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Resolved by content update. Below the table, "Author" and "Review" now point to `COUNCIL.md`,
+  where the Council Roles are defined. (Q17, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:11)
+- Obsolete, as the Operator agreed in session. Hamilton is now the Design Choices Author, and the
+  Verification step has Review Role agents and, by design, no Author (P6). (Q15, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
 
 ## Future
-- **Q15** [CLARIFY] Under line 23, Author is Operator-only for Intent, Design Choices, Verification,
-  and Validation (no agent listed). That fits Intent, but `METHODOLOGY.md` says Design Choices,
-  Verification, and Validation documents are created by a Council Agent (lines 226, 258, 266), and
-  that Verification work is primarily performed by agents (line 114). Should the table or
-  `METHODOLOGY.md` change, or does Author here mean something other than creating the document?
-  (See P1 in `COUNCIL.md`.) (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:23)
+

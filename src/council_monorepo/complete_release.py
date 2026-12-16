@@ -119,10 +119,10 @@ def check_step_documents_active(release: Release) -> str | None:
     not_active = [
         f"{path} ({status_of(release.root / path)})"
         for path in release.step_documents()
-        if status_of(release.root / path) != "ACTIVE"
+        if status_of(release.root / path) != "WIP"
     ]
     if not_active:
-        return "not ACTIVE: " + ", ".join(not_active)
+        return "not WIP: " + ", ".join(not_active)
     return None
 
 

@@ -14,12 +14,19 @@ SKIP_DIRS = {".git", ".venv", ".idea", "node_modules", ".pytest_cache", ".ruff_c
 EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+HANDLE_RE = re.compile(r"@[A-Za-z0-9_]+")
+STEPS = (
+    "rc|intent|design_choices|plans|requirements|implementation|verification|validation"
+    "|prototype-[a-z0-9-]+"
+)
+BRANCH_RE = re.compile(rf"agent/[^/\s]+/(?:{STEPS})")
 PROFILE_KEYS = ("name", "display-name", "version")
 STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")
-STEP_STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "COMPLETED", "AGENT-IGNORE")
+STEP_STATUSES = ("DRAFT", "REVIEW", "WIP", "COMPLETED", "AGENT-IGNORE")
 RELEASE_DIRS = (Path("council/releases"), Path("council/artifacts/010_releases"))
 RELEASED_DIR = Path("council/releases/released")
+TASKS_DIR = Path("council/artifacts/000_tasks")
 STEP_DIRS = tuple(
     Path("council/artifacts") / name
     for name in (
@@ -57,7 +64,7 @@ def read_frontmatter(path: Path) -> dict | None:
 
 def allowed_statuses(rel: Path) -> tuple[str, ...]:
     """Return the statuses FRAMEWORK.md "Status" allows for a file's location."""
-    if RELEASED_DIR in rel.parents:
+    if RELEASED_DIR in rel.parents or TASKS_DIR in rel.parents:
         return STEP_STATUSES
     if any(d in rel.parents for d in RELEASE_DIRS):
         return RELEASE_STATUSES
@@ -112,15 +119,45 @@ def agent_names(root: Path) -> set[str]:
 
 
 def check_owner(rel: Path, data: dict, agents: set[str]) -> list[str]:
-    """Apply FRAMEWORK.md "Frontmatter" rules to an optional `owner` key."""
+    """Apply FRAMEWORK.md "Frontmatter" rules to `owner`, `author`, and `reviewers`."""
+    known = ", ".join(sorted(agents)) or "none"
     if "owner" not in data:
-        return []
-    owner = data["owner"]
-    if not isinstance(owner, str) or owner not in agents:
-        known = ", ".join(sorted(agents)) or "none"
         return [
-            f"{rel}: `owner` is {owner!r}, must name an agent profile (known: {known})"
+            f"{rel}: `{key}` is only allowed on a file with an `owner`"
+            for key in ("author", "reviewers")
+            if key in data
         ]
+    errors = []
+    owner = data["owner"]
+    is_handle = isinstance(owner, str) and HANDLE_RE.fullmatch(owner)
+    if not is_handle and (not isinstance(owner, str) or owner not in agents):
+        errors.append(
+            f"{rel}: `owner` is {owner!r}, must name an agent profile (known: {known}) "
+            "or be an Operator Handle"
+        )
+    if "author" in data:
+        author = data["author"]
+        if not isinstance(author, str) or author not in agents:
+            errors.append(
+                f"{rel}: `author` is {author!r}, must name an agent profile (known: {known})"
+            )
+    if "reviewers" in data:
+        reviewers = data["reviewers"]
+        if not isinstance(reviewers, list) or not all(
+            isinstance(r, str) and r in agents for r in reviewers
+        ):
+            errors.append(
+                f"{rel}: `reviewers` is {reviewers!r}, must be a list of agent profiles "
+                f"(known: {known})"
+            )
+    return errors
+
+
+def check_task(rel: Path, data: dict) -> list[str]:
+    """Apply FRAMEWORK.md "Frontmatter" rules to a Task's `branch` key."""
+    branch = data.get("branch")
+    if not isinstance(branch, str) or not BRANCH_RE.fullmatch(branch):
+        return [f"{rel}: `branch` is {branch!r}, must be `agent/<release-tag>/<step>`"]
     return []
 
 
@@ -146,6 +183,8 @@ def validate(root: Path) -> list[str]:
             continue
         errors += check_status(rel, data)
         errors += check_owner(rel, data, agents)
+        if TASKS_DIR in rel.parents:
+            errors += check_task(rel, data)
         if path.name == "SKILL.md" and SKILLS_DIR in rel.parents:
             errors += check_skill(rel, data)
         elif path.name == "PROFILE.md" and AGENTS_DIR in rel.parents:

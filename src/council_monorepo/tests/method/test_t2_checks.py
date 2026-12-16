@@ -114,7 +114,7 @@ def test_r4_working_copy_must_be_testing(repo):
 def test_r4_every_step_document_must_be_active(repo):
     not_active = [STEP_DOCUMENTS[1], STEP_DOCUMENTS[3]]
     for relative in not_active:
-        set_status(repo, relative, "ACTIVE", "REVIEW")
+        set_status(repo, relative, "WIP", "REVIEW")
     repo.commit_all("Two step documents back to REVIEW")
 
     failed = refused(repo)
@@ -163,7 +163,7 @@ def test_r4_plan_must_exist(repo):
 
 
 def test_r5_every_failed_check_is_reported(repo):
-    set_status(repo, STEP_DOCUMENTS[0], "ACTIVE", "REVIEW")
+    set_status(repo, STEP_DOCUMENTS[0], "WIP", "REVIEW")
     repo.commit_all("A step document back to REVIEW")
     repo.git("tag", TAG)
     repo.git("switch", "-q", "-c", "elsewhere")

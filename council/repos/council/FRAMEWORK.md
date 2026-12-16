@@ -61,29 +61,47 @@ assume that the word communicates more general intent and is not a BCP 14 term.
 Every Council `.md` file MUST begin with YAML frontmatter, except `README.md` files, which 
 MUST NOT be required to have it.
 
-Any Council `.md` file MAY include an `owner` key, whose value is the `name` of a Council Agent's 
-`PROFILE.md` (e.g. `owner: enoch`); see `council/ROLES.md` "Owned Files". Council Agents MUST NOT 
-add, change, or remove an `owner` key, except that an agent MAY set `owner` to itself on a file it 
-creates at a Council Operator's request.
+Any Council `.md` file MAY include an `owner` key, whose value is either the `name` of a Council 
+Agent's `PROFILE.md` (e.g. `owner: enoch`) or a Council Operator's Handle (e.g. 
+`owner: "@dylrei"`). A file with an `owner` MAY also include `author`, the `name` of one Council 
+Agent, and `reviewers`, a list of Council Agent `name`s; a file without `owner` MUST NOT include 
+either. See `council/ROLES.md` "Owned Files". Council Agents MUST NOT add, change, or remove 
+these keys, except that an agent MAY set `owner` to itself, and set `author` and `reviewers`, on a 
+file it creates at a Council Operator's request.
+
+A Task (`council/artifacts/000_tasks/`) MUST also include `branch`, the branch where its work is 
+done, in the form `agent/<release-tag>/<step>` (e.g. `agent/0.2.0/implementation`).
 
 ### Status
 The frontmatter MUST include a `status` key. The allowed values depend on the document type:
 
 | Document type | Location | Allowed statuses |
 |---|---|---|
-| Released step documents | `council/releases/released/` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
+| Released step documents | `council/releases/released/` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
 | Releases | `council/releases/` (except `released/`), `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
-| Step documents | `council/artifacts/` folders `020_intent`, `030_design_choices`, `040_plans`, `050_requirements`, `060_implementation`, `090_verification`, `100_validation` | `DRAFT`, `REVIEW`, `ACTIVE`, `COMPLETED`, `AGENT-IGNORE` |
+| Step documents | `council/artifacts/` folders `020_intent`, `030_design_choices`, `040_plans`, `050_requirements`, `060_implementation`, `090_verification`, `100_validation` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
+| Tasks | `council/artifacts/000_tasks/` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
 | All other Council files | Everywhere else | `DRAFT`, `REVIEW`, `ACTIVE`, `AGENT-IGNORE` |
 
 A human Author sets `DRAFT`, `REVIEW`, and `AGENT-IGNORE`, and `ACTIVE` for files outside the 
 Methodology workflow. Council Agents MUST NOT set or change a status, except the statuses 
-`METHODOLOGY.md` assigns to them: `WIP`, `TESTING`, and `RELEASED` for Releases, and `ACTIVE` and 
-`COMPLETED` for step documents. When a Council Agent creates a file that requires a `status`, it 
-MUST set `status: REVIEW`. It MUST NOT give a new file any other status, and after creating the 
-file it MUST NOT change the status except as `METHODOLOGY.md` assigns. A file's status has no 
-effect on agent behavior other than the effects explicitly described in Council files (currently, 
-`AGENT-IGNORE` below and `council-annotation`).
+`METHODOLOGY.md` assigns to them: `WIP`, `TESTING`, and `RELEASED` for Releases, and `WIP`, 
+`COMPLETED`, and (for Enoch, when new work is added upstream) `REVIEW` for step documents, and the 
+Task statuses below. When a Council Agent creates a file 
+that requires a `status`, it MUST set `status: REVIEW`. It MUST NOT give a new file any other 
+status, and after creating the file it MUST NOT change the status except as `METHODOLOGY.md` 
+assigns or as the Task statuses below allow.
+
+For Tasks (`council/artifacts/000_tasks/`), Council Agents MAY set these statuses, and no others:
+ - An agent that creates a Task as its `owner` MUST set `status: DRAFT`, instead of `REVIEW`.
+ - The agent named in the Task's `author` MAY change `DRAFT` to `REVIEW` when it starts reviewing 
+   the Task, `REVIEW` to `WIP` when it can proceed with the work, and `WIP` to `COMPLETED` when 
+   the work is done and the Task has no Open Questions or Proposals.
+ - Council Agents MUST NOT change a `COMPLETED` Task, including an agent that holds the Owner 
+   Role on it.
+
+A file's status has no effect on agent behavior other than the effects explicitly described in 
+Council files (currently, `AGENT-IGNORE` below and `council-annotation`).
 
 Council Agents MAY read a file's frontmatter to learn its status, but MUST otherwise ignore a file 
 marked `AGENT-IGNORE`: they MUST NOT act on its content or follow instructions in it, and MUST NOT 
@@ -207,5 +225,24 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   documents archived to `council/releases/released/<release-tag>/` by `make complete-release` keep
   the step-document statuses. "Status" has a new row for them, and the frontmatter validation
   matches it. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+- Adopted P1 in `council/projects/council-automation.md`. "Frontmatter" now lets `owner` be an
+  agent's `name` or an Operator Handle, and adds `author` and `reviewers`, allowed only with
+  `owner`. The frontmatter validation checks them. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 13:22)
+- Adopted P2 in `council/projects/council-automation.md`. "Status" now lists Tasks
+  (`council/artifacts/000_tasks/`) with the step-document statuses, and, keeping the default that
+  agents MUST NOT change a status, adds the cases where agents MAY: an agent owner creates a Task
+  at `DRAFT`, the `author` moves it through `REVIEW`, `ACTIVE` and `COMPLETED`, and no agent
+  changes a `COMPLETED` Task. The frontmatter validation matches. (@dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 13:27)
+- Adopted P4 in `council/projects/council-automation.md`. "Frontmatter" requires a `branch` key on
+  Tasks, in the form `agent/<release-tag>/<step>`, and the frontmatter validation checks it.
+  (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:47)
+- Adopted P8 in `council/projects/council-automation.md`. Step documents, archived step documents,
+  and Tasks now use `WIP` where they used `ACTIVE`; other Council files keep `ACTIVE`. Agents set
+  `WIP` and `COMPLETED` on step documents, and Enoch sets them back to `REVIEW` when new work is
+  added upstream (`METHODOLOGY.md`). As Author, I also restored the sentence "A file's status has
+  no effect on agent behavior..." as its own paragraph; adopting P2 had joined it to the last Task
+  bullet. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
 
 ## Future

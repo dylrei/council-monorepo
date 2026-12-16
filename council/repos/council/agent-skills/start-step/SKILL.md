@@ -17,12 +17,13 @@ All of these MUST hold. If any does not, the agent MUST stop and tell the Operat
  - The working tree is clean.
  - `agent/<release-tag>/<step>` does not exist locally or on `origin`.
  - The parent branch's acceptance PR is approved by a codeowner, and the parent step's documents
-   for the Release are `ACTIVE`.
+   for the Release are `WIP`.
 
 ## Steps
 1. `git fetch origin`
-2. `git switch -c agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
-3. `git push -u origin agent/<release-tag>/<step>`
+2. `git switch -c --no-track agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
+   (`--no-track`, so that no upstream tracking is written to `.git/config`)
+3. `git push origin agent/<release-tag>/<step>` (no `-u`; see `commit-and-push`)
 4. Tell the Operator the branch exists. Work on the step continues on it.
 
 The agent does not open a PR here: GitHub cannot open one with no changes, so `commit-and-push`
@@ -33,5 +34,11 @@ opens it after the first commit.
 ## Proposals
 
 ## Discussion
+- Updated at the Operator's request in session. Step 3 now pushes with `git push origin
+  agent/<release-tag>/<step>`, without `-u`, as `commit-and-push` requires. (@dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 14:26)
+- Updated for P14 in `council/projects/council-automation.md`. Step 2 now creates the branch with
+  `--no-track`, so creating it writes no upstream tracking to `.git/config`, which the agent
+  sandbox blocks. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:04)
 
 ## Future

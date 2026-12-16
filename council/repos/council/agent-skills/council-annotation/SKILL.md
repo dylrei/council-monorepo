@@ -27,17 +27,19 @@ Sections". It is not necessary to ask permission before making these changes.
 Annotation depends on the file's `status` (see `FRAMEWORK.md`):
  - `ACTIVE`: Council Agents MUST NOT add, change, or re-arrange annotations or Annotation 
    Sections. Content edits are still allowed when the agent's role permits them.
+ - `WIP`: for step documents and Tasks, treated as `ACTIVE`; for Releases, treated as `REVIEW`.
  - `DRAFT`: Council Agents MUST NOT add, change, or re-arrange annotations or Annotation Sections 
    unless the Operator requests it.
  - `REVIEW`: annotation works as described in this skill.
  - `AGENT-IGNORE`: Council Agents MUST NOT annotate the file (see `FRAMEWORK.md`, which says to 
    ignore it entirely).
- - `WIP` and `TESTING`: treated as `REVIEW`.
+ - `TESTING`: treated as `REVIEW`.
  - `RELEASED` and `COMPLETED`: treated as `ACTIVE`.
 
-On an owned file (`council/ROLES.md` "Owned Files"), the owner annotates as this skill describes 
-for `REVIEW` whatever the file's `status`, except `AGENT-IGNORE`. Every other agent holds only the 
-Read Role on an owned file and MUST NOT annotate it.
+On an owned file (`council/ROLES.md` "Owned Files"), an agent that holds the Owner Role annotates 
+as this skill describes for `REVIEW` whatever the file's `status`, except `AGENT-IGNORE`. The 
+agents named in `author` and `reviewers` annotate as their roles allow under the file's `status`. 
+Every other agent holds only the Read Role on an owned file and MUST NOT annotate it.
 
 `README.md` files have no `status`. Council Agents MUST NOT add annotations or Annotation Sections 
 to them.
@@ -95,7 +97,9 @@ or resolved.
 ## Question Resolution Process
 When a Council Operator wants to address Open Questions, they MAY:
  - Edit the file and request a review, or
- - Offer the answer in an interactive session
+ - Offer the answer in an interactive session, or
+ - Answer in a PR comment, where GitHub interaction is supported
+   (`council/projects/council-automation.md`, "GitHub Interaction Support")
 
 In all Question Resolution Processes, a Council Agent MUST NOT proceed unless it has an Author Role 
 or Review Role on that file. If not, it MUST notify the user that it does not have the correct role to 
@@ -114,6 +118,11 @@ In order to answer a question in an interactive session, it MUST:
  - Be clear which question is being addressed, e.g.: "For Q5..."
 
 If an agent is unsure which file is under discussion, it MUST ask.
+
+### Answer in a PR comment
+A Discussion entry for a question answered, or a proposal adopted, in a PR comment says "Resolved 
+by the Operator in a PR comment" (or "Adopted by the Operator in a PR comment"), in place of "in 
+session", and ends its summary with the comment's link.
 
 ## Proposal Resolution
 Proposals are considered resolved when they are adopted (acted upon), rejected, or tabled 
@@ -291,5 +300,12 @@ When adding an item to Discussion, use the following format:
 - Adopted. "Document Status" now says the owner of an owned file annotates it as if it were 
   `REVIEW` whatever its `status`, except `AGENT-IGNORE`, and other agents MUST NOT annotate it. 
   (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-14 20:22)
+- Adopted P8 in `council/projects/council-automation.md`. "Document Status" now reads `WIP` by
+  document type: for step documents and Tasks it is treated as `ACTIVE`, and for Releases as
+  `REVIEW`. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
+- Adopted P18 in `council/projects/council-automation.md`. "Question Resolution Process" now lists
+  answering in a PR comment, and the new "Answer in a PR comment" section says such Discussion
+  entries read "Resolved (or Adopted) by the Operator in a PR comment" and link the comment.
+  (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
 
 ## Future

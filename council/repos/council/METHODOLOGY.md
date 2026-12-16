@@ -65,7 +65,7 @@ other regulatory bodies for software built with design control. It builds on the
 
 ### Projects, Use Cases, Releases
 
-This step accumulates our design inputs (e.g., user feedback, stakeholder input, bug reports) and our feature "backlog". Not all work that is collected will enter the build process, but all work that enters the build process begins here. Materials in this stage are not reviewed by Council Agents unless specifically requested by a Council Operator.
+This step accumulates our design inputs (e.g., user feedback, stakeholder input, bug reports) and our feature "backlog". Not all work that is collected will enter the build process, but all work that enters the build process begins here. Materials in this stage are refined by Council Operators with the Council Agent that holds the Author Role for Projects & Releases (`ROLES.md`); other Council Agents review them only when a Council Operator asks.
 
 #### Projects
 
@@ -75,7 +75,7 @@ Projects can overlap. Where they do, the Project that owns each shared responsib
 
 #### Use Cases
 
-Use Cases capture/describe an interaction or usage pattern that requires specific testing and support.
+Use Cases capture/describe an interaction or usage pattern that requires specific testing and support. They live as sections of Project documents in `council/projects/` (e.g. "Use Case: Incorporating Upstream Changes" in `council-automation.md`), not in a folder of their own.
 
 #### Releases
 
@@ -141,7 +141,7 @@ For all documents in this section, "Accepted" means committed and pushed to a PR
 
 ### Step Boundaries
 
-Steps generally add step-specific artifacts to step-specific git branches. The creation, review, and revision of these materials is driven by CI events, such as GitHub Actions. `ROLES.md` MUST designate Agents and/or Operators to perform Author, Reviewer, and Approver roles for each step.
+Steps generally add step-specific artifacts to step-specific git branches. The creation, review, and revision of these materials is driven by CI events, such as GitHub Actions. `ROLES.md` MUST designate Agents and/or Operators to perform the Author, Review, and Approver roles for each step. An agent's role on a document is its role for that document's step, unless the document is owned (`ROLES.md`, "Owned Files"). The Approver is an Operator, whose codeowner approval of the step's PR Accepts its documents.
 
 ### Council Interactions
 
@@ -155,7 +155,11 @@ Although the different forms of Council Interactions use different platforms and
 
 ### Projects, Use Cases, Releases
 
-Primarily owned, edited and maintained by Council Operators, with Council Agents being used in an Author or Reviewer role. Project documents live in `council/projects/`.
+Primarily owned by Council Operators, and refined with the Council Agent that holds the Author Role for Projects & Releases (`ROLES.md`). Project documents live in `council/projects/`, and Use Cases are sections of them.
+
+### Tasks
+
+Tasks assign work to a Council Agent and record its progress. They live in `000_tasks/<author-name>/` and follow the rules in "Agent Tasking" in `council/projects/council-automation.md`.
 
 ### Release
 
@@ -171,7 +175,7 @@ Each Release will contain three sections at the top:
 - Included Work
 - Completion Criteria (Definition of "Done")
 
-Filling in and maintaining these sections is primarily the responsibility of Council Operator(s) but a Council Agent with Author or Reviewer role MAY assist, as configured and/or requested.
+Filling in and maintaining these sections is primarily the responsibility of Council Operator(s) but a Council Agent with the Author or Review Role MAY assist, as configured and/or requested.
 
 Release documents contain several blank sections when created, which will hold summaries of subsequent work as it is performed. These sections are primarily filled in and maintained by Council Agents as work progresses.
 
@@ -187,7 +191,7 @@ Release documents contain several blank sections when created, which will hold s
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 
-Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by a Council Agent when Design Choices step is started, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
+Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
 
 With regard to annotation, WIP and TESTING have the same meaning as REVIEW; RELEASED has the same meaning as ACTIVE. In the future, these statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
@@ -208,6 +212,10 @@ From Design Choices on, each step branch is created by the Council Agent that ho
 Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
 `intent` branches are created by a Council Operator.
 
+For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), the first minor Release's `rc` branch stacks on the major release's `plans` branch, each later minor Release's `rc` on the previous minor Release's `rc`, and the major release's `verification` branch on the last minor Release's `rc`. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
+
+Before a Release is completed, each step branch is merged into its parent in stack order, from `validation` up to the Release Branch, and the completion runs on the Release Branch (METHOD Design Choices D6, Release 0.1.0).
+
 These branches are "stacked" with the intention that branches for "later" steps in the process will be able to pull in changes from the previous process without requiring the prior work be merged. This stacking strategy allows us to easily separate work by phases and assign phase-based roles.
 
 Prototype branches sit outside the stack. A prototype built during the Design Choices step branches from `agent/<release-tag>/design_choices` and is named `agent/<release-tag>/prototype-<slug>`. It is never merged into a step branch. The Design Choices document points to the prototype branch and records what the prototype settled. For role purposes, a prototype branch is part of the Design Choices step.
@@ -220,13 +228,15 @@ Intent documents are created by a Council Operator (or a Council Agent acting at
 
 Intent documents are added to `020_intent/` in the `agent/<release-tag>/intent` branch.
 
-There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins.
+There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. A minor Release of a decomposed major release MAY instead incorporate the major release's Accepted Intent document for a Project, creating its own only where its narrower scope makes different intent necessary; the same applies to Design Choices documents.
 
-The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> ACTIVE -> COMPLETED. 
+The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
-DRAFT and REVIEW statuses are set by Operator and ACTIVE status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
+DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
 
-With regard to annotation, COMPLETED has the same meaning as ACTIVE. In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
+When a Council Operator decides that scope added to a Release is new work to be integrated with existing Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing step document of that Release from WIP to REVIEW: all existing Release work is no longer approved. No special process is needed to integrate the new work: reviews are conducted again as the most-upstream scope passes into each step, integrating with (and updating) everything that came before. Downstream work does not advance until every step document upstream of it is WIP again. The Release returns to WIP the usual way.
+
+With regard to annotation, WIP and COMPLETED step documents are treated as ACTIVE (`council-annotation`). In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
 ### Design Choices
 
@@ -244,6 +254,8 @@ Plans documents are created by a Council Agent during the Plans and Schedules st
 
 Plans are added to `040_plans/` in the `agent/<release-tag>/plans` branch.
 
+When a Release is a major release (X.0.0), Intent and Design Choices are done for the whole Release, and its Plans step decomposes the work into an ordered list of minor (X.Y.0) Releases, to be built and released in sequence. The Plans document orders them so that each minor Release's features are available to build and test the later ones ("dogbowl" sequencing), and records the reason for the order. Enoch proposes a Release document in `council/releases/` for each minor Release and creates them at an Operator's request. Each minor Release then runs every step.
+
 ### Requirements and Tests
 
 A Requirements document exists to propose, discuss, refine, and memorialize requirements related to the Design Choices and Plans for the indicated Project in the indicated Release.
@@ -251,6 +263,8 @@ A Requirements document exists to propose, discuss, refine, and memorialize requ
 Requirements documents are created by a Council Agent during the Requirements and Tests step. There MUST be one Requirements document for each Accepted Plans document. Requirements documents MUST refer to the same Project and Release specified in the associated Plans document.
 
 Requirements are added to `050_requirements/` in the `agent/<release-tag>/requirements` branch.
+
+Tests live in the code repository, in `src/council_monorepo/tests/<project-code>/` (the Project's `code` in lower case). Each requirement has a pytest test named after it, marked `xfail(strict=True)` until the Implementation step makes it pass and removes the marker. Behaviour a test cannot show gets a live check, performed by a Council Operator and recorded in the Requirements document. The Implementation document's "Requirements Coverage" section maps each requirement to its tests and live checks.
 
 ### Implementation
 
@@ -281,35 +295,6 @@ Validation documents are created by a Council Agent during the Validation step. 
 Validations are added to `100_validation/` in the `agent/<release-tag>/validation` branch.
 
 ## Open Questions
-- **Q2** [CLARIFY] Line 68 says Council Agents do not review Projects, Use Cases, and Releases
-  unless an Operator asks, but line 154 says agents are used there in an Author or Reviewer role.
-  Which applies? If both, does line 68 limit what an agent in those roles may do? (Jefferson 0.1.0
-  (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q3** [CLARIFY] Line 140 has `ROLES.md` assign Author, Reviewer, and Approver roles per step,
-  while lines 134 and 150 speak of an agent's role on a document. Is an agent's role on a document
-  its role for that document's step? Is "Approver" a new Council Role, the codeowner who approves
-  the PR (line 136), or both? Should "Reviewer" be "Review Role", the existing name? (Jefferson
-  0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q6** [DOWNSTREAM] Verification can send work back to Design Choices (line 114). By then the
-  Design Choices document is `ACTIVE`, which blocks annotation. Is it set back to `REVIEW` for
-  revision, or is a new Design Choices document created? (Jefferson 0.1.0 (@dylrei) / Claude Opus
-  5.5 2026-12-10 19:00)
-- **Q7** [DOWNSTREAM] Each step branch branches from the one above it, with `rc` at the top (lines
-  189-202), and the Release Candidate step gathers all work into the candidate (line 106). How does
-  finished work flow back up to `rc`: does each step merge into its parent, in order? (Jefferson
-  0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q8** [CLARIFY] "Accepted" means a PR approved by a codeowner (line 136), and agents set `ACTIVE`
-  when a document is Accepted (line 218). Does each step's PR target its parent branch? With stacked
-  branches, is a document Accepted on approval or on merge? (Jefferson 0.1.0 (@dylrei) / Claude Opus
-  5.5 2026-12-10 19:00)
-- **Q12** [CLARIFY] Use Cases have a folder (`025_use_cases/`) but no Mechanics section, and
-  `000_events/` is not mentioned. Where do Use Cases live (`025_use_cases/`, or with Projects in
-  `council/projects/`)? How are they created and used by later steps, and is `000_events/` still
-  part of the methodology? (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-10 19:00)
-- **Q13** [CLARIFY] The Requirements & Tests step produces automated tests (line 98), but only a
-  Requirements document is described (lines 238-244). Where do the tests live (the code
-  repository?), and does the Requirements document refer to them? (Jefferson 0.1.0 (@dylrei) /
-  Claude Opus 5.5 2026-12-10 19:00)
 
 ## Proposals
 
@@ -389,9 +374,66 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   features unrelated to the Completion Criteria are added after a Validation has passed, an
   Operator MAY waive further Validation testing, recorded in the Validation document; otherwise
   Validation is performed again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+- Adopted P13 in `council/projects/council-automation.md`. Line 190 now says Enoch sets a Release
+  to `WIP` when a Council Operator finalizes it, before the Intent step, instead of a Council Agent
+  setting it when Design Choices starts. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  13:53)
+- Adopted P8 in `council/projects/council-automation.md`. Step documents now follow DRAFT -> REVIEW
+  -> WIP -> COMPLETED (line 225), with WIP set when a document is Accepted. A new paragraph says
+  that when an Operator marks new work by setting the Release to a status other than WIP or
+  TESTING, Enoch sets every existing step document of the Release to REVIEW, reviews are conducted
+  again as the most-upstream scope reaches each step, and downstream work waits until everything
+  upstream of it is WIP again. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
+- Adopted P24 and P25 in `council/projects/council-automation.md`. "Plans and Schedules" now
+  decomposes a major release into ordered minor Releases, sequenced so earlier features help build
+  and test later ones, with Release documents Enoch proposes and creates at an Operator's request;
+  "Intent" lets a minor Release incorporate the major release's Intent and Design Choices; and the
+  Release Branch rules stack minor Releases' `rc` branches and keep the major release WIP until its
+  last minor Release is completed. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:26)
+- Resolved by content update. Adopting P8 in `council/projects/council-automation.md`, the new
+  paragraph under "Intent" says that when an Operator marks new work by setting the Release to a
+  status other than WIP or TESTING, Enoch sets every existing step document of the Release from WIP
+  (formerly ACTIVE) back to REVIEW for revision; no new document is created. (Q6, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:27)
+- Resolved by content update, as the Operator agreed in session. Under the Release Branch list, a
+  new paragraph says each step branch is merged into its parent in stack order, up to the Release
+  Branch, before the Release is completed, which runs on the Release Branch (METHOD D6). Enoch
+  merges approved PRs (`council/ROLES.md`, "Enoch Roles"). (Q7, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 16:08)
+- Resolved by content update, as the Operator agreed in session. A document is Accepted on
+  approval, not merge: line 140 says "Accepted" means pushed to a PR approved by a codeowner, and
+  the step's Author sets `WIP` when its watch sees the approval (`commit-and-push`). Each step's PR
+  targets its parent branch (`commit-and-push`). (Q8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:08)
+- Resolved, as the Operator agreed in session: METHOD Design Choices D2 (Release 0.1.0) settled
+  that the agent that obtains the Operator's Confirmation runs the completion, including the
+  write-back to `council/releases/`, under a grant the Operator adds to `council/ROLES.md`. (Q14,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:08)
+- Resolved by content update, as the Operator agreed in session. "Step Boundaries" (line 144) now
+  says an agent's role on a document is its role for that document's step unless the document is
+  owned, and that the Approver is an Operator whose codeowner approval of the step's PR Accepts its
+  documents (see `ROLES.md`). "Reviewer" is now "Review Role" in lines 144, 158, and 174. (Q3,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Adopted. Line 68 now says Projects & Releases materials are refined by Operators with the agent
+  that holds the Author Role for Projects & Releases, other agents reviewing them only when an
+  Operator asks; line 158 says the same. (P13, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:20)
+- Resolved by adopting P13: the two lines no longer conflict. The agent named as Author for
+  Projects & Releases in `council/ROLES.md` (Enoch) refines them with Operators, and other agents
+  review them only on request. (Q2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:20)
+- Resolved by content update, as the Operator agreed in session. "Use Cases" now says Use Cases
+  live as sections of Project documents in `council/projects/`, not in a folder of their own
+  (`025_use_cases/` does not exist). `000_events/` became `000_tasks/`, and a new "Tasks" section
+  under "Mechanics" points to it and to "Agent Tasking" in
+  `council/projects/council-automation.md`. (Q12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:25)
+- Resolved by content update, as the Operator agreed in session, recording Release 0.1.0's
+  practice. "Requirements and Tests" now says tests live in
+  `src/council_monorepo/tests/<project-code>/`, one pytest test per requirement, marked
+  `xfail(strict=True)` until Implementation makes it pass; live checks cover what tests cannot show
+  and are recorded in the Requirements document; and the Implementation document's "Requirements
+  Coverage" maps requirements to tests. (Q13, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:25)
 
 ## Future
-- **Q14** [DOWNSTREAM] When a Release is completed, its finalized information is stored in the
-  original document in `council/releases/` (line 162). Who does that: the Council Agent that sets
-  RELEASED when the release is tagged (line 185), or an Operator? Whoever it is needs a role on
-  files in `council/releases/`. (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 12:06)
+

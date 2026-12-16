@@ -10,20 +10,6 @@ description: >-
 ## Overview
 
 ## Features Needed
-### Process for Completing a Release
-
-### Process for Approving a Step
-
-### Archive a Release's Step Documents
-`make complete-release TAG=<release-tag>`, after it sets the step documents to `COMPLETED` and 
-before it commits and tags, moves each one with `git mv` from 
-`council/artifacts/<step-folder>/<file>` to 
-`council/releases/released/<release-tag>/<step-folder>-<file>` (e.g. 
-`council/artifacts/020_intent/0_1_0-INFRA.md` → 
-`council/releases/released/0.1.0/020_intent-0_1_0-INFRA.md`). The move is part of the one 
-"Complete Release" commit and is restored with everything else if a later step fails. The Release 
-working copy stays in `council/artifacts/010_releases/`, and the moved documents' content is not 
-changed. Planned for Release 0.1.1 by the Operator, 2026-12-15.
 
 ## Features In Progress
 
@@ -32,27 +18,33 @@ changed. Planned for Release 0.1.1 by the Operator, 2026-12-15.
 ## Open Questions
 
 ## Proposals
-- **P1** Define templates for the remaining step documents (Design Choices, Plans, Requirements,
-  Implementation, Verification, Validation), following the Intent template
-  (`council/artifacts/020_intent/.template.md`): `name: <release-tag>-<project-code>`, `project:
-  <project-code>` and `release: <release-tag>` in the frontmatter, the project and release in the
-  title, then step-specific sections and the Annotation Sections. Needed before step documents can
-  be created by script (P3 in `council-framework.md`). Narrowed 2026-12-11 14:31: the Intent
-  template now exists and settles how a document refers to its Project and Release. (Jefferson 0.1.0
-  (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
-- **P2** Define the events that trigger the statuses agents set (`WIP`, `TESTING`, `RELEASED` for
-  Releases; `ACTIVE`, `COMPLETED` for step documents), e.g. a step's PR being merged sets its
-  documents to `ACTIVE`. Part of the "Process for Approving a Step" feature; once defined, the
-  transitions can be automated. (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
-- **P3** Define the "Process for Completing a Release" so it can be automated: storing the finalized
-  information back in the plan in `council/releases/`, setting `RELEASED`, and setting the Release's
-  step documents to `COMPLETED`. Who does the write-back is tabled as Q14 in `METHODOLOGY.md` until
-  the canary reaches this point. (Jefferson 0.1.0 (@dylrei) / Claude Opus 5.5 2026-12-11 14:18)
 
 ## Discussion
 - Adopted. "Features Needed" now has "Archive a Release's Step Documents", added to
   `make complete-release`, planned for Release 0.1.1 (the Operator first chose 0.1.0, then
   moved it to 0.1.1 in the same session). The step-document statuses for `council/releases/released/**`
   are in `FRAMEWORK.md` "Status" and the frontmatter validation. (P4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 09:19)
+- Moved by the Operator in session: the feature "Archive a Release's Step Documents" now belongs to
+  the AUTO project (`council/projects/council-automation.md`), and is no longer planned for Release
+  0.1.1. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:52)
+- Obsolete. `METHODOLOGY.md` now defines the events for every status agents set: a step document
+  becomes WIP when its PR is Accepted (seen by the Author's watch, `commit-and-push`), a Release
+  becomes WIP when an Operator finalizes it (Enoch), TESTING when Verification is Accepted
+  (`verify-design-choices`), and RELEASED and COMPLETED when the Release is tagged (`make
+  complete-release`). (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:54)
+- Obsolete. Release 0.1.0 defined and built the Process for Completing a Release (METHOD Design
+  Choices D1-D7, `make complete-release`, and the `release-approval` skill); the agent that obtains
+  the Confirmation does the write-back. (P3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 15:54)
+- Moved by the Operator in session: P1 (templates for the Verification and Validation documents) is
+  now P31 in the AUTO project (`council/projects/council-automation.md`). (P1, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 16:03)
+- Resolved by the Operator in session: the two remaining features, "Process for Completing a
+  Release" and "Process for Approving a Step", become objectives of the AUTO project; proposing
+  them there is P32 in `council/projects/council-automation.md`. (Q1, @dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 16:03)
+- Moved by the Operator in session (P32 in `council/projects/council-automation.md`): "Process for
+  Completing a Release" and "Process for Approving a Step" are now the AUTO features "Completing a
+  Release" and "Approving a Step". (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:04)
 
 ## Future

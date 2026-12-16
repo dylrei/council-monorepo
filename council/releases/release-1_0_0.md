@@ -1,0 +1,283 @@
+---
+name: release-1_0_0
+tag: 1.0.0
+status: WIP
+description: >-
+  The plan file for Release 1.0.0
+---
+
+# Release 1.0.0
+
+## Goals
+1. To automate work and streamline agent-operator interactions (AUTO)
+2. To serve as a "canary" project to discover gaps and opportunities for improvement in the 
+   Council Methodology / Framework. AUTO's canary rules ("Development 'Canary' Context") govern 
+   work on 1.0.0 and its minor Releases: a gap found in any step becomes a Proposal in AUTO, not 
+   an Open Question
+
+## Included Work
+### AUTO
+ - Devcontainer
+ - GitHub Interaction Support
+ - Agent Tasking
+ - Enoch
+ - Usage Check
+ - Listener and Dispatch
+ - Build Workflow
+ - Use Case: Incorporating Upstream Changes
+ - Major Release Decomposition
+ - Release and Testing "Dogbowl" Sequencing
+ - Archive a Release's Step Documents
+ - Verification and Validation Templates
+ - Completing a Release
+ - Approving a Step
+ - UAT Isolation
+
+All of these features are built in 1.0.0; none is deferred. 1.0.0 is decomposed into minor 
+Releases tagged 0.Y.0, starting at 0.2.0. A completed minor Release's Release Branch merges into 
+`main`, bringing 1.0.0's WIP Intent, Design Choices, and Plans documents with it. After 0.1.0 is 
+completed, Enoch retargets PR #10 (`agent/1.0.0/rc`) to `main`; it stays open until 1.0.0 is 
+completed.
+
+Until the Agent Tasking test case (AUTO "Agent Tasking") updates `METHODOLOGY.md`, it names minor 
+Releases X.Y.0, while AUTO "Major Release Decomposition" names them (X-1).Y.0. This discrepancy is 
+tolerated during 1.0.0, and where the two disagree, AUTO applies.
+
+## Completion Criteria (Definition of "Done")
+ - Verification of all preceding minor releases succeeds; features the UAT doesn't exercise 
+   directly (e.g. Tasks, Listener and Dispatch, Usage Check, `make <agent> TASK=`) are checked in 
+   Verification
+ - Release 0.1.0 is completed with the "Completing a Release" feature built in 1.0.0, as its 
+   first use
+ - A UAT session in an isolated staging environment: a devcontainer started with the Devcontainer 
+   build targets (`make setup`, `make start INDEX=<n>`), with its own git clone of this repo and 
+   its own credentials, using the Slack account and channel configured for 0.1.0, with @dylrei as 
+   Operator. Running the UAT there also verifies those build targets. The UAT follows AUTO "UAT 
+   Isolation": the branch `agent/uat/1.0.0/main` stands in for `main`, and no tags are created; 
+   the UAT records note each point where a release would be tagged and log the `git tag` command 
+   that would have run. In that environment:
+   - A trivial (3-feature) "major" release is described, in a Project document the Validation 
+     Author prepares as part of the Test Plan and @dylrei approves before the UAT starts. The 
+     Project uses the reserved code `UATX`, which no real Project will use (e.g. 
+     `998_1_0-UATX.md`). Each trivial Release document names a minimal Validation: a one-step 
+     UAT script in which @dylrei confirms the trivial feature is present
+   - The major release is broken down into three minor Releases, one per feature
+   - The first minor Release reaches and completes the Implementation step, using GitHub to raise 
+     and answer at least one question and one proposal, with each step approved by PR approval in 
+     GitHub
+   - The second feature is added to the first minor Release's document, leaving two minor 
+     Releases (features 1 and 2, then feature 3), as in AUTO "Use Case: Incorporating Upstream 
+     Changes"
+   - Work on the first feature stops while the second feature catches up
+   - Once both features have reached and completed Implementation, the first minor Release passes 
+     Validation and is completed (Slack approval, `make complete-release`, logged tag command, 
+     merge to `agent/uat/1.0.0/main`)
+   - The minor Release for the third feature runs through Validation and is completed the same 
+     way
+   - We create an RC for the major release and proceed through Verification and Validation
+   - Validation passes
+   - Operator final approval is obtained via Slack
+   - `make complete-release` archives the step documents and logs the command that would tag 
+     the major release
+   - Cleanup work is performed (tearing down the staging environment, deleting the trivial 
+     release's branches and `agent/uat/1.0.0/main`) and the release is finalized
+   - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which 
+     can delete branches but not PRs
+ - 1.0.0's Release Candidate is ready to tag: the UAT above, which is 1.0.0's Validation, has 
+   passed
+
+Tagging depends on the UAT, not the other way round. Once the Completion Criteria are met, the UAT 
+results are recorded in 1.0.0's Validation document, and Enoch completes 1.0.0 with "Completing a 
+Release" (Slack approval, `make complete-release`, the `1.0.0` tag, and PR #10 merged into `main` 
+once a codeowner approves).
+
+## "Dogbowl" Sequencing Assumptions
+Where possible, sequence work so that the features that accelerate development are built first, 
+giving us the opportunity to speed up subsequent development as quickly as possible. Actual 
+sequencing will happen during the Plans step, but my assumptions are that high-level sequencing 
+might be:
+ - Release and Testing "Dogbowl" Sequencing
+ - Archive a Release's Step Documents
+ - Completing a Release
+ - Devcontainer
+ - UAT Isolation
+ - Enoch
+ - Major Release Decomposition
+ - Agent Tasking
+ - Listener and Dispatch
+ - GitHub Interaction Support
+ - Approving a Step
+ - Build Workflow
+ - Usage Check
+ - Verification and Validation Templates
+ - Use Case: Incorporating Upstream Changes
+
+"Archive a Release's Step Documents" and "Completing a Release" are built in the first minor 
+Release (0.2.0), so that 0.1.0 is completed early rather than staying open, with every 1.0.0 
+branch stacked on it, through all of 1.0.0. The way `make complete-release` and `make-release` 
+log a `git tag` command instead of tagging ("UAT Isolation") is built in 0.2.0 as well. Once "UAT Isolation" is built, every later minor 
+Release runs its own Validation under it, so it and Devcontainer come early.
+
+
+## Intent
+
+## Design Choices
+
+## Plans
+
+## Requirements
+
+## Implementation
+
+## Verification
+
+## Release Candidate
+
+## Validation
+Mode: User Acceptance Testing (`user-acceptance-testing`). The UAT in the Completion Criteria is 
+1.0.0's Validation; its scenario is the Test Plan and Script in 1.0.0's Validation document. 
+Each minor Release built after "UAT Isolation" runs its Validation under it, using a trivial 
+release (tags 999.0.0 and 998.Y.0) only when its features need one to test, and otherwise testing 
+its features directly.
+
+## Release Approval
+
+## Open Questions
+
+## Proposals
+
+## Discussion
+- Resolved by the Operator in session: "Completing a Release" is built in 1.0.0 and used to 
+  complete 0.1.0. Wording is P2. (Q1, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: 1.0.0's minor Releases are tagged 0.Y.0, starting at 
+  0.2.0. Wording is P3. (Q2, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Partly resolved by the Operator in session: the staging environment is an isolated test 
+  environment run in a devcontainer, which also verifies a Devcontainer build target. Wording is 
+  P1. The Slack, GitHub, and Operator details remain in Q3. (Q3, @dylrei :: Enoch 0.1.0 / Claude 
+  Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: adding the second feature edits the first minor 
+  Release's document, leaving two minor Releases, and exercises "Use Case: Incorporating Upstream 
+  Changes". Wording is P4. (Q4, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: "proceeds to implement" and "on Implement" mean the minor 
+  Release reaches and completes the Implementation step. Wording is P4. (Q5, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: each minor Release is completed after Validation (Slack 
+  approval, `make complete-release`, tag, merge to `main`). Wording is P4. (Q6, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: cleanup includes archiving step documents, tearing down 
+  the staging environment, and deleting the trivial release's branches. Wording is P5. (Q7, 
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+- Resolved by the Operator in session: features the UAT doesn't exercise directly are tested as 
+  a byproduct of using the finished system and checked in Verification. Wording is P6. (Q8, 
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:21)
+
+- Adopted. The UAT criterion now describes its isolated staging environment: a devcontainer started 
+  with the Devcontainer build targets, with its own clone, credentials, and Council Repository, 
+  which also verifies those targets. (P1, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:24)
+- Adopted. A Completion Criterion now says 0.1.0 is completed with the "Completing a Release" 
+  feature built in 1.0.0. (P2, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:24)
+- Adopted. "Included Work" now says 1.0.0's minor Releases are tagged 0.Y.0, starting at 0.2.0. 
+  (P3, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:24)
+- Adopted. The UAT steps now say the first minor Release reaches and completes Implementation, 
+  adding the second feature edits the first minor Release's document (leaving two minor 
+  Releases), and each minor Release is completed after Validation. (P4, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:24)
+- Adopted. The cleanup step now lists archiving step documents, tearing down the staging 
+  environment, and deleting the trivial release's branches. (P5, @dylrei :: Enoch 0.1.0 / Claude 
+  Opus 5.5 2026-12-15 17:24)
+- Adopted. The first Completion Criterion now says features the UAT doesn't exercise directly are 
+  checked in Verification. (P6, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:24)
+
+- Resolved by the Operator in session: the UAT uses the Slack account and channel configured for 
+  0.1.0, runs in this repo on a throwaway branch that holds its results, and @dylrei acts as 
+  Operator. Wording is P7; tags and the merge target are Q9. (Q3, @dylrei :: Enoch 0.1.0 / Claude 
+  Opus 5.5 2026-12-15 17:26)
+
+- Resolved by the Operator in session, as a general rule: a UAT never tags the repo; its records 
+  note where a release would be tagged and log the `git tag` command, without running it. 
+  Everything that would merge to `main` merges into a branch `uat-<version>` instead, so merging 
+  is tested and cleanup can throw it all away. Wording is P8 here and P36 in 
+  `council/projects/council-automation.md`. (Q9, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:32)
+
+- Superseded by P8, which the Operator adopted in its place. (P7, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:34)
+- Adopted. The UAT criterion now uses its own clone of this repo, the Slack account and channel 
+  configured for 0.1.0, and @dylrei as Operator, and follows AUTO "UAT Isolation": `uat-1.0.0` 
+  stands in for `main`, and tag commands are logged, not run. Completion, cleanup, and the final 
+  tagging step say the same. (P8, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:34)
+- Resolved by the Operator in session: UAT releases are not actually tagged, so the trivial 
+  release's tags can't collide with real ones. Whether its branch names can collide is Q11. 
+  (Q10, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:34)
+
+- Resolved by the Operator in session: the UAT's branch names get a "uat-" prefix, so they can't 
+  collide with a real Release's branches. Since it applies to every UAT, the wording is P37 in 
+  `council/projects/council-automation.md` ("UAT Isolation"). (Q11, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:38)
+- Adopted. "Included Work" now lists "UAT Isolation" under AUTO. (P9, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:39)
+- Adopted. The UAT criterion now names the merge target `agent/uat/1.0.0/main` in place of 
+  `uat-1.0.0`, matching AUTO "UAT Isolation". (P10, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:45)
+- Adopted P40 in `council/projects/council-automation.md`. "Included Work" now says that 
+  `METHODOLOGY.md`'s X.Y.0 minor-Release numbering is tolerated during 1.0.0 until the Agent 
+  Tasking test case updates it, and AUTO's (X-1).Y.0 applies where they disagree. (@dylrei :: 
+  Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:57)
+- Resolved by the Operator in session (grilling): all 15 AUTO features are built in 1.0.0, none
+  deferred; "Included Work" now says so. (Q12, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15
+  18:19)
+- Resolved by the Operator in session (grilling): "Archive a Release's Step Documents" and
+  "Completing a Release" are built in the first minor Release (0.2.0), so 0.1.0 is completed early;
+  the sequencing list now puts them first, with a note. (Q13, @dylrei :: Enoch 0.1.0 / Claude Opus
+  5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): the UAT in the Completion Criteria is 1.0.0's
+  Validation, in UAT mode; the "Validation" section now says so. (Q14, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): once "UAT Isolation" is built, every later minor
+  Release runs its own Validation under it; the sequencing list now puts Devcontainer and UAT
+  Isolation early, and the "Validation" section says so. (Q15, @dylrei :: Enoch 0.1.0 / Claude Opus
+  5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): the Validation Author prepares the UAT's trivial
+  Project document as part of the Test Plan, and @dylrei approves it before the UAT starts; the
+  UAT's first step now says so. (Q16, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): the UAT's PRs stay in GitHub history, and every
+  UAT PR title starts with `UAT:`; the UAT now ends with that step. (Q17, @dylrei :: Enoch 0.1.0 /
+  Claude Opus 5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): AUTO's canary rules govern work on 1.0.0 and its
+  minor Releases, so a gap becomes a Proposal in AUTO; Goal 2 now says so. (Q18, @dylrei :: Enoch
+  0.1.0 / Claude Opus 5.5 2026-12-15 18:19)
+- Resolved by the Operator in session (grilling): a completed minor Release's Release Branch merges
+  into `main`, bringing 1.0.0's WIP Intent, Design Choices, and Plans documents with it; "Included
+  Work" now says so. The general rule is P41 in `council/projects/council-automation.md`. (Q19,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:24)
+- Resolved by the Operator in session (grilling): after 0.1.0 is completed, Enoch retargets PR #10
+  to `main`, and it stays open until 1.0.0 is completed; "Included Work" now says so. (Q20, @dylrei
+  :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:24)
+- Resolved by the Operator in session (grilling): the `git tag`-logging way of `make
+  complete-release` and `make-release` is built in 0.2.0, with "Completing a Release"; the
+  sequencing note now says so. (Q21, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:24)
+- Resolved by the Operator in session (grilling): a minor Release validating under "UAT Isolation"
+  uses a trivial release only when its features need one, and otherwise tests them directly; the
+  "Validation" section now says so. (Q22, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15
+  18:24)
+- Resolved by the Operator in session (grilling): the UAT's trivial Project uses the reserved code
+  `UATX`; the UAT's first step now says so. The general rule is P42 in
+  `council/projects/council-automation.md`. (Q23, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 18:24)
+- Resolved by the Operator in session (grilling): tagging depends on a successful UAT, not the
+  reverse. The Completion Criteria now end with 1.0.0's Release Candidate ready to tag once its UAT
+  Validation passes; a paragraph after them says the UAT results are then recorded and Enoch
+  completes 1.0.0 with "Completing a Release". (Q24, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 18:31)
+- Resolved by the Operator in session (grilling): each trivial Release document in the UAT names a
+  minimal Validation, a one-step UAT script in which @dylrei confirms the trivial feature is
+  present; the UAT's first step now says so. (Q25, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 18:31)
+- Resolved by the Operator in session (grilling): inside the UAT, the logged tag step now comes
+  right after the Operator's Slack approval and before cleanup, so the trivial release follows the
+  order of "Completing a Release" (approve, tag, then archive and clean up). (Q26, @dylrei :: Enoch
+  0.1.0 / Claude Opus 5.5 2026-12-15 18:34)
+- Adopted. In the UAT, `make complete-release` now archives the step documents and logs the
+  would-be tag command right after the Slack approval, and cleanup no longer lists archiving. This
+  corrects Q26, which said archiving follows tagging; the logged tag still comes before branches
+  are deleted. (P11, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+
+## Future

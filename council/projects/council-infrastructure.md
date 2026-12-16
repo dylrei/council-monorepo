@@ -11,23 +11,6 @@ Proper Council Operations will require the use of systems and tools. This projec
 those tools. 
 
 ## Features Needed
-### GitHub Pull Request Monitoring
-We need a way of "watching" GitHub pull requests targeting `agent/*` branches. 
-
-When comments are added to a pull request or approvals added (GitHub Pull Request Events), that 
-event will need to be used as input to an Agent Dispatch script.
-
-### Slack Discussion Participation
-We need a way to conduct Council Interactions over Slack.
-
-When comments are added to a Slack channel that we are able/authorized to monitor, that 
-event will need to be used as input to an Agent Dispatch script.
-
-
-### Agent Dispatch
-We need an Agent Dispatch Script that will "handle" GitHub Pull Request Events by using the name 
-of the branch (i.e., the Methodology Step) and `ROLES.md` to determine which Agent(s) and 
-Operator(s) should be engaged.
 
 ## Features In Progress
 
@@ -38,5 +21,12 @@ Operator(s) should be engaged.
 ## Proposals
 
 ## Discussion
+- Moved by the Operator in session: "GitHub Pull Request Monitoring", "Slack Discussion
+  Participation", and "Agent Dispatch" are covered by the AUTO project
+  (`council/projects/council-automation.md`): the Listener with its Slack and GitHub adapters,
+  Dispatch, "GitHub Interaction Support", and "Approving a Step". Their details (watching PRs that
+  target `agent/*` branches, approvals as events, choosing agents from the branch and
+  `council/ROLES.md`) were carried into AUTO. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:08)
 
 ## Future

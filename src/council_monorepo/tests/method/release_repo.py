@@ -29,7 +29,7 @@ STEP_DOCUMENTS = [f"council/artifacts/{folder}/9_8_7-ABC.md" for folder in STEP_
 
 # Files in the step folders that are not step documents of the Release: they MUST NOT change.
 NOT_STEP_DOCUMENTS = {
-    "council/artifacts/020_intent/1_0_0-ABC.md": ("1.0.0", "ACTIVE"),
+    "council/artifacts/020_intent/1_0_0-ABC.md": ("1.0.0", "WIP"),
     "council/artifacts/050_requirements/.template.md": ("9.8.7", "REVIEW"),
     "council/artifacts/020_intent/notes.md": (None, "REVIEW"),
 }
@@ -60,7 +60,7 @@ def step_document(name: str, release: str | None, status: str) -> str:
         "---\n"
         f"# {name}\n\n"
         "## Context\n"
-        "Body text that mentions `status: ACTIVE` MUST NOT change.\n\n"
+        "Body text that mentions `status: WIP` MUST NOT change.\n\n"
         "## Open Questions\n\n## Proposals\n\n## Discussion\n\n## Future\n"
     )
 
@@ -170,7 +170,7 @@ def build_release_repo(tmp_path: Path) -> ReleaseRepo:
     repo.write(WORKING_COPY, WORKING_COPY_TEXT)
     repo.write(PLAN, PLAN_TEXT)
     for relative in STEP_DOCUMENTS:
-        repo.write(relative, step_document(Path(relative).stem, TAG, "ACTIVE"))
+        repo.write(relative, step_document(Path(relative).stem, TAG, "WIP"))
     for relative, (release, status) in NOT_STEP_DOCUMENTS.items():
         repo.write(relative, step_document(Path(relative).stem, release, status))
     for relative in READMES:

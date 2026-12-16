@@ -1,0 +1,650 @@
+---
+name: council-automation
+code: AUTO
+status: REVIEW
+description: >-
+  Automate work and streamline agent-operator interactions.
+---
+# Council Automation
+
+## Overview
+Structure Council Methodology to automate work and streamline agent-operator interactions by:
+ - Establishing the conditions for allowing agents more autonomy
+ - Establishing a clear process for ensuring an agent can know which tasks are "next" to do
+ - Enable agents to make progress on their tasks and then:
+   - Leave artifacts for other agents to process as tasks
+   - Surface feedback/input needs to Operator(s)
+
+## Development "Canary" Context
+This project is a "canary" project in the sense that it is both something we want to do, but 
+also a project intended to surface and address gaps in our workflow.
+
+These rules also govern work on any Release that includes AUTO work, and on its minor Releases: a 
+gap found in any step becomes a Proposal here, not an Open Question in the step's document.
+
+Because what is proposed here represents methodology changes, it is expected that many features 
+and needs here will conflict with prior instructions, settings, and rules. Where such 
+contradictions are identified:
+ - Do not "work around" gaps and limitations, stop and identify them - they represent the work that 
+   needs to be done in this project
+ - When limitations are encountered, don't reason from the standpoint of "Methodology does not 
+   allow" but from the standpoint of "Methodology does not yet support". For **this 
+   project only**, proposals to resolve issues should assume that the Methodology needs to 
+   change, not the intended action. 
+ - For **this project only** skip adding items to Open Questions when contradictions with 
+   existing Methodology are encountered and add a Proposal instead.
+ - Where there are questions that relate to understanding or disambiguating intent, add Open 
+   Questions as usual.
+ - For **this project only** when intent is refined (e.g. by answering a question or rejecting a 
+   proposal), don't record that in Discussion only - add a proposal to make that intention more 
+   obvious in the content being reviewed.
+
+## Features Needed
+### Devcontainer
+ - `make setup` creates docker/docker-compose file(s) that defines a devcontainer for 
+   working in a Council Methodology repo.  
+ - `make start INDEX=<number>` starts a devcontainer, with default INDEX being 0
+ - `make exec INDEX=<number>` starts a CLI session in devcontainer #X, with 0 being default
+ - `make <agent> LOCAL=0 INDEX=<number> TASK=<task-identifier>` commands start an agent CLI session:
+   - If LOCAL is 0 (default), session starts in devcontainer #X, with 0 being default
+   - If LOCAL is 1, session starts in pwd; this option should only be permitted for Jefferson 
+     and Enoch
+   - If TASK is set (optional arg) then agent is loaded with an initial prompt that initiates 
+     discussion on the status and next steps for the identified Task (see Agent Tasking)
+ - Default permission grants to configure the devcontainer with that are far more permissive 
+   than what would be appropriate for a user's computer
+ - Devcontainers should:
+   - Use their own git clone or worktree
+   - Use their own credentials (GitHub App key, Slack tokens, Claude login, etc)
+   - Be configured by env vars where practical
+   - Start with network access limited to an allowlist, despite permissive approach to 
+     devcontainer contents
+ - `INDEX=0` is the default devcontainer, including for sessions Dispatch starts. More 
+   devcontainers are expected (e.g. for Validation testing); their use cases will be filled in 
+   later, and no other constraints are set now
+
+### GitHub Interaction Support
+There are two primary motivations for capturing questions and proposals in documents that are 
+committed to the repo:
+ - Good record-keeping and design history-keeping
+ - Enabling operators to interact with questions and proposals via GitHub comments
+
+Support interactions via GitHub by:
+ - Watching PRs that target `agent/*` branches for new comments and approvals through the one
+   Listener ("Listener and Dispatch"): a GitHub adapter turns new PR review comments and approvals
+   into Events (approvals drive "Approving a Step"), as the Slack adapter does for messages.
+   Devcontainers accept no inbound connections, so the adapter polls the GitHub API as the Council
+   GitHub App (or receives webhooks through a relay). Dispatch starts the agent session; sessions
+   started this way go through the usage check ("Usage Check"), and while Enoch runs one session at
+   a time, Dispatch queues further comments
+ - Acting only on comments from Operators: each Operator Handle is mapped to a GitHub login (e.g. 
+   in a `council/github.yaml`, as `council/slack.yaml` maps them to Slack IDs), and comments from 
+   any other GitHub account are ignored. The repository is public, and a comment becomes a prompt
+ - Notice when a comment has been made on a line that is part of a question or proposal. 
+   Operators comment on a question or proposal only in the PR for the step in which it was made, 
+   on its lines in that PR's diff; comments on questions or proposals outside the diff are not 
+   supported
+ - For now, an Operator's comment that is not on a question or proposal gets a threaded reply 
+   that it is not supported, and no session is started for it
+ - Start a session with the agent that made that question, provide it with the context of which 
+   question or proposal the comment pertains to, and give it the comment content as a prompt from 
+   the operator who added the comment. If that agent no longer holds a role on the file on that 
+   branch, the session is started with Enoch instead, as the fall-through agent
+ - Proceed as you would in a CLI session, except:
+   - Always run commit-and-push after making changes, including file annotations
+   - If there is feedback or clarification to provide the operator, add it as a GitHub PR 
+     comment, threaded below the operator's comment (the API's reply endpoint, through 
+     `scripts/agent-gh`), signed with the Combined Identifier, whose Operator Handle comes from 
+     the commenter's GitHub login. The session is headless, so any question for the Operator 
+     goes in that thread
+   - Record resolutions in Discussion as "Resolved (or Adopted) by the Operator in a PR comment", 
+     with the comment's link (`council-annotation`)
+ - GitHub comments may only be used to answer questions, move questions to Future, or adopt, 
+   reject, or table proposals, though in each case they can also provide additional instructions 
+   as to how to proceed
+ 
+
+### Agent Tasking
+ - Define a "Task" artifact that is created by an Operator or agent (owner), assigned to a specific 
+   agent (author) and reviewable by one or more agents (reviewers). 
+ - Task frontmatter should include `owner` (str), `author` (str), `reviewers` (array of str), and 
+   `branch` (str): the branch where the Task's work is done, e.g. 
+   `agent/<release-tag>/implementation`.
+ - A Task's `owner`, `author`, and `reviewers` pertain only to the Task file itself and to who is 
+   notified, informed, or prompted with next steps. A Task grants no other role or permission, 
+   through its frontmatter or its content. An agent that lacks the role or permission to do a 
+   Task's work MUST report that failure (e.g. to the Task's `owner`, as it reports review results).
+ - Every Task belongs to a Release. Work that does not concern a Release is done in CLI sessions 
+   that do not create Tasks.
+ - Task artifacts are added to `council/artifacts/000_tasks/<author-name>/`
+   - The Task artifact file name is in the form: `<release-tag>-<task-identifier>`
+   - When a Task is created, it is committed and pushed to the Release Branch, 
+     `agent/<release-tag>/rc`, so that any session can discover it there without checking that 
+     branch out (e.g. `git fetch`, then `git ls-tree origin/agent/<release-tag>/rc 
+     council/artifacts/000_tasks/<author-name>/`). Also:
+     - Agent Code is determined by the `agent-code` setting in the agent `PROFILE.md` or (if 
+       none exists) by using the first three letters of the agent's name. If two agents have the 
+       same first three letters (e.g., Hamilton and Hambone) and neither has an agent-code 
+       assigned, inform Operator that Tasks can not be created for the newer agent until an 
+       agent-code has been configured.
+     - Task Identifier is determined by taking the first 6 bytes (48 bits) of a SHA-256 digest of 
+       the Task contents and encoding it in URL-safe Base64
+   - When a Task is first reviewed by the Author agent:
+     - Task Identifier is updated to `<agent-code>-T<serial-identifier>`
+     - Task file name is changed accordingly
+     - The Task is removed from the Release Branch and added, under its new name, to the branch 
+       its `branch` key names. All later edits and status changes happen on that branch. When 
+       that branch is merged up into the Release Branch, the Task arrives there under its new 
+       name.
+ - For now, Enoch runs one agent session at a time, so two agents do not push Tasks to the 
+   Release Branch at once.
+ - Task serial identifiers are not repeated for a given agent, but the name numbers MAY be used 
+   for different agents, e.g.: HAM-T10 and ENO-T10 are fine
+ - Task artifacts follow a DRAFT -> REVIEW -> WIP -> COMPLETED workflow as follows:
+   - Owner (Operator or Agent) creates a Task with status DRAFT
+   - Author discovers (or is instructed to look at) new DRAFT Task, sets its status to REVIEW and 
+     reviews the document, adding annotations as normal. When review is completed, it notifies 
+     the owner:
+     - When owner is an agent:
+       - If owner has started author agent session, results may be reported directly back
+       - If agent has been started standalone, notification is made by creating a Task for the 
+         owning agent that notes the addition of Open Questions and/or new Proposals
+     - When owner is an operator, notification is made by sending operator a message. In the 
+       future, we will define multiple ways to notify operators. For now, assume that operator 
+       notification is made by Slack message
+   - (Session C0[, C1, C2, ...]) Owner (agent or operator) views Open Questions and Proposals 
+     and instructs Author agent how to proceed. In the case of an agent owner, such instructions 
+     will take the form of an additional DRAFT Task. Author agent reviews new instructions and 
+     asks new questions as-needed, notifying owner of new questions/proposals as before.
+   - When Author is able to proceed on a Task, its status is set to WIP and work begins. 
+   - When Author has completed the work described by a Task and there are no Open Questions or 
+     Proposals, author sets Task `status` COMPLETED.
+   - Once a Task has been set to COMPLETED, no agent may modify it.
+ - First test case: `council/repos/council/METHODOLOGY.md` still names a major release's minor 
+   Releases X.Y.0 ("Plans and Schedules", "Release"), where "Major Release Decomposition" now says 
+   (X-1).Y.0. Enoch, as `owner`, creates a Task for Jefferson (`author`), who holds the Author 
+   Role on `METHODOLOGY.md`, to make that change. Its `branch` is the `implementation` branch of 
+   the minor Release that builds Agent Tasking, which already exists, so Jefferson commits and 
+   pushes without creating a branch. The Task exercises creating a Task on the Release Branch, 
+   discovery, the DRAFT -> REVIEW -> WIP -> COMPLETED workflow, the rename to `JEF-T<serial>` and 
+   the move to `branch`, and an author who has no step role and relies on a standing grant (a 
+   Task grants none). Until then, `METHODOLOGY.md` and AUTO disagree on minor-Release numbering; 
+   Release 1.0.0 tolerates this, and AUTO applies
+
+### Enoch
+Enoch is the agent that conducts work orchestration. Enoch's primary responsibilities are:
+ - Tracking the state of development for each project, release, step, etc
+ - Branch creation and management, including:
+   - Creating branches
+   - Tagging branches (rc and release)
+   - Merging PRs, once a codeowner has approved them; Enoch never pushes directly to `main`
+ - Determining work capacity: Enoch is started by a launcher that checks Claude usage for the 
+   current period and asks the Operator for permission when usage is above 95%
+ - Prompting agents to do specific work (e.g., creating Tasks for Review Role agents to conduct 
+   Verification on an rc) and report back directly
+ - Prompting agents to advance general work - review all DRAFT / REVIEW / WIP Task artifacts 
+   and advance work in each until further input or external action is needed
+ - If Enoch cannot do something under the current settings or environment (e.g. merging a PR when 
+   run with `LOCAL=1`, where the local settings deny merging), it identifies that inability and 
+   asks the Operator how to proceed
+
+### Usage Check
+Claude Code gives plan usage only to a running session: its statusline command receives 
+`rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. 
+No CLI command or API reports it to a script before launch. So:
+ - A statusline script (`scripts/usage-cache`), set in every devcontainer's Claude settings, writes 
+   the `rate_limits` object and the time to a usage cache file for that Claude login (e.g. 
+   `$COUNCIL_USAGE_CACHE`), at no token cost
+ - A launcher (`scripts/launch-agent <agent>`, used by `make enoch` and by Dispatch) reads the cache 
+   and takes the highest `used_percentage` among windows whose `resets_at` has not passed
+ - Above 95%, the launcher asks the Operator for permission before starting: at the terminal when 
+   there is one, otherwise in Slack with INTR's `post` and `await`. A refusal or no reply means the 
+   agent does not start
+ - With no cache, or only expired windows, the launcher starts the agent: the session's first 
+   response refreshes the cache, and a session that hits its limit stops with a usage-limit error
+ - The cache is only as fresh as the last session's statusline update; check whether headless 
+   (`claude -p`) sessions update it
+ - For now, only Enoch is started through the launcher, by `make enoch` and by Dispatch; other 
+   `make <agent>` commands do not use it
+
+### Listener and Dispatch
+Update the "Listener" to make it robust and long-running, receiving events from Slack and 
+GitHub ("GitHub Interaction Support"). 
+ - Run Listener as a long-running process, not in an agent session
+ - Run exactly one Listener, in its own container (or one designated container), not one per 
+   devcontainer: Slack Socket Mode spreads events across open connections, so each event would 
+   reach only one of several Listeners
+ - Run Dispatch as a plain long-running process, not in an agent session and not as an MCP 
+   service: agents call MCP servers, while Dispatch starts agents, as headless sessions 
+   (`claude -p`) in a devcontainer
+ - Launch Listener and Dispatch when the devcontainers are started (e.g. as services in the same 
+   docker-compose file)
+ - Give both a health check, and restart either if it fails, using the container runtime's 
+   health check and restart policy
+
+### Build Workflow
+ - Operator creates Project document(s) in `council/projects`
+ - Operator and Enoch refine Project documents
+ - Enoch proposes how to add/update Release document(s)
+ - Operator acts on proposals
+ - Operator and Enoch refine Release documents
+ - Operator finalizes Release documents, and Enoch starts the Release: it copies the plan 
+   `council/releases/release-<tag>.md` to the working copy in `council/artifacts/010_releases/`, 
+   sets each file's `description` ("plan file" / "working copy") and both statuses to WIP, and 
+   creates and pushes `agent/<release-tag>/rc` and `agent/<release-tag>/intent`
+ - Enoch tracks progress of methodology steps taken on Releases and creates Tasks to prompt 
+   Author and Reviewer agents to take needed action for each open step
+
+### Use Case: Incorporating Upstream Changes
+ - Projects MAY (and frequently **will**) change while work is already underway
+ - While work on a Release is underway, Enoch tracks the status of the Release document. If the 
+   Release document changes such that the scope of work for the Release changes:
+   - Enoch should limit/de-prioritize any downstream work on the Release
+   - Enoch should prioritize work necessary to allow work on the new scope to "catch up" to the 
+     existing state of work.
+ - When an Operator decides that the new scope is new work to be integrated with existing 
+   Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release 
+   document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing 
+   step document of the Release from WIP to REVIEW: all existing Release work is no longer 
+   approved
+ - No special process is needed to integrate new assumptions: reviews are conducted again as the 
+   most-upstream scope passes into each step, integrating with (and updating) everything that came 
+   before
+ - The Release and each step document return to WIP the usual way. Downstream work continues once 
+   every step document upstream of it is WIP again
+ - It's conceivable that there could be boluses of work underway for a given Release at several 
+   different steps at once. The general process is:
+   - Don't continue "downstream" work if "upstream" work is in progress
+   - Continue with "upstream" work until it can be merged/committed with "downstream" work and 
+     both boluses can continue together
+ - Example
+   - Release X.Y.0 has three boluses of work open:
+     - (A) is in implementation
+     - (B) is in planning
+     - (C) is in intent
+   - Enoch prioritizes moving (C) forward to planning while not advancing (B)
+   - (C) enters planning phase, at which point there are two boluses:
+     - (A) is in implementation
+     - (B+C) is in planning
+   - If an Operator were to include new scope in the X.Y.0 Release document, we now have three 
+     boluses again:
+     - (A) is in implementation
+     - (B+C) is in planning
+     - (D) is in intent
+   - This process could continue iteratively, but assuming no further scope changes, the process 
+     from here would be:
+     - Move (D) forward to planning and reduce to two boluses:
+       - (A) is in implementation
+       - (B+C+D) is in planning
+     - Move (B+C+D) forward to implementation, creating one bolus: (A+B+C+D)
+     - Proceed with methodology as usual once there is only one open bolus of work on a Release
+
+### Major Release Decomposition
+When a Release document exists for a "major" release (X.0.0), we can perform Intent and Design 
+Choice steps for the whole release, but Plans should decompose that work into "minor" Releases, 
+tagged (X-1).Y.0 and continuing from the highest (X-1).Y.0 tag already used (e.g. 1.0.0 
+decomposes into 0.2.0, 0.3.0, ...), to be built and released in sequence.
+ - Enoch proposes a Release document in `council/releases/` for each minor Release, and creates 
+   them at an Operator's request
+ - Each minor Release runs every step. In Intent and Design Choices it incorporates the major 
+   release's Accepted Intent and Design Choices as far as possible, creating 
+   minor-release-specific documents only where its narrower scope makes different choices 
+   necessary
+ - The first minor Release's `rc` branch stacks on the major release's `plans` branch, and each 
+   later minor Release's `rc` on the previous one's
+ - A completed minor Release's Release Branch merges into `main` as "Completing a Release" 
+   describes. Because its `rc` stacks on the major release's `plans` branch, the major release's 
+   Intent, Design Choices, and Plans documents reach `main` with it, still WIP
+ - The major release stays WIP, and is Verified, Validated, and tagged only after its last minor 
+   Release is completed; its `verification` branch stacks on the last minor Release's `rc`
+
+This canary project is a major release and should be decomposed accordingly.
+
+### Release and Testing "Dogbowl" Sequencing
+When decomposing this project into minor releases, consider how the sequencing of releases might 
+make earlier features available to develop later features. The Plans document orders the minor 
+Releases with this in mind and records the reason for the order.
+
+### Archive a Release's Step Documents
+`make complete-release TAG=<release-tag>`, after it sets the step documents to `COMPLETED` and 
+before it commits and tags, moves each one with `git mv` from 
+`council/artifacts/<step-folder>/<file>` to 
+`council/releases/released/<release-tag>/<step-folder>-<file>` (e.g. 
+`council/artifacts/020_intent/0_1_0-INFRA.md` → 
+`council/releases/released/0.1.0/020_intent-0_1_0-INFRA.md`). The move is part of the one 
+"Complete Release" commit and is restored with everything else if a later step fails. The Release 
+working copy stays in `council/artifacts/010_releases/`, and the moved documents' content is not 
+changed. Moved here from the METHOD project (`council/projects/council-methodology.md`) by 
+the Operator, 2026-12-15.
+
+### Verification and Validation Templates
+Define templates for the Verification and Validation documents 
+(`council/artifacts/090_verification/.template.md` and 
+`council/artifacts/100_validation/.template.md`), following the existing step templates (Intent 
+through Implementation):
+ - `name: <release-tag>-<project-code>`, `project: <project-code>`, and `release: <release-tag>` in 
+   the frontmatter (Validation, being one document per Release, without `project`)
+ - The project and release in the title
+ - The sections the `verify-design-choices` and `user-acceptance-testing` skills write, then the 
+   Annotation Sections
+ - Agents filling Verification and Validation documents from Tasks need these
+
+### Completing a Release
+(Moved from the METHOD project, where it was "Process for Completing a Release".) Release 0.1.0 
+built `make complete-release` and the `release-approval` skill. Enoch completes a Release end to 
+end:
+ - After Validation is Accepted, merge the step branches up the stack to the Release Branch
+ - Obtain the Operator's approval in Slack with the `release-approval` skill
+ - Run `make complete-release`, which also archives the step documents ("Archive a Release's Step 
+   Documents")
+ - Push the Release Branch and its tag, and merge the Release Branch into `main` once a codeowner 
+   approves
+ - Once the Release Branch is merged, retarget every open PR whose base was that Release Branch 
+   (e.g. the next Release's `rc` PR) to `main`; it stays open until its own Release is completed
+ - Completing Release 0.1.0 this way would be its first use
+
+### Approving a Step
+(Moved from the METHOD project, where it was "Process for Approving a Step".) Step approval is 
+codeowner approval of the step's PR, watched by the step's Author (`commit-and-push`), with 
+questions and proposals answered in PR comments ("GitHub Interaction Support"). Approval drives 
+the next step without the Operator starting it:
+ - When a step's PR is approved, the step's Author sets its documents to `WIP`
+ - Enoch creates the next step's branch, and Tasks for that step's Author and reviewers. The 
+   Author's Task includes creating the step's documents from the step's template (one per Project 
+   per Release for Intent, then one per Accepted document of the previous step), with the 
+   frontmatter filled in from the Project's `code` and the `<release-tag>`
+
+### UAT Isolation
+A UAT run in this repo is designed to be thrown away:
+ - Everything that would merge to `main` merges into a branch `agent/uat/<version>/main` instead, 
+   where `<version>` is the tag of the Release whose UAT it is, so merging is tested without 
+   touching `main`
+ - Every branch the UAT creates is named `agent/uat/<release-tag>/<name>`, the UAT form of 
+   `agent/<release-tag>/<name>` (e.g. `agent/uat/998.1.0/intent`), so it can't collide with a real 
+   Release's branches, and `<release-tag>` stays the Release's own tag
+ - The UAT's trivial release uses a reserved tag no real Release will use: major release 
+   999.0.0, decomposed into minor Releases 998.1.0, 998.2.0, ... (per "Major Release 
+   Decomposition"). Its documents (e.g. `council/releases/release-998_1_0.md`, 
+   `council/artifacts/020_intent/998_1_0-<code>.md`) and branches (e.g. 
+   `agent/uat/998.1.0/intent`) then never share a name with a real Release's. Every UAT reuses 
+   these tags, since cleanup deletes everything the previous UAT left. Its Project uses the 
+   reserved code `UATX`, which no real Project will use, so its documents (e.g. 
+   `998_1_0-UATX.md`) are named apart from real Projects' as well
+ - The UAT never tags the repo. Its records note each point where a release would be tagged and 
+   log the `git tag` command that would have run, without running it. `make complete-release` 
+   (which tags today) and the `make-release` skill need a way to do this
+ - Once UAT Isolation is built, every later Release runs its Validation under it. It uses a 
+   trivial release only when its features need one to test, and otherwise tests them directly. 
+   When it does, the Validation Author prepares the trivial Project as part of the Test Plan, and 
+   the Operator approves it before the UAT starts. Each trivial Release document names a minimal 
+   Validation: a one-step UAT script in which the Operator confirms the trivial feature is present
+ - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which can 
+   delete branches but not PRs
+ - Cleanup deletes `agent/uat/<version>/main` and every other `agent/uat/...` branch the UAT 
+   created
+ - `council/ROLES.md` needs one rule, which the Operator applies: `agent/uat/<release-tag>/<name>` 
+   is the UAT form of `agent/<release-tag>/<name>`, and every rule for that form applies to it, 
+   except that agents MUST NOT create or push tags on it and Enoch MAY delete these branches at 
+   UAT cleanup
+
+## Features In Progress
+
+## Features Built
+
+## Open Questions
+
+## Proposals
+
+## Discussion
+- Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
+  file name prefix (line 62) always applies. Work that does not concern a Release is done in CLI
+  sessions that do not create Tasks. (Q1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  13:09)
+- Resolved by content update. Lines 63-75: a Task is first named by a 48-bit SHA-256 digest of its
+  contents, then renamed `<agent-code>-T<serial>` when its Author first reviews it, so only the
+  Author assigns serials; the agent code comes from a new `agent-code` key in `PROFILE.md`, or the
+  first three letters of the name, and a collision is reported to the Operator. (Q2, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:09)
+- Resolved by content update. Lines 50-55: each devcontainer uses its own clone or worktree and its
+  own credentials, is configured by env vars where practical, and starts with network access
+  limited to an allowlist. (Q3, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:09)
+- Resolved by the Operator in session: Enoch is started by a script that first checks Claude usage
+  and asks the Operator for permission when usage is above 95% for the current period. Writing this
+  is P9. (Q4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:10)
+- Adopted. `owner` may now be an agent's `name` or an Operator Handle; an owned file MAY have
+  `author` (Author Role) and `reviewers` (Review Role), and other agents hold only the Read Role on
+  it; files without `owner` follow `council/ROLES.md`. Changed: `COUNCIL.md`, `council/ROLES.md`
+  "Owned Files", `FRAMEWORK.md` "Frontmatter", `council-annotation`, and the frontmatter
+  validation, with tests. (P1, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:22)
+- Adopted. `FRAMEWORK.md` "Status" keeps the default that agents MUST NOT change a status and adds
+  the Task cases: Tasks in `council/artifacts/000_tasks/` use the step-document statuses; an agent
+  owner creates a Task at `DRAFT`; the `author` moves it to `REVIEW`, `ACTIVE`, and `COMPLETED`;
+  and no agent changes a `COMPLETED` Task, even with the Owner Role. The frontmatter validation
+  matches, with a test. (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:27)
+- Rejected by the Operator in session. A Task's `owner`, `author`, and `reviewers` pertain only to
+  the Task file itself and to who is notified, informed, or prompted with next steps; a Task grants
+  no other role or permission, in its frontmatter or its content. An agent that lacks the role or
+  permission to do a Task's work reports that failure. (P3, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 13:31)
+- Adopted. "Agent Tasking" (line 69) now says every Task belongs to a Release, and work that does
+  not concern a Release is done in CLI sessions that do not create Tasks. (P10, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted. "Enoch" (line 113) now says Enoch is started by a launcher that checks Claude usage for
+  the current period and asks the Operator for permission above 95%; P9 holds the mechanism. (P11,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted. "Agent Tasking" (lines 64-67) now says a Task's `owner`, `author`, and `reviewers`
+  pertain only to the Task file and to who is notified or prompted, a Task grants no other role or
+  permission, and an agent that lacks the role or permission for a Task's work MUST report that
+  failure. (P12, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:36)
+- Adopted, with the Operator's assumption that Enoch runs one agent session at a time for now.
+  "Agent Tasking" adds a `branch` key; a new Task is committed to `agent/<release-tag>/rc` for
+  discovery, and when its Author renames it, it moves to the branch its `branch` key names, where
+  all later work on it happens. `council/ROLES.md` "Git Access" lets agents add and remove Task
+  files on the Release Branch, and the frontmatter validation checks `branch`. Push races are in
+  Future. (P4, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:47)
+- Adopted. `council/ROLES.md` "Enoch Roles" lets Enoch create and push `agent/<release-tag>/<name>`
+  branches and release-candidate and release tags, and merge pull requests a codeowner has
+  approved; `commit-and-push` "Merging Branches" names Enoch as the exception to its no-merge rule.
+  "Enoch" (line 123) now says merges wait for codeowner approval and Enoch never pushes directly to
+  `main`. (P5, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:49)
+- Adopted with the Operator's change: for Releases, `WIP` already means what "finalized" meant, so
+  no new `ACTIVE` status is added. The Build Workflow (line 144) now says Release documents are
+  finalized by setting `WIP`. Task uses of `ACTIVE` are Task statuses (P2) and stay. When a Release
+  becomes `WIP` is P13. (P6, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:52)
+- Adopted, with Enoch setting `WIP`. `METHODOLOGY.md` line 190 now says Enoch sets a Release to
+  `WIP` when an Operator finalizes it, before the Intent step, and the Build Workflow (line 144)
+  says the Operator finalizes Release documents and Enoch sets them to `WIP`. (P13, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:53)
+- Adopted. "Slack Listener and Dispatch" (lines 132-143) now runs exactly one Listener in its own
+  or a designated container, runs Dispatch as a plain long-running process that starts headless
+  agent sessions in a devcontainer (not an MCP service), launches both with the devcontainers (e.g.
+  as docker-compose services), and uses the container runtime's health check and restart policy.
+  (P7, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:55)
+- Adopted. The new "Usage Check" section (lines 131-147) describes the mechanism behind
+  "Determining work capacity" (line 124): a statusline script caches plan usage, and a launcher
+  used by `make enoch` and Dispatch asks the Operator for permission above 95%, at the terminal or
+  in Slack. (P9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 13:56)
+- Resolved by the Operator in session: the `DRAFT` -> `REVIEW` -> `WIP` -> `COMPLETED` workflow
+  applies to Tasks and other documents that memorialize steps or operations, but not to files such
+  as skills that, outside canary projects, do not change during a project. Folded into P8. (Q5,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:11)
+- Adopted. Step documents, archived step documents, and Tasks now use `WIP` where they used
+  `ACTIVE` (`METHODOLOGY.md`, `FRAMEWORK.md`, `council-annotation`, the `start-step`,
+  `commit-and-push`, and `verify-design-choices` skills, the frontmatter validation, and "Agent
+  Tasking"); other Council files keep `ACTIVE`. When an Operator marks new work by setting the
+  Release to a status other than WIP or TESTING, Enoch sets every existing step document of the
+  Release to REVIEW, and reviews are conducted again as the most-upstream scope reaches each step
+  ("Use Case: Incorporating Upstream Changes"). `make complete-release` still checks for `ACTIVE`;
+  changing it is code work for a Release. (P8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 14:17)
+- Adopted. "GitHub Interaction Support" now acts only on comments from Operators, whose Handles are
+  mapped to GitHub logins (e.g. a `council/github.yaml`); comments from other accounts are ignored.
+  (P15, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Rejected by the Operator in session. Operators comment on questions and proposals only in the
+  context of the step in which they were made, so comments on items outside a PR's diff are not
+  supported. Capturing this in the content is P20. (P16, @dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-15 14:56)
+- Adopted. "GitHub Interaction Support" now watches PRs through a GitHub adapter in the one
+  Listener, polling the GitHub API as the Council GitHub App (or via a webhook relay); Dispatch
+  starts the session, which goes through the usage check, and queues comments while one session
+  runs at a time. (P17, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Adopted. Resolutions through GitHub are recorded as "Resolved (or Adopted) by the Operator in a
+  PR comment" with the comment's link, in "GitHub Interaction Support" and `council-annotation`.
+  (P18, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Adopted. Replies go in the Operator's comment thread through the API's reply endpoint, signed
+  with the Combined Identifier, whose Operator Handle comes from the commenter's GitHub login;
+  questions for the Operator go in that thread, since the session is headless. (P19, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:56)
+- Resolved by the Operator in session: yes, a GitHub comment may also reject or table a proposal,
+  or move a question to Future. Capturing this in the content is P21. (Q6, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Resolved by the Operator in session: for now, a comment that is not on a question or proposal
+  gets a reply that it is not supported. Capturing this in the content is P22. (Q7, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Resolved by the Operator in session: Enoch is the fall-through agent. If the agent that made the
+  question or proposal no longer holds a role on the file, the comment goes to Enoch. Capturing
+  this in the content is P23. (Q8, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. "GitHub Interaction Support" now says Operators comment on a question or proposal only
+  in the PR for the step in which it was made, on its lines in that PR's diff. (P20, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. GitHub comments may now answer questions, move them to Future, or adopt, reject, or
+  table proposals. (P21, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. An Operator's comment that is not on a question or proposal gets a threaded "not
+  supported" reply, and no session is started for it. (P22, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 15:00)
+- Adopted. If the agent that made a question or proposal no longer holds a role on the file on that
+  branch, the session is started with Enoch, as the fall-through agent. (P23, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:00)
+- Adopted. The Operator updated `.claude/settings.local.json`: `sandbox.excludedCommands` is now
+  empty, since agents push without `-u` and `start-step` creates branches with `--no-track`, so
+  pushes and branch creation stay in the sandbox; `slack.com` and `*.slack.com` were added to the
+  sandbox's allowed domains for the INTR commands; the `scripts/agent-gh pr merge` deny stays
+  locally, so Enoch merges only from a devcontainer; the `main` and `--force` push denies stay as a
+  backstop to the `main` ruleset. (P14, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:07)
+- Resolved by the Operator in session: the Operator will rename the Release Branch before adding
+  the Release document that designates this project as a major release, so its tag and branches use
+  the major version. (Q9, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:24)
+- Resolved by the Operator in session: when Plans decomposes a major release, a new Release
+  document is created in `council/releases/` for each minor release. As each minor Release passes
+  through Intent and Design Choices, it incorporates the existing Intent and Design Choices as far
+  as possible, creating minor-release-specific documents only where its narrower scope makes
+  different choices necessary. Capturing this is P24. (Q10, @dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 15:24)
+- Resolved by the Operator in session: a major release is Verified, Validated, and tagged only
+  after its last minor release is completed. Capturing this is P24. (Q11, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 15:24)
+- Adopted. "Major Release Decomposition" and `METHODOLOGY.md` now say: Plans decomposes a major
+  release into ordered minor Releases; Enoch proposes their Release documents and creates them at
+  an Operator's request; each minor Release runs every step, incorporating the major release's
+  Intent and Design Choices where it can; minor `rc` branches stack in sequence from the major's
+  `plans` branch; and the major release stays WIP until its last minor Release is completed, then
+  is Verified, Validated, and tagged. (P24, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:26)
+- Adopted. "Release and Testing 'Dogbowl' Sequencing" and `METHODOLOGY.md` "Plans and Schedules"
+  now have the Plans document order the minor Releases so earlier features help build and test
+  later ones, and record the reason. (P25, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15
+  15:26)
+- Obsolete. The Operator reverted the manual cleanup of Release 0.1.0, since archiving is already
+  specified as "Archive a Release's Step Documents", which moved from the METHOD project into this
+  one. A `clean-up` skill (P26), the validation and test changes for the cleanup's layout (P27),
+  and the questions about that layout (Q12, Q13) and its timing relative to `make complete-release`
+  (Q14) are no longer needed. (Q12-Q14, P26-P27, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 15:52)
+- Moved by the Operator in session: "Archive a Release's Step Documents" (line 278) is now a
+  feature of this project, not of the METHOD project. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 15:52)
+- As Author, renamed "Slack Listener and Dispatch" to "Listener and Dispatch", and said in its
+  first line that the Listener receives events from Slack and GitHub, since P17 made GitHub its
+  second source; the reference in "GitHub Interaction Support" follows. (@dylrei :: Jefferson 0.1.0
+  / Claude Opus 5.5 2026-12-15 15:54)
+- Resolved by the Operator in session: for now, only Enoch is started through the usage-check
+  launcher; other `make <agent>` commands are not. Capturing this is P28. (Q15, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:00)
+- Resolved by the Operator in session: if Enoch cannot do something under the current settings or
+  environment (e.g. merging when run with `LOCAL=1`), it identifies that inability and asks the
+  Operator how to proceed. Capturing this is P29. (Q16, @dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-15 16:00)
+- Resolved by the Operator in session: `INDEX=0` is the default devcontainer. More devcontainers
+  are expected, at least for Validation testing, but their use cases are not settled, so no further
+  constraints are added now; they are in Future. Capturing this is P30. (Q17, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-15 16:00)
+- Adopted. "Usage Check" now says only Enoch is started through the launcher, by `make enoch` and
+  by Dispatch; other `make <agent>` commands do not use it. (P28, @dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 16:01)
+- Adopted. "Enoch" now says that if Enoch cannot do something under the current settings or
+  environment, it identifies that inability and asks the Operator how to proceed. (P29, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:01)
+- Adopted. "Devcontainer" now says `INDEX=0` is the default devcontainer, including for Dispatch,
+  and that more devcontainers are expected, with their use cases left for later. (P30, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:01)
+- Adopted. The new "Verification and Validation Templates" feature describes the two templates to
+  define. (P31, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:04)
+- Adopted. The METHOD project's remaining features are now the "Completing a Release" and
+  "Approving a Step" features here, as objectives: Enoch completes a Release end to end, and a
+  step's approval drives the next step. (P32, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:04)
+- As the Operator asked in session, "GitHub Interaction Support" now carries the INFRA project's
+  details: the Listener watches PRs that target `agent/*` branches, and turns approvals as well as
+  comments into Events, approvals driving "Approving a Step". (@dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-15 16:08)
+- Adopted. "Build Workflow" now has Enoch start a finalized Release: copy the plan to the working
+  copy, set descriptions and WIP, and create and push the `rc` and `intent` branches. (P33, @dylrei
+  :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:25)
+- Adopted. "Approving a Step" now has the next step's Author's Task include creating the step's
+  documents from its template, with the frontmatter filled in. (P34, @dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 16:25)
+- Adopted. "UAT Isolation" is now under "Features Needed": a UAT merges into `uat-<version>` 
+  instead of `main`, never tags the repo but logs the `git tag` commands it would have run, and 
+  deletes its branches at cleanup; the Operator applies the branch grants it needs. (P36, @dylrei 
+  :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:34)
+- Adopted. "Major Release Decomposition" now says a major release X.0.0 decomposes into minor 
+  Releases tagged (X-1).Y.0, continuing from the highest such tag already used (e.g. 1.0.0 into 
+  0.2.0, 0.3.0, ...). (P35, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:36)
+- Adopted. "UAT Isolation" now says every branch a UAT creates takes a `uat-` prefix on its 
+  usual name (e.g. `uat-agent/0.2.0/intent`), so it can't collide with a real Release's branches. 
+  (P37, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:39)
+- Resolved by the Operator in session: the UAT's merge target follows the branch form, as 
+  `agent/uat/<version>/main`. Wording is P38. (Q18, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 
+  2026-12-15 17:44)
+- Adopted. "UAT Isolation" now uses one branch form: the merge target is 
+  `agent/uat/<version>/main`, every UAT branch is `agent/uat/<release-tag>/<name>`, cleanup 
+  deletes them all, and `council/ROLES.md` needs one rule (applied by the Operator) treating that 
+  form like `agent/<release-tag>/<name>`, except no tags and Enoch may delete them at cleanup. 
+  (P38, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:45)
+- Adopted. "UAT Isolation" now reserves tag 999.0.0 for the UAT's trivial major release, with 
+  minor Releases 998.1.0, 998.2.0, ..., so its documents and branches never share a name with a 
+  real Release's; every UAT reuses these tags. (P39, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 17:51)
+- Adopted. "Agent Tasking" now names its first test case: a Task from Enoch to Jefferson to 
+  change `METHODOLOGY.md`'s minor-Release numbering to (X-1).Y.0, on the `implementation` branch 
+  of the minor Release that builds Agent Tasking. `council/releases/release-1_0_0.md` now says 
+  the discrepancy is tolerated during 1.0.0 and AUTO applies. (P40, @dylrei :: Enoch 0.1.0 / 
+  Claude Opus 5.5 2026-12-15 17:57)
+- Adopted. "Major Release Decomposition" now says a completed minor Release merges into `main`,
+  bringing the major release's WIP Intent, Design Choices, and Plans documents with it. (P41,
+  @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:38)
+- Adopted. "UAT Isolation" now reserves the project code `UATX` for the UAT's trivial Project.
+  (P42, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:38)
+- Adopted. "UAT Isolation" now says every Release built after it validates under it, using a
+  trivial release (prepared by the Validation Author, approved by the Operator, with a one-step
+  Validation) only when its features need one. (P43, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5
+  2026-12-15 18:44)
+- Adopted. "UAT Isolation" now says every UAT PR title starts with `UAT:`, and the PRs stay in
+  GitHub history after cleanup. (P44, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted. "Development 'Canary' Context" now says its rules also govern any Release that includes
+  AUTO work, and its minor Releases. (P45, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15
+  18:44)
+- Adopted. "Completing a Release" now has Enoch retarget every open PR based on the merged Release
+  Branch to `main`. (P46, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted; applied by the Operator. "Enoch Roles" in `council/ROLES.md` now gives Enoch the Author
+  Role on `council/artifacts/010_releases/**`, so Enoch can make a Release's working copy as "Build
+  Workflow" describes. (P47, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:56)
+
+## Future
+- Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task
+  additions or removals to `agent/<release-tag>/rc` at once, and one push is rejected. Handle this
+  (e.g. fetch, merge, and retry) before running sessions in parallel. (@dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-15 13:47)
+- Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs
+  (credentials, branch, which agents run there). (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-15 16:00)

@@ -562,6 +562,16 @@ A UAT run in this repo is designed to be thrown away:
   needs another way to keep the cache fresh before it starts headless sessions through the 
   launcher, e.g. a minimal interactive refresh, or treating a cache older than some age as stale 
   and asking. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 14:52)
+- **P68** "UAT Isolation" makes the trivial release major 999.0.0, decomposed into minor Releases 
+  998.1.0, 998.2.0, ..., and `uat-setup` starts it as `METHODOLOGY.md` "Release" describes. But a 
+  minor Release's `rc` stacks on its major release's `plans` branch, so no 998.Y.0 can start until 
+  999.0.0's Intent, Design Choices, and Plans are Accepted, and no procedure says who runs those 
+  steps or how. Found writing Release 0.3.0's Validation Test Plan, which runs them as ordinary 
+  step runs on UAT-form branches. "UAT Isolation" and `uat-setup` should say how a UAT reaches 
+  998.1.0: e.g. the UAT runs 999.0.0's first three steps, with minimal documents, before the 
+  first minor Release; or `uat-setup` also creates 999.0.0's Intent, Design Choices, and Plans 
+  documents and branches from the approved Test Plan, as a recorded departure from the step 
+  process for the trivial major release only. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-17 23:58)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

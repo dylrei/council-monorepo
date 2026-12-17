@@ -6,7 +6,6 @@ R1 and R2 replace 0.2.0 AUTO R2 and R3's Validation case, moved here from `test_
 
 from __future__ import annotations
 
-import pytest
 import yaml
 
 from council_monorepo.tests.auto.completion import ROOT
@@ -24,10 +23,7 @@ VALIDATION = "council/artifacts/100_validation/.template.md"
 VALIDATION_DIR = ROOT / "council/artifacts/100_validation"
 KEEP_THEIR_NAMES = {".template.md", "README.md", "0_1_0.md", "0_2_0.md"}
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T1 not implemented")
 
-
-@pending
 def test_r1_validation_template_uses_the_validation_suffix():
     text = (ROOT / VALIDATION).read_text()
     frontmatter = text[4 : text.index("\n---\n", 4)]
@@ -51,7 +47,6 @@ def test_r1_validation_template_uses_the_validation_suffix():
     assert "| Step | Result | Observed | Operator | Time |" in section(body, "Results")
 
 
-@pending
 def test_r2_filled_in_copy_passes_the_frontmatter_validation(tmp_path):
     text = (ROOT / VALIDATION).read_text()
     for placeholder, value in PLACEHOLDERS.items():

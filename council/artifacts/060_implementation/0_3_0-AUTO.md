@@ -22,7 +22,7 @@ sandboxed agent session (Requirements, Context).
 
 This step's grant (`council/ROLES.md`, "Step-Specific Files") covers 
 `council/artifacts/060_implementation/**` and `src/council_monorepo/**`. Every ticket changes files 
-outside it (Q1):
+outside it; the Operator makes those changes (Q1):
  - `T1`: `council/artifacts/100_validation/.template.md`, and any rule text that names a 
    Validation file `<release-tag-with-underscores>.md` (Plans `T1`, "Boundaries")
  - `T2`: `.devcontainer/` (`Dockerfile`, `compose.template.yaml`, `entrypoint.sh`, 
@@ -61,12 +61,14 @@ outside it (Q1):
 - T6: module done (`src/council_monorepo/usage_cache.py`). Not complete: the wrapper, the statusline settings, `make enoch LOCAL=1`'s cache variable, and `.gitignore` wait on Q1.
 - T7: module done (`src/council_monorepo/launch_agent.py`). Not complete: the wrapper and `make enoch` wait on Q1.
 - T1-T5, T8, T9: not started; every file they change is outside this step's grant (Q1).
+- T1: the Operator changed the Validation template's `name` to `<release-tag-with-underscores>-validation` (Q1); no other rule text names a Validation file in the old form outside Discussion entries. Hamilton removed the `xfail` markers on R1 and R2.
+- T1: complete (commits 8e521ee..this commit, tests: make test → exit 0 — 195 passed, 8 skipped, 69 xfailed)
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
-| R1 | `test_r1_validation_template_uses_the_validation_suffix` | no | — |
-| R2 | `test_r2_filled_in_copy_passes_the_frontmatter_validation` | no | — |
+| R1 | `test_r1_validation_template_uses_the_validation_suffix` | yes | — |
+| R2 | `test_r2_filled_in_copy_passes_the_frontmatter_validation` | yes | — |
 | R3 | `test_r3_validation_documents_are_named_with_the_suffix` | not marked | — |
 | R4 | `test_r4_the_dockerfile_pins_its_versions` | no | — |
 | R5 | `test_r5_the_allowlist_names_exact_hosts` | no | LC3: — |
@@ -102,16 +104,13 @@ outside it (Q1):
 ### Deferred minors
 
 ## Open Questions
-- **Q1** [UPSTREAM] This step's grant covers `council/artifacts/060_implementation/**` and 
-  `src/council_monorepo/**`, but every ticket changes files outside it (listed under Context): 
-  `.devcontainer/`, `Makefile`, `.gitignore`, `scripts/`, `.claude/enoch-settings.json`, the 
-  Validation template, and the agent skills and Enoch's `PROFILE.md`. Only `T6`'s and `T7`'s 
-  Python modules are inside it, and their tests run through the `scripts/` wrappers. Who makes the 
-  changes outside the grant, and in which order relative to the tickets? (Hamilton 0.1.0 / Claude 
-  Opus 5.5 2026-12-17 12:04)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session: the Operator makes the changes outside this step's grant,
+  and Hamilton walks the Operator through them, one step at a time, in ticket order. Hamilton then
+  removes the `xfail` markers, which are in the grant, and ledgers each ticket. (Q1, @dylrei ::
+  Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 13:05)
 
 ## Future

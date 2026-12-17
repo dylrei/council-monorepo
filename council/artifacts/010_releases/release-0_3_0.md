@@ -76,6 +76,22 @@ and 0.2.0 AUTO D6's Validation `name` changes. New decisions:
 No prototypes were run. The step produced no AUTO Proposals.
 
 ## Plans
+Accepted: `040_plans/0_3_0-AUTO.md` (PR #26), which evaluates Tranche B of the 1.0.0 Plans 
+(1.0.0 `T5`-`T10`): 1.0.0 `T5` splits into the firewalled image (`T2`) and its managed settings 
+(`T4`), and 1.0.0 `T10` into `make remove` (`T8`) and the UAT skills (`T9`); "Validation Document 
+Names" is added as `T1`. Nine tickets in four Tranches:
+ - A: `T1` Validation document names.
+ - B, firewall first: `T2` image behind a checked firewall, `T3` `make start` and `make exec`, 
+   `T4` prompt-free sessions, `T5` `make <agent>` in a devcontainer. Done when an agent session 
+   runs in devcontainer 0 without prompts, behind the allowlist.
+ - C, Usage Check: `T6` usage cache, `T7` launcher on the terminal path. Done when `make enoch` 
+   asks above 95% with `LOCAL=0` and `LOCAL=1`.
+ - D, UAT procedures: `T8` `make remove` for devcontainer 99, `T9` the UAT skills, first used by 
+   0.3.0's Validation.
+
+Main risks: the firewall may not work under Docker on the Operator's Mac, which holds Tranches 
+B-D; headless sessions may not run the statusline; the hosts Claude Code needs are unknown until 
+`T2`; and Validation by first use. The step produced no AUTO Proposals.
 
 ## Requirements
 

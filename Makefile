@@ -50,22 +50,40 @@ exec:
 	@$(REQUIRE_RUNNING)
 	$(COMPOSE) exec -u council devcontainer bash
 
-HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
+# Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
+# devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only
+# Jefferson and Enoch may use it. Enoch always starts through the launcher (scripts/launch-agent).
+LOCAL ?= 0
+CLONE := /workspace/council-monorepo
+AGENT_NAME_hamilton := Hamilton
+AGENT_NAME_rosalind := Rosalind
+AGENT_NAME_jefferson := Jefferson
+AGENT_NAME_enoch := Enoch
+# $(call session,<agent>,<step>): the agent's claude command line, the same on the host and in a
+# devcontainer.
+session = claude --name $(1) --settings .claude/$(1)-settings.json --append-system-prompt "You are $(AGENT_NAME_$(1)), a Council Agent. Before doing anything else, read council/repos/council/agents/$(1)/PROFILE.md: it defines your identity, roles, and skills.$(if $(2), This session is working on the $(2) step.)" $(if $(2),"Proceed with the $(2) step")
+IN_DEVCONTAINER = $(COMPOSE) exec -u council -w $(CLONE) devcontainer
+LOCAL_ONLY_FOR = echo "LOCAL=1 is only for Jefferson and Enoch; make $@ runs in a devcontainer (make start INDEX=<n>)" >&2; exit 1
 
-hamilton:
-	claude --name hamilton --settings .claude/hamilton-settings.json --append-system-prompt "You are Hamilton, a Council Agent. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)" $(if $(STEP),"Proceed with the $(STEP) step")
-
-ROSALIND_PROFILE := council/repos/council/agents/rosalind/PROFILE.md
-
-rosalind:
-	claude --name rosalind --settings .claude/rosalind-settings.json --append-system-prompt "You are Rosalind, a Council Agent. Before doing anything else, read $(ROSALIND_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)" $(if $(STEP),"Proceed with the $(STEP) step")
-
-JEFFERSON_PROFILE := council/repos/council/agents/jefferson/PROFILE.md
+hamilton rosalind:
+	@test "$(LOCAL)" != 1 || { $(LOCAL_ONLY_FOR); }
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(call session,$@,$(STEP))
 
 jefferson:
-	claude --name jefferson --settings .claude/jefferson-settings.json --append-system-prompt "You are Jefferson, a Council Agent. Before doing anything else, read $(JEFFERSON_PROFILE): it defines your identity, roles, and skills."
+ifeq ($(LOCAL),1)
+	$(call session,jefferson,)
+else
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(call session,jefferson,)
+endif
 
-ENOCH_PROFILE := council/repos/council/agents/enoch/PROFILE.md
-
+# Enoch's usage cache on the host (AUTO R21), unless COUNCIL_USAGE_CACHE is already set.
 enoch:
-	claude --name enoch --settings .claude/enoch-settings.json --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills."
+ifeq ($(LOCAL),1)
+	@mkdir -p .usage-cache
+	COUNCIL_USAGE_CACHE="$${COUNCIL_USAGE_CACHE:-.usage-cache/usage.json}" scripts/launch-agent enoch -- $(call session,enoch,)
+else
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(CLONE)/scripts/launch-agent enoch -- $(call session,enoch,)
+endif

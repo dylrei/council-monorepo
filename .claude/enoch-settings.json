@@ -3,5 +3,9 @@
     "allow": [
       "Bash(scripts/agent-gh pr merge:*)"
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "scripts/usage-cache"
   }
 }

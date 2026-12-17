@@ -29,8 +29,6 @@ PROMPT = "Start enoch? [y/N]"
 FUTURE = int(time.time()) + 3600
 PAST = int(time.time()) - 3600
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T7 not implemented")
-
 
 def write_cache(path, *windows) -> None:
     rate_limits = {
@@ -110,7 +108,6 @@ def launch_at_terminal(cache, marker, answer: str) -> tuple[int, str]:
         os.close(master)
 
 
-@pending
 @pytest.mark.parametrize(
     "windows",
     [
@@ -129,7 +126,6 @@ def test_r22_at_or_below_95_the_agent_starts_without_asking(tmp_path, windows):
     assert PROMPT not in result.stdout + result.stderr
 
 
-@pending
 @pytest.mark.parametrize("cache_state", ["unset", "missing", "unreadable"])
 def test_r22_with_no_readable_cache_the_agent_starts(tmp_path, cache_state):
     cache, marker = tmp_path / "cache.json", tmp_path / "started"
@@ -140,7 +136,6 @@ def test_r22_with_no_readable_cache_the_agent_starts(tmp_path, cache_state):
     assert marker.exists()
 
 
-@pending
 @pytest.mark.parametrize(
     "resets",
     [FUTURE, datetime.fromtimestamp(FUTURE, UTC).isoformat()],
@@ -158,7 +153,6 @@ def test_r22_above_95_it_asks_at_the_terminal(tmp_path, resets, answer, starts):
     assert (returncode == 7) if starts else (returncode != 0)
 
 
-@pending
 def test_r22_above_95_with_no_terminal_it_does_not_start(tmp_path):
     cache, marker = tmp_path / "cache.json", tmp_path / "started"
     write_cache(cache, (96, FUTURE))
@@ -167,14 +161,12 @@ def test_r22_above_95_with_no_terminal_it_does_not_start(tmp_path):
     assert not marker.exists()
 
 
-@pending
 def test_r22_the_launcher_is_a_wrapper_around_a_python_module():
     text = LAUNCHER.read_text()
     assert len(text.splitlines()) <= 10
     assert "council_monorepo." in text
 
 
-@pending
 def test_r23_make_enoch_uses_the_launcher_in_the_devcontainer(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -189,7 +181,6 @@ def test_r23_make_enoch_uses_the_launcher_in_the_devcontainer(tmp_path):
     assert inner[3] == "claude"
 
 
-@pending
 def test_r23_make_enoch_local_uses_the_launcher_on_the_host(tmp_path):
     repo = MakeRepo(tmp_path, fake_launcher=True)
     result = repo.make("enoch", "LOCAL=1")
@@ -200,7 +191,6 @@ def test_r23_make_enoch_local_uses_the_launcher_on_the_host(tmp_path):
     assert calls[0].argv[:3] == ["enoch", "--", "claude"]
 
 
-@pending
 @pytest.mark.parametrize("agent", ("hamilton", "rosalind", "jefferson"))
 def test_r23_other_agents_do_not_use_the_launcher(tmp_path, agent):
     repo = MakeRepo(tmp_path, fake_launcher=True)
@@ -211,9 +201,9 @@ def test_r23_other_agents_do_not_use_the_launcher(tmp_path, agent):
     assert "launch-agent" not in " ".join(after_service(exec_call(result)))
 
 
-# The module behind `scripts/launch-agent` (R22), run directly: the wrapper is outside the
-# Implementation step's grant (Implementation, Q1), so these tests show the module's behaviour
-# until it exists. Asking at a terminal is shown through the wrapper's tests above and LC7.
+# The module behind `scripts/launch-agent` (R22), run directly, with edge cases the wrapper's
+# tests above do not cover (Implementation, ledger). Asking at a terminal is shown through the
+# wrapper's tests above and LC7.
 
 MODULE = [sys.executable, "-m", "council_monorepo.launch_agent"]
 

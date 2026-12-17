@@ -18,5 +18,9 @@
   },
   "sandbox": {
     "enabled": false
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "/workspace/council-monorepo/scripts/usage-cache"
   }
 }

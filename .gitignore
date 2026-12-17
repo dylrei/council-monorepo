@@ -236,3 +236,5 @@ __marimo__/
 .worktrees/
 # Devcontainers: the compose file `make setup` renders (AUTO R9)
 .devcontainer/compose.local.yaml
+# Enoch's usage cache on the host (AUTO R21)
+.usage-cache/

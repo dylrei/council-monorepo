@@ -1,0 +1,3 @@
+#!/bin/sh
+# The launcher (AUTO R22): council_monorepo.launch_agent, from this checkout.
+exec uv run --quiet --project "$(dirname "$0")/.." python -m council_monorepo.launch_agent "$@"

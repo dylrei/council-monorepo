@@ -28,8 +28,6 @@ STATUS = {
     "rate_limits": RATE_LIMITS,
 }
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T6 not implemented")
-
 
 def run_statusline(stdin: str, cache=None) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if k != "COUNCIL_USAGE_CACHE"}
@@ -52,7 +50,6 @@ def assert_one_line(result: subprocess.CompletedProcess) -> None:
     assert len(result.stdout.strip().splitlines()) == 1
 
 
-@pending
 def test_r20_the_statusline_writes_the_rate_limits(tmp_path):
     cache = tmp_path / "usage-cache.json"
     result = run_statusline(json.dumps(STATUS), cache)
@@ -63,7 +60,6 @@ def test_r20_the_statusline_writes_the_rate_limits(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-cache.json"]
 
 
-@pending
 @pytest.mark.parametrize(
     "stdin",
     [json.dumps({k: v for k, v in STATUS.items() if k != "rate_limits"}), "not json {"],
@@ -79,13 +75,11 @@ def test_r20_without_rate_limits_the_cache_is_unchanged(tmp_path, stdin):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-cache.json"]
 
 
-@pending
 def test_r20_without_a_cache_path_the_statusline_still_prints(tmp_path):
     result = run_statusline(json.dumps(STATUS))
     assert_one_line(result)
 
 
-@pending
 def test_r21_the_statusline_is_set_in_both_places():
     managed = json.loads((ROOT / ".devcontainer/managed-settings.json").read_text())
     assert (
@@ -96,7 +90,6 @@ def test_r21_the_statusline_is_set_in_both_places():
     assert enoch["statusLine"]["command"] == "scripts/usage-cache"
 
 
-@pending
 def test_r21_the_devcontainer_cache_sits_in_the_login_volume(tmp_path):
     repo = MakeRepo(tmp_path)
     assert repo.make("setup", env=repo.setup_env()).returncode == 0
@@ -104,7 +97,6 @@ def test_r21_the_devcontainer_cache_sits_in_the_login_volume(tmp_path):
     assert variables["COUNCIL_USAGE_CACHE"] == "/home/council/.claude/usage-cache.json"
 
 
-@pending
 def test_r21_enochs_host_cache_is_ignored_by_git(tmp_path):
     ignored = subprocess.run(
         ["git", "check-ignore", "-q", "--no-index", ".usage-cache/usage.json"],
@@ -126,16 +118,14 @@ def test_r21_enochs_host_cache_is_ignored_by_git(tmp_path):
     assert result.tool_calls("launch-agent")[0].usage_cache == "/tmp/x.json"
 
 
-@pending
 def test_r20_the_statusline_is_a_wrapper_around_a_python_module():
     text = USAGE_CACHE.read_text()
     assert len(text.splitlines()) <= 10
     assert "council_monorepo." in text
 
 
-# The module behind `scripts/usage-cache` (R20), run directly: the wrapper is outside the
-# Implementation step's grant (Implementation, Q1), so these tests show the module's behaviour
-# until it exists.
+# The module behind `scripts/usage-cache` (R20), run directly, with edge cases the wrapper's
+# tests above do not cover (Implementation, ledger).
 
 
 def run_module(stdin: str, cache=None) -> subprocess.CompletedProcess:

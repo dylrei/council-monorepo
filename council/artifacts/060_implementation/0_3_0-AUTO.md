@@ -70,6 +70,10 @@ outside it; the Operator makes those changes (Q1):
 - T2: Ruling: beyond R5's hosts, the allowlist has `claude.ai`, `console.anthropic.com`, `platform.claude.com`, `statsig.anthropic.com`, `wss-primary.slack.com`, and `wss-backup.slack.com` — guesses at what Claude Code's login and Slack's socket connection need, which LC3 settles — cost if wrong: a host is missing (the container stops at start, or a login fails) or one is allowed that is not needed.
 - T2: Ruling: DNS is allowed only to the resolvers in the container's `/etc/resolv.conf`, only the filter table is reset (Docker's embedded DNS rules in the nat table are kept), IPv6 allows only loopback and replies, and the container runs with `no-new-privileges` and `init` — R7 asks for default-deny outbound and leaves these to the implementation — cost if wrong: LC1 or LC2 fails and the firewall script changes.
 - T2: not complete until LC1 and LC2 pass; they use `make start` and `make exec` (`T3`).
+- T3: the Operator applied `.devcontainer/gitconfig`, the Dockerfile's helper and git config lines, the entrypoint's clone, the `Makefile` `start` and `exec` targets, and `COUNCIL_GITHUB_APP_TOKEN_CACHE` in `scripts/github_app_token.py`, drafted by Hamilton (Q1). Hamilton removed the remaining `xfail` markers on R10, R12, R13, and R14.
+- T3: Ruling: the image keeps its own copy of `scripts/github_app_token.py` (with `pyjwt[crypto]` pinned to the locked 2.15.1) and `/etc/gitconfig` runs that copy, because R12's first clone runs before the repository's own copy exists — cost if wrong: the image's helper lags the repository's until the image is rebuilt.
+- T3: Ruling: `make start` runs `docker compose up --detach --build`, so a changed Dockerfile is rebuilt on the next start — R10 does not say when the image is built — cost if wrong: a start takes longer while the build cache is checked.
+- T3: not complete until LC3 passes.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -83,11 +87,11 @@ outside it; the Operator makes those changes (Q1):
 | R7 | — | — | LC1: — |
 | R8 | — | — | LC2: — |
 | R9 | `test_r9_make_setup_renders_the_compose_file`, `test_r9_the_rendered_compose_file_is_ignored_by_git`, `test_r9_make_setup_names_each_missing_variable_and_writes_nothing`, `test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden`, `test_r9_make_setup_refuses_a_repository_url_that_is_not_https` | yes | — |
-| R10 | `test_r10_make_start_brings_up_the_devcontainer`, `test_r10_make_start_without_the_compose_file_names_make_setup` | no | — |
+| R10 | `test_r10_make_start_brings_up_the_devcontainer`, `test_r10_make_start_without_the_compose_file_names_make_setup` | yes | — |
 | R11 | `test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials`, `test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes`, `test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket` | yes | — |
-| R12 | `test_r12_the_image_sets_the_apps_credential_helper` | no | LC3: — |
-| R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | no / not marked | — |
-| R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | no | — |
+| R12 | `test_r12_the_image_sets_the_apps_credential_helper` | yes | LC3: — |
+| R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | yes / not marked | — |
+| R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | yes | — |
 | R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | no | LC4: — |
 | R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | no | — |
 | R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | no | LC5: — |

@@ -38,6 +38,11 @@ ENV CLAUDE_CONFIG_DIR=/home/council/.claude \
     DISABLE_AUTOUPDATER=1 \
     UV_PYTHON_DOWNLOADS=never
 
+# The App's credential helper, in the image's system git config (R12).
+RUN pip install --no-cache-dir "pyjwt[crypto]==2.15.1"
+COPY --chmod=0755 scripts/github_app_token.py /usr/local/lib/council/scripts/github_app_token.py
+COPY .devcontainer/gitconfig /etc/gitconfig
+
 # The firewall and its allowlist are root's; `council` can read but not change them (R6, R7).
 COPY .devcontainer/allowlist.txt /etc/council/allowlist.txt
 COPY --chmod=0755 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh

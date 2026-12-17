@@ -31,10 +31,7 @@ from council_monorepo.tests.auto.devcontainer_repo import (
 
 DEVCONTAINER = ROOT / ".devcontainer"
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T3 not implemented")
 
-
-@pending
 @pytest.mark.parametrize(("args", "index"), [((), "0"), (("INDEX=3",), "3")])
 def test_r10_make_start_brings_up_the_devcontainer(tmp_path, args, index):
     repo = MakeRepo(tmp_path)
@@ -52,7 +49,6 @@ def test_r10_make_start_brings_up_the_devcontainer(tmp_path, args, index):
     assert up.council_index == index
 
 
-@pending
 def test_r10_make_start_without_the_compose_file_names_make_setup(tmp_path):
     repo = MakeRepo(tmp_path)
     result = repo.make("start")
@@ -118,7 +114,6 @@ def test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_sock
             assert source not in working_copy.parents
 
 
-@pending
 def test_r12_the_image_sets_the_apps_credential_helper():
     gitconfig = (DEVCONTAINER / "gitconfig").read_text()
     assert re.search(r"^\s*\[credential", gitconfig, re.MULTILINE)
@@ -166,7 +161,6 @@ def app_environment(monkeypatch, tmp_path) -> Path:
     return key
 
 
-@pending
 def test_r13_the_token_cache_moves_to_the_configured_path(tmp_path, monkeypatch):
     key = app_environment(monkeypatch, tmp_path)
     cache = tmp_path / "cache" / "token.json"
@@ -197,7 +191,6 @@ def test_r13_without_the_variable_the_cache_stays_next_to_the_key(
     assert len(requests) == 1
 
 
-@pending
 @pytest.mark.parametrize(("args", "index"), [((), "0"), (("INDEX=2",), "2")])
 def test_r14_make_exec_opens_a_shell_as_council(tmp_path, args, index):
     repo = MakeRepo(tmp_path)
@@ -212,7 +205,6 @@ def test_r14_make_exec_opens_a_shell_as_council(tmp_path, args, index):
     assert command and Path(command[0]).name in ("bash", "sh", "zsh")
 
 
-@pending
 def test_r14_make_exec_does_not_start_a_stopped_devcontainer(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()

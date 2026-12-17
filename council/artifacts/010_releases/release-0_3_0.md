@@ -1,7 +1,7 @@
 ---
 name: release-0_3_0
 tag: 0.3.0
-status: WIP
+status: TESTING
 description: >-
   The working copy for Release 0.3.0, a minor Release of 1.0.0
 ---
@@ -126,6 +126,16 @@ overrides, and two push spellings were not denied; 13 Minors are deferred. `make
 passed, 8 skipped. The step produced AUTO P67 (headless sessions do not update the usage cache).
 
 ## Verification
+Accepted: `090_verification/0_3_0-AUTO.md` (PR #29, approved at `3192bb9`), verifying the 
+Implementation at `661740a` against 0.3.0's Design Choices D1-D14, and the 1.0.0 Design Choices 
+0.3.0 applies in full (D2, D7, D12-D14, D17, D18, D24, D30) or in part (D10, D25, D29). Rosalind 
+assessed every one; Hamilton added no rows before the PR was Accepted. All conform except D13: 
+`uat-cleanup` runs on the host (D14), so the UAT's local `agent/uat/...` branches stay in 
+devcontainer 0's clone. The Operator accepted this (Q1), and the branches are to be noted in the 
+Validation Results. Completion Criteria: the prompt-free session in devcontainer 0 (LC1-LC5), 
+`make enoch` asking above 95% (LC7), and the written UAT procedures are met; the 
+`0_3_0-validation.md` name and the check of `T3`'s tag logging are left to Validation. `make 
+check` passes; `make test`: 272 passed. The step produced no AUTO Proposals.
 
 ## Release Candidate
 `make-release` on the approved Implementation commit `f8c77d2`: every feature is implemented, and 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from datetime import datetime
 
 import pytest
@@ -130,3 +131,74 @@ def test_r20_the_statusline_is_a_wrapper_around_a_python_module():
     text = USAGE_CACHE.read_text()
     assert len(text.splitlines()) <= 10
     assert "council_monorepo." in text
+
+
+# The module behind `scripts/usage-cache` (R20), run directly: the wrapper is outside the
+# Implementation step's grant (Implementation, Q1), so these tests show the module's behaviour
+# until it exists.
+
+
+def run_module(stdin: str, cache=None) -> subprocess.CompletedProcess:
+    env = {k: v for k, v in os.environ.items() if k != "COUNCIL_USAGE_CACHE"}
+    if cache is not None:
+        env["COUNCIL_USAGE_CACHE"] = str(cache)
+    return subprocess.run(
+        [sys.executable, "-m", "council_monorepo.usage_cache"],
+        cwd=ROOT,
+        env=env,
+        input=stdin,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def test_r20_module_writes_the_rate_limits(tmp_path):
+    cache = tmp_path / "usage-cache.json"
+    result = run_module(json.dumps(STATUS), cache)
+    assert_one_line(result)
+    data = json.loads(cache.read_text())
+    assert data["rate_limits"] == RATE_LIMITS
+    assert datetime.fromisoformat(data["written_at"]).tzinfo is not None
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-cache.json"]
+
+
+def test_r20_module_replaces_an_existing_cache(tmp_path):
+    cache = tmp_path / "usage-cache.json"
+    cache.write_text('{"rate_limits": {}, "written_at": "2026-01-01T00:00:00+00:00"}')
+    result = run_module(json.dumps(STATUS), cache)
+    assert_one_line(result)
+    assert json.loads(cache.read_text())["rate_limits"] == RATE_LIMITS
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-cache.json"]
+
+
+@pytest.mark.parametrize(
+    "stdin",
+    [
+        json.dumps({k: v for k, v in STATUS.items() if k != "rate_limits"}),
+        json.dumps({**STATUS, "rate_limits": None}),
+        "not json {",
+        "[1, 2]",
+        "",
+    ],
+    ids=["no-rate-limits", "null-rate-limits", "unparseable", "not-an-object", "empty"],
+)
+def test_r20_module_without_rate_limits_leaves_the_cache_unchanged(tmp_path, stdin):
+    cache = tmp_path / "usage-cache.json"
+    cache.write_text('{"rate_limits": {}, "written_at": "2026-01-01T00:00:00+00:00"}')
+    before = cache.read_text()
+    result = run_module(stdin, cache)
+    assert_one_line(result)
+    assert cache.read_text() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-cache.json"]
+
+
+def test_r20_module_without_a_cache_path_still_prints():
+    assert_one_line(run_module(json.dumps(STATUS)))
+
+
+def test_r20_module_with_an_unwritable_cache_path_still_prints(tmp_path):
+    result = run_module(json.dumps(STATUS), tmp_path / "missing-dir" / "cache.json")
+    assert_one_line(result)
+    assert not (tmp_path / "missing-dir").exists()

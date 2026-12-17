@@ -1,0 +1,117 @@
+---
+name: 0_3_0-AUTO
+status: REVIEW
+project: AUTO
+release: 0.3.0
+description: >-
+  Implementation for AUTO in Release 0.3.0, the second minor Release of 1.0.0
+---
+# Implementation for AUTO in 0.3.0
+
+## Context
+Implements the Accepted Plans `040_plans/0_3_0-AUTO.md` (`T1`-`T9`) and Requirements 
+`050_requirements/0_3_0-AUTO.md` (`R1`-`R29` and live checks `LC1`-`LC8`, the binding authority): 
+Validation document names, devcontainer 0 behind a checked firewall with prompt-free sessions, the 
+Usage Check on the terminal path, `make remove` for the staging devcontainer, and the UAT 
+procedures.
+
+BASE: `04df871` (the Implementation step branch `agent/0.3.0/implementation` started from 
+`agent/0.3.0/requirements` at this commit). At BASE, `make check` passed and `make test` gave 166 
+passed, 8 skipped, 71 xfailed. The 8 skips are R22's pseudo-terminal tests, which skip in a 
+sandboxed agent session (Requirements, Context).
+
+This step's grant (`council/ROLES.md`, "Step-Specific Files") covers 
+`council/artifacts/060_implementation/**` and `src/council_monorepo/**`. Every ticket changes files 
+outside it (Q1):
+ - `T1`: `council/artifacts/100_validation/.template.md`, and any rule text that names a 
+   Validation file `<release-tag-with-underscores>.md` (Plans `T1`, "Boundaries")
+ - `T2`: `.devcontainer/` (`Dockerfile`, `compose.template.yaml`, `entrypoint.sh`, 
+   `init-firewall.sh`, `allowlist.txt`), `Makefile` (`setup`), `.gitignore`
+ - `T3`: `.devcontainer/` (`gitconfig`, compose template, entrypoint), `Makefile` (`start`, 
+   `exec`), `scripts/github_app_token.py` (R13)
+ - `T4`: `.devcontainer/` (`managed-settings.json`, `Dockerfile`)
+ - `T5`: `Makefile`
+ - `T6`: `scripts/usage-cache`, `.devcontainer/managed-settings.json`, 
+   `.claude/enoch-settings.json`, `Makefile`, `.gitignore`; its Python module is in the grant
+ - `T7`: `scripts/launch-agent`, `Makefile`; its Python module is in the grant
+ - `T8`: `Makefile`, `.claude/enoch-settings.json`
+ - `T9`: `council/repos/council/agent-skills/` (`uat-setup`, `uat-cleanup`, 
+   `user-acceptance-testing`) and Enoch's `PROFILE.md`
+
+## Pre-flight
+| Consumer | Producer | Produces / consumes | Found |
+|---|---|---|---|
+| `T3` | `T2` | the image, entrypoint, compose template, and `make setup`'s rendered file | R12's clone runs after R8's firewall check, in the same entrypoint; R10-R11 read the file R9 renders. No conflict. |
+| `T4` | `T3` | a session started through `make exec` in devcontainer 0 | LC4 runs in `make exec INDEX=0` (R14). No conflict. |
+| `T5` | `T3`, `T4` | "running" (Terms) and the image's managed settings | R17-R18 and R14 use the same "running" test; LC5 needs R15's prompt-free mode. No conflict. |
+| `T6` | `T4` | the image's managed settings | R21's statusline is a key in R15's `managed-settings.json`. No conflict. |
+| `T7` | `T6` | the cache: `{"rate_limits": {<window>: {"used_percentage", "resets_at"}}, "written_at"}` | R22 reads the `rate_limits` R20 writes as given; R22 accepts `resets_at` as epoch seconds or ISO 8601. No conflict. |
+| `T7` | `T5` | `make enoch` with `LOCAL=0` and `LOCAL=1` | R17 says Enoch's session goes through the launcher (R23); R21's test runs `make enoch LOCAL=1` through a fake launcher. No conflict. |
+| `T8` | `T3` | compose project `council-<n>` and volume `council-<n>-clone` | R24 uses the names R10-R11 fix. No conflict. |
+| `T9` | `T8` | `make remove INDEX=99` | R27 runs the command R24-R25 define. No conflict. |
+
+## Ledger
+- T6: Ruling: R20's tests run `scripts/usage-cache`, which is outside this step's grant (Q1) — the module `council_monorepo.usage_cache` is tested directly by new unmarked tests in `test_0_3_0_t6_usage_cache.py` (`test_r20_module_*`), run with `python -m`; the Requirements-step tests are unchanged and stay `xfail` — cost if wrong: once the wrapper exists, the module tests repeat what the wrapper tests show, and Rosalind may want them removed.
+- T6: Ruling: R20 says only that the statusline prints one line — it prints the model's display name and each window's `used_percentage`, joined by ` | `, or `council` when the status gives neither — cost if wrong: cosmetic.
+- T6: Ruling: when the cache cannot be written (e.g. its folder does not exist), nothing is written, no temporary file is left, and the statusline still prints its line and exits 0 — R20 says "in every case" — cost if wrong: none; the cache is unchanged, as R20 requires when it is not written.
+- T7: Ruling: R22's tests run `scripts/launch-agent`, which is outside this step's grant (Q1) — the module `council_monorepo.launch_agent` is tested directly by new unmarked tests in `test_0_3_0_t7_launcher.py` (`test_r22_module_*`); asking at a terminal is shown only through the wrapper's pseudo-terminal tests and LC7 — cost if wrong: as for `T6`'s module tests.
+- T7: Ruling: a window whose `resets_at` is missing, unreadable, or ISO 8601 without a time zone counts as not passed — R22 takes windows whose `resets_at` "has not passed", and such a window cannot be shown to have passed, so the launcher asks rather than starts — cost if wrong: an extra prompt above 95% on a malformed cache.
+- T7: Ruling: a cache whose `rate_limits` is not an object counts as unreadable, and a window whose `used_percentage` is not a number is skipped — R22 starts without asking on an unreadable cache — cost if wrong: a corrupt cache starts the agent without asking, as R22 allows.
+- T7: Ruling: a command line other than `<agent> -- <command...>` exits 2 with a usage line and starts nothing — R22 does not say — cost if wrong: none.
+- T6: module done (`src/council_monorepo/usage_cache.py`). Not complete: the wrapper, the statusline settings, `make enoch LOCAL=1`'s cache variable, and `.gitignore` wait on Q1.
+- T7: module done (`src/council_monorepo/launch_agent.py`). Not complete: the wrapper and `make enoch` wait on Q1.
+- T1-T5, T8, T9: not started; every file they change is outside this step's grant (Q1).
+
+## Requirements Coverage
+| Requirement | Tests | xfail removed | Live check |
+|---|---|---|---|
+| R1 | `test_r1_validation_template_uses_the_validation_suffix` | no | — |
+| R2 | `test_r2_filled_in_copy_passes_the_frontmatter_validation` | no | — |
+| R3 | `test_r3_validation_documents_are_named_with_the_suffix` | not marked | — |
+| R4 | `test_r4_the_dockerfile_pins_its_versions` | no | — |
+| R5 | `test_r5_the_allowlist_names_exact_hosts` | no | LC3: — |
+| R6 | — | — | LC1: — |
+| R7 | — | — | LC1: — |
+| R8 | — | — | LC2: — |
+| R9 | `test_r9_make_setup_renders_the_compose_file`, `test_r9_the_rendered_compose_file_is_ignored_by_git`, `test_r9_make_setup_names_each_missing_variable_and_writes_nothing`, `test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden`, `test_r9_make_setup_refuses_a_repository_url_that_is_not_https` | no | — |
+| R10 | `test_r10_make_start_brings_up_the_devcontainer`, `test_r10_make_start_without_the_compose_file_names_make_setup` | no | — |
+| R11 | `test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials`, `test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes`, `test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket` | no | — |
+| R12 | `test_r12_the_image_sets_the_apps_credential_helper` | no | LC3: — |
+| R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | no / not marked | — |
+| R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | no | — |
+| R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | no | LC4: — |
+| R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | no | — |
+| R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | no | LC5: — |
+| R18 | `test_r18_make_agent_does_not_start_a_stopped_devcontainer` | no | LC5: — |
+| R19 | `test_r19_make_jefferson_local_runs_in_the_current_directory`, `test_r19_local_is_refused_for_other_agents` | not marked / no | — |
+| R20 | `test_r20_the_statusline_writes_the_rate_limits`, `test_r20_without_rate_limits_the_cache_is_unchanged`, `test_r20_without_a_cache_path_the_statusline_still_prints`, `test_r20_the_statusline_is_a_wrapper_around_a_python_module` | no | — |
+| R21 | `test_r21_the_statusline_is_set_in_both_places`, `test_r21_the_devcontainer_cache_sits_in_the_login_volume`, `test_r21_enochs_host_cache_is_ignored_by_git` | no | LC6: — |
+| R22 | `test_r22_at_or_below_95_the_agent_starts_without_asking`, `test_r22_with_no_readable_cache_the_agent_starts`, `test_r22_above_95_it_asks_at_the_terminal`, `test_r22_above_95_with_no_terminal_it_does_not_start`, `test_r22_the_launcher_is_a_wrapper_around_a_python_module` | no | LC7: — |
+| R23 | `test_r23_make_enoch_uses_the_launcher_in_the_devcontainer`, `test_r23_make_enoch_local_uses_the_launcher_on_the_host`, `test_r23_other_agents_do_not_use_the_launcher` | no | LC7: — |
+| R24 | `test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone`, `test_r24_make_remove_refuses_every_other_index` | no | LC8: — |
+| R25 | `test_r25_enochs_settings_allow_only_the_staging_removal` | no | LC8: — |
+| R26 | `test_r26_uat_setup_creates_the_trivial_release_and_branch` | no | — |
+| R27 | `test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer` | no | — |
+| R28 | `test_r28_user_acceptance_testing_has_a_uat_isolation_section` | no | — |
+| R29 | `test_r29_enochs_profile_names_the_uat_skills`, `test_r29_the_uat_form_text_is_kept` | no / not marked | — |
+
+## Final Review
+
+### Rulings I made
+
+### Deferred minors
+
+## Open Questions
+- **Q1** [UPSTREAM] This step's grant covers `council/artifacts/060_implementation/**` and 
+  `src/council_monorepo/**`, but every ticket changes files outside it (listed under Context): 
+  `.devcontainer/`, `Makefile`, `.gitignore`, `scripts/`, `.claude/enoch-settings.json`, the 
+  Validation template, and the agent skills and Enoch's `PROFILE.md`. Only `T6`'s and `T7`'s 
+  Python modules are inside it, and their tests run through the `scripts/` wrappers. Who makes the 
+  changes outside the grant, and in which order relative to the tickets? (Hamilton 0.1.0 / Claude 
+  Opus 5.5 2026-12-17 12:04)
+
+## Proposals
+
+## Discussion
+
+## Future

@@ -40,6 +40,18 @@ with the change to 0.2.0 AUTO D6's Validation `name` ("Validation Document Names
    `git tag` command they would have run, and create no tag
 
 ## Intent
+Accepted: `020_intent/0_3_0-AUTO.md` (PR #24), which refers to 1.0.0's Intent 
+(`020_intent/1_0_0-AUTO.md`), and to 0.2.0's where it decides something 1.0.0's does not, for 
+whatever does not change. No new goals: 0.3.0 delivers prompt-free agent work in an isolated 
+devcontainer and the staging environment and UAT procedures 1.0.0's measure of success needs, and 
+the canary goal applies unchanged. In scope are the four AUTO items in "Included Work"; the Slack 
+path of the launcher, the launcher for agents other than Enoch, and devcontainers beyond 
+`INDEX=0` (except a staging one the UAT procedures need) are out. Departure from 1.0.0's Intent: 
+"Validation Document Names", a consistency fix from PARK that serves no 1.0.0 goal directly. The 
+only priority is readiness for 0.3.0's own Validation, which is the UAT procedures' first use. 
+Tradeoff: Validation by first use. Guardrail added: "Firewall first", no prompt-free session runs 
+in a devcontainer until it is shown to reach only the allowlisted hosts. The step produced no AUTO 
+Proposals.
 
 ## Design Choices
 

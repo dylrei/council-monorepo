@@ -211,7 +211,11 @@ This branch creates the basis for a "stack" of branches, with each branch on the
 
 From Design Choices on, each step branch is created by the Council Agent that holds the Author 
 Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
-`intent` branches are created by a Council Operator.
+`intent` branches are created by Enoch when a Council Operator finalizes the Release and copies 
+its plan to `010_releases/`: Enoch sets the Release to `WIP`, creates `agent/<release-tag>/rc` 
+from its base (`main`, or, for a minor Release, its major release's `plans` branch), commits the 
+plan and working copy there, opens the Release Branch's PR into that base, and creates 
+`agent/<release-tag>/intent` from the Release Branch.
 
 For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), every minor Release's `rc` branch stacks on the major release's `plans` branch, created from it once the previous minor Release is completed, so that it holds every earlier minor Release. A completed minor Release's Release Branch merges back into the major release's `plans` branch, not into `main`. The major release's `verification` branch stacks on `plans` after its last minor Release is completed. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
 
@@ -450,6 +454,13 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   Release's `rc` on the previous one's and `verification` on the last one's. The Release Branch
   sentence above the stack list now names the major release's `plans` as a minor Release's base.
   (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 14:41)
+- Adopted PARK P10 in `council/projects/parking-lot.md`, as a Process Fix. "Release" now says
+  Enoch creates the `rc` and `intent` branches when a Council Operator finalizes the Release and
+  copies its plan to `010_releases/`: Enoch sets the Release to `WIP`, creates the Release Branch
+  from its base (`main`, or a minor Release's major `plans` branch), commits the plan and working
+  copy there, opens its PR into that base, and creates `intent` from it. This replaces "created by
+  a Council Operator"; no other line said an Operator creates those branches. (@dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-17 09:03)
 
 ## Future
 

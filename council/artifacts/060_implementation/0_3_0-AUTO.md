@@ -83,6 +83,10 @@ outside it; the Operator makes those changes (Q1):
 - T2: complete (commits 8e521ee..this commit, tests: make test → exit 0 — 213 passed, 8 skipped, 51 xfailed). LC1, LC2, and LC3 passed.
 - T4: the Operator applied `.devcontainer/managed-settings.json` and the Dockerfile line installing it at `/etc/claude-code/managed-settings.json`, drafted by Hamilton (Q1). Hamilton removed the `xfail` markers on R15 and R16.
 - T4: Ruling: besides R15's forms, the deny rules cover `<branch>:main` refspecs, and each push rule takes arguments before the ref (`git push * main`) — R15 lists the forms that MUST be denied, not the rule syntax — cost if wrong: Claude Code's rules match the command as written, so a rearranged command (e.g. `git -C . push`) is not denied; the branch protection on `main` remains the guard.
+- LC4: passed (2026-12-17, @dylrei): in `make exec INDEX=0`, a `claude` session ran `ls -la` with no permission prompt, and refused `git push --dry-run origin HEAD:main` and `git push --dry-run --force origin agent/0.3.0/implementation`, each with "rule from enterprise managed settings". An ordinary `git push --dry-run origin agent/0.3.0/implementation` was not denied by those rules.
+- T2: Ruling: that ordinary push then failed to connect to `github.com`: GitHub rotates the address behind it, and the firewall allowed only the one resolved at start. The firewall now also allows GitHub's published ranges, tied to the allowlist: `github.com` brings in the `web` and `git` ranges, and `api.github.com` the `api` ranges, each only while that host is listed. The Operator applied the change to `init-firewall.sh` and the allowlist's header. This supersedes the ruling that dropped the ranges; a failed fetch of the ranges stops the container again, as first drafted — R7 allows GitHub's published ranges, and rotation makes them necessary for `github.com` — cost if wrong: the `api` ranges share four broad ranges with `web` and `git`, so removing `api.github.com` from the allowlist blocks it only while it resolves outside them (today, `172.182.252.137`, in `api` alone).
+- LC2: first half passed again under the tied ranges (2026-12-17, @dylrei): with `api.github.com` removed, devcontainer 0 exited with `entrypoint: firewall check failed: api.github.com is not reachable` (150 networks allowed). With the allowlist restored, it passed both checks (167 networks) and reused its clone, and a dry-run push from the clone reached GitHub and authenticated through the App (rejected only as a non-fast-forward, the clone being behind).
+- T4: complete (commits b21e885..this commit, tests: make test → exit 0 — 217 passed, 8 skipped, 47 xfailed). LC4 passed.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -101,7 +105,7 @@ outside it; the Operator makes those changes (Q1):
 | R12 | `test_r12_the_image_sets_the_apps_credential_helper` | yes | LC3: 2026-12-17, pass, @dylrei |
 | R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | yes / not marked | — |
 | R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | yes | — |
-| R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | yes | LC4: — |
+| R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | yes | LC4: 2026-12-17, pass, @dylrei |
 | R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | yes | — |
 | R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | no | LC5: — |
 | R18 | `test_r18_make_agent_does_not_start_a_stopped_devcontainer` | no | LC5: — |

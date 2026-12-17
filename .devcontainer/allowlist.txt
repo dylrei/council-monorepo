@@ -1,5 +1,6 @@
 # Hosts a devcontainer may reach (AUTO R5): one exact host per line, no wildcards. Each is
-# resolved when the container starts (init-firewall.sh), and only those addresses are allowed.
+# resolved when the container starts (init-firewall.sh). github.com and api.github.com also bring
+# in GitHub's published ranges for them, since GitHub rotates their addresses.
 # LC3 recorded that Claude Code's login and use work with the Anthropic hosts below.
 
 # GitHub

@@ -99,6 +99,7 @@ outside it; the Operator makes those changes (Q1):
 - T5: complete (commits 7ccbee4..this commit, tests: make test → exit 0 — 254 passed, 8 skipped, 10 xfailed). LC5 passed.
 - T6: complete (commits 7ccbee4..this commit, tests: make test → exit 0 — 254 passed, 8 skipped, 10 xfailed). LC6 recorded; AUTO P67.
 - T7: complete (commits 7ccbee4..this commit, tests: make test → exit 0 — 254 passed, 8 skipped, 10 xfailed). LC7 passed.
+- T8: the Operator applied the `Makefile` `remove` target and Enoch's allow and `sandbox.excludedCommands` entries for `make remove INDEX=99`, drafted by Hamilton (Q1). Hamilton removed the `xfail` markers on R24 and R25.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -126,8 +127,8 @@ outside it; the Operator makes those changes (Q1):
 | R21 | `test_r21_the_statusline_is_set_in_both_places`, `test_r21_the_devcontainer_cache_sits_in_the_login_volume`, `test_r21_enochs_host_cache_is_ignored_by_git` | yes | LC6: 2026-12-17, recorded (headless sessions do not update the cache), @dylrei |
 | R22 | `test_r22_at_or_below_95_the_agent_starts_without_asking`, `test_r22_with_no_readable_cache_the_agent_starts`, `test_r22_above_95_it_asks_at_the_terminal`, `test_r22_above_95_with_no_terminal_it_does_not_start`, `test_r22_the_launcher_is_a_wrapper_around_a_python_module` | yes | LC7: 2026-12-17, pass, @dylrei |
 | R23 | `test_r23_make_enoch_uses_the_launcher_in_the_devcontainer`, `test_r23_make_enoch_local_uses_the_launcher_on_the_host`, `test_r23_other_agents_do_not_use_the_launcher` | yes | LC7: 2026-12-17, pass, @dylrei |
-| R24 | `test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone`, `test_r24_make_remove_refuses_every_other_index` | no | LC8: — |
-| R25 | `test_r25_enochs_settings_allow_only_the_staging_removal` | no | LC8: — |
+| R24 | `test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone`, `test_r24_make_remove_refuses_every_other_index` | yes | LC8: — |
+| R25 | `test_r25_enochs_settings_allow_only_the_staging_removal` | yes | LC8: — |
 | R26 | `test_r26_uat_setup_creates_the_trivial_release_and_branch` | no | — |
 | R27 | `test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer` | no | — |
 | R28 | `test_r28_user_acceptance_testing_has_a_uat_isolation_section` | no | — |

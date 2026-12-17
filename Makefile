@@ -1,4 +1,4 @@
-.PHONY: check test test-gha complete-release setup start exec hamilton rosalind jefferson enoch
+.PHONY: check test test-gha complete-release setup start exec remove hamilton rosalind jefferson enoch
 
 check:
 	uv run ruff check .
@@ -49,6 +49,14 @@ start:
 exec:
 	@$(REQUIRE_RUNNING)
 	$(COMPOSE) exec -u council devcontainer bash
+
+## remove: remove the staging devcontainer (INDEX=99, and no other) and its clone volume,
+## keeping its Claude login volume (AUTO R24)
+STAGING_INDEX := 99
+remove:
+	@test "$(INDEX)" = "$(STAGING_INDEX)" || { echo "make remove: only the staging devcontainer, INDEX=$(STAGING_INDEX), can be removed" >&2; exit 1; }
+	$(COMPOSE) down
+	docker volume rm council-$(STAGING_INDEX)-clone
 
 # Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
 # devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only

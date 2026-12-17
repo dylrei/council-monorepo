@@ -94,6 +94,18 @@ B-D; headless sessions may not run the statusline; the hosts Claude Code needs a
 `T2`; and Validation by first use. The step produced no AUTO Proposals.
 
 ## Requirements
+Accepted: `050_requirements/0_3_0-AUTO.md` (PR #27), responding to the 0.3.0 Plans (`T1`-`T9`) 
+and Design Choices (AUTO D1-D14). Twenty-nine requirements (R1-R29), grouped by ticket. Each one 
+an automated test can show has a pytest test in `src/council_monorepo/tests/auto/` 
+(`test_0_3_0_t<n>_*.py`), run under `make test` with no network, Docker, or Claude login: `make` 
+targets run in a temporary copy of the repository with a fake `docker` (`devcontainer_repo.py`), 
+and R22's terminal-prompt tests skip where no pseudo-terminal is allowed. What a test cannot show 
+(the firewall, the image at run time, a Claude session) is covered by eight live checks (LC1-LC8), 
+which the Operator performs during Implementation and which are recorded in its "Requirements 
+Coverage"; a failed live check blocks the step. The Validation file name test is not `xfail`, 
+since it must keep passing. `make test`: 166 passed, 8 skipped, 71 xfailed. The step produced AUTO 
+P66 (the "Verification and Validation Templates" feature text names Validation documents in the 
+new form).
 
 ## Implementation
 

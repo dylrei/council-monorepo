@@ -93,6 +93,8 @@ outside it; the Operator makes those changes (Q1):
 - T6: Ruling: the module-level tests stay alongside the wrapper tests, now that the wrappers exist, for the edge cases the wrapper tests do not cover (null and non-object input, an unwritable path, a malformed command line, an expired ISO `Z` time) — cost if wrong: Rosalind may want them merged into the wrapper tests.
 - T6: Ruling: `make enoch LOCAL=1` creates `.usage-cache/` before starting, so the statusline can write the cache there on first use — R21 fixes the path, and the statusline writes through a temporary file in the cache's folder — cost if wrong: none; the folder is git-ignored.
 - T5: Ruling: plain `make jefferson` and `make enoch` now run in devcontainer 0, as R17 requires; running them on the host, as before, takes `LOCAL=1` — cost if wrong: an Operator used to `make enoch` on the host is told to `make start` first.
+- LC5: passed (2026-12-17, @dylrei): with devcontainer 0 running, `make hamilton` started the session in devcontainer 0, which reported `/workspace/council-monorepo` and `council` and ran its shell commands with no permission prompt. With devcontainer 0 stopped, `make hamilton` printed `devcontainer 0 is not running; start it with: make start INDEX=0`, exited non-zero, and started nothing.
+- LC6: recorded (2026-12-17, @dylrei): the interactive `make hamilton` session wrote the cache in devcontainer 0 (`written_at` 22:39:17 UTC, five-hour window at 11%, seven-day at 14%). A headless `claude -p` session then answered, and `written_at` did not change: headless sessions do not update the cache. As LC6 says, this becomes an AUTO Proposal: P67 in `council/projects/council-automation.md`.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -113,11 +115,11 @@ outside it; the Operator makes those changes (Q1):
 | R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | yes | — |
 | R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | yes | LC4: 2026-12-17, pass, @dylrei |
 | R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | yes | — |
-| R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | yes | LC5: — |
-| R18 | `test_r18_make_agent_does_not_start_a_stopped_devcontainer` | yes | LC5: — |
+| R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | yes | LC5: 2026-12-17, pass, @dylrei |
+| R18 | `test_r18_make_agent_does_not_start_a_stopped_devcontainer` | yes | LC5: 2026-12-17, pass, @dylrei |
 | R19 | `test_r19_make_jefferson_local_runs_in_the_current_directory`, `test_r19_local_is_refused_for_other_agents` | not marked / yes | — |
 | R20 | `test_r20_the_statusline_writes_the_rate_limits`, `test_r20_without_rate_limits_the_cache_is_unchanged`, `test_r20_without_a_cache_path_the_statusline_still_prints`, `test_r20_the_statusline_is_a_wrapper_around_a_python_module` | yes | — |
-| R21 | `test_r21_the_statusline_is_set_in_both_places`, `test_r21_the_devcontainer_cache_sits_in_the_login_volume`, `test_r21_enochs_host_cache_is_ignored_by_git` | yes | LC6: — |
+| R21 | `test_r21_the_statusline_is_set_in_both_places`, `test_r21_the_devcontainer_cache_sits_in_the_login_volume`, `test_r21_enochs_host_cache_is_ignored_by_git` | yes | LC6: 2026-12-17, recorded (headless sessions do not update the cache), @dylrei |
 | R22 | `test_r22_at_or_below_95_the_agent_starts_without_asking`, `test_r22_with_no_readable_cache_the_agent_starts`, `test_r22_above_95_it_asks_at_the_terminal`, `test_r22_above_95_with_no_terminal_it_does_not_start`, `test_r22_the_launcher_is_a_wrapper_around_a_python_module` | yes | LC7: — |
 | R23 | `test_r23_make_enoch_uses_the_launcher_in_the_devcontainer`, `test_r23_make_enoch_local_uses_the_launcher_on_the_host`, `test_r23_other_agents_do_not_use_the_launcher` | yes | LC7: — |
 | R24 | `test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone`, `test_r24_make_remove_refuses_every_other_index` | no | LC8: — |

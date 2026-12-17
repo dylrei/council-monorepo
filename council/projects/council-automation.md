@@ -555,6 +555,13 @@ A UAT run in this repo is designed to be thrown away:
   numbers are within a file? (@dylrei 2026-12-17 11:41)
 
 ## Proposals
+- **P67** Headless (`claude -p`) sessions do not update the usage cache: in Release 0.3.0's LC6 
+  (2026-12-17), a headless session in devcontainer 0 answered, and the cache's `written_at` stayed 
+  at the time of the earlier interactive session. "Usage Check" says to check this; it should now 
+  say that only interactive sessions refresh the cache, and Dispatch (1.0.0 `T21`, Release 0.5.0) 
+  needs another way to keep the cache fresh before it starts headless sessions through the 
+  launcher, e.g. a minimal interactive refresh, or treating a cache older than some age as stale 
+  and asking. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 14:52)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

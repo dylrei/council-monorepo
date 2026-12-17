@@ -546,8 +546,19 @@ A UAT run in this repo is designed to be thrown away:
 ## Features Built
 
 ## Open Questions
+- **Q22** [CLARIFY] Each Release's Requirements document numbers its requirements from R1 (and its 
+  tickets from T1), so 0.2.0 AUTO's R1-R19 and 0.3.0 AUTO's R1-R29 reuse the same numbers, as do 
+  their tests (`test_r1_...`), which 0.3.0 tells apart only by file name 
+  (`test_0_3_0_t<n>_<slug>.py`). Should Requirements, and perhaps every step document's numbered 
+  items (D, T, R, LC), use numbers unique across Releases that are never reused, as Q and P 
+  numbers are within a file? (@dylrei 2026-12-17 11:41)
 
 ## Proposals
+- **P66** In "Verification and Validation Templates", replace "named 
+  `<release-tag-with-underscores>`, e.g. `0_1_0`" with "named 
+  `<release-tag-with-underscores>-validation`, e.g. `0_3_0-validation`, as 'Validation Document 
+  Names' sets", so the feature text matches 0.3.0 AUTO D1 and no live text names a Validation file 
+  in the old form. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-17 11:41)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

@@ -6,12 +6,11 @@
 github.com
 api.github.com
 
-# Anthropic: Claude Code's API, login, and telemetry
+# Anthropic: Claude Code's API and login
 api.anthropic.com
 claude.ai
 console.anthropic.com
 platform.claude.com
-statsig.anthropic.com
 
 # Python package index
 pypi.org

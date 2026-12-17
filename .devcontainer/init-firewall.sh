@@ -8,6 +8,11 @@
 # own DNS rules (nat table) are kept.
 set -euo pipefail
 
+# Root runs only root-owned commands, from a directory `council` cannot write: the image's PATH
+# starts with council's ~/.local/bin, and the working directory is the clone.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+cd /
+
 ALLOWLIST="${1:-/etc/council/allowlist.txt}"
 SET=council-allowed
 
@@ -29,7 +34,7 @@ done
 github_ranges=""
 if [ "${#groups[@]}" -gt 0 ]; then
   github_ranges="$(
-    curl --silent --fail --max-time 10 https://api.github.com/meta | python3 -c '
+    curl --silent --fail --max-time 10 https://api.github.com/meta | python3 -I -c '
 import json, sys
 meta = json.load(sys.stdin)
 for group in sys.argv[1:]:

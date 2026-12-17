@@ -4,6 +4,11 @@
 # non-zero, naming what failed, and the container stops.
 set -euo pipefail
 
+# Root runs only root-owned commands, from a directory `council` cannot write: the image's PATH
+# starts with council's ~/.local/bin, and the working directory is the clone.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+cd /
+
 if [ "$(id -u)" -ne 0 ]; then
   echo "entrypoint: must start as root to apply the firewall" >&2
   exit 1

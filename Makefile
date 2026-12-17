@@ -1,5 +1,20 @@
 .PHONY: check test test-gha complete-release setup start exec remove hamilton rosalind jefferson enoch
 
+# `make remove` (AUTO R24) is guarded before anything else is read: INDEX must be exactly 99, read
+# without expanding it, and no command-line SHELL or `$` in a value make expands while reading
+# this file may change what it runs. Its recipe uses literal commands, so other variables cannot.
+ifneq ($(filter remove,$(MAKECMDGOALS)),)
+ifneq ($(value INDEX),99)
+$(error make remove: only the staging devcontainer, INDEX=99, can be removed)
+endif
+ifeq ($(origin SHELL),command line)
+$(error make remove: SHELL cannot be set; only `make remove INDEX=99` removes the staging devcontainer, 99)
+endif
+ifneq ($(findstring $$,$(value LOCAL)$(value STEP)$(value GITHUB_BASE_REF)),)
+$(error make remove: LOCAL, STEP, and GITHUB_BASE_REF cannot contain `$$`; only `make remove INDEX=99` removes the staging devcontainer, 99)
+endif
+endif
+
 check:
 	uv run ruff check .
 	uv run ruff format --check .
@@ -52,11 +67,9 @@ exec:
 
 ## remove: remove the staging devcontainer (INDEX=99, and no other) and its clone volume,
 ## keeping its Claude login volume (AUTO R24)
-STAGING_INDEX := 99
 remove:
-	@test "$(INDEX)" = "$(STAGING_INDEX)" || { echo "make remove: only the staging devcontainer, INDEX=$(STAGING_INDEX), can be removed" >&2; exit 1; }
-	$(COMPOSE) down
-	docker volume rm council-$(STAGING_INDEX)-clone
+	COUNCIL_INDEX=99 docker compose -f .devcontainer/compose.local.yaml -p council-99 down
+	docker volume rm council-99-clone
 
 # Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
 # devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only

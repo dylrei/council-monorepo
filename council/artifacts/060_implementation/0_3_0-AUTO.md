@@ -78,7 +78,9 @@ outside it; the Operator makes those changes (Q1):
 - LC3: passed (2026-12-17, @dylrei): `/workspace/council-monorepo` was a clone whose `git fetch` succeeded through the App; `scripts/agent-gh pr list` succeeded; the only bind mount from the host was the App's key (`/etc/council/github-app.pem`). The Operator logged in to Claude once; after `docker compose restart`, the clone (with its branch) and the login were kept, and `claude -p` answered with no login prompt. Claude Code's login and use worked with `api.anthropic.com`, `claude.ai`, `console.anthropic.com`, and `platform.claude.com` allowed; which of the last three it needs was not isolated. This settles R5's list.
 - T3: Ruling: a fresh clone checks out `main`, whose `scripts/github_app_token.py` predates R13, so `scripts/agent-gh` there tries to write its token cache next to the read-only key and fails (seen in LC3); on a branch with `T3` it uses `COUNCIL_GITHUB_APP_TOKEN_CACHE` — the clone and `git` itself work, through the image's copy of the helper, and agent sessions work on step branches — cost if wrong: until `T3` reaches `main`, `agent-gh` fails in a fresh devcontainer until a step branch is checked out.
 - T3: complete (commits f791c92..this commit, tests: make test → exit 0 — 213 passed, 8 skipped, 51 xfailed). LC3 passed.
-- T2: not complete until LC2 passes. As drafted, the firewall also allows GitHub's published address ranges, which include `api.github.com`'s addresses, so removing `api.github.com` from the allowlist would not stop the container; R7 makes those ranges optional, and LC2 needs them gone.
+- T2: Ruling: the firewall no longer allows GitHub's published address ranges; every host, GitHub's included, is allowed only at the addresses it resolves to when the container starts. The Operator applied the change to `init-firewall.sh` and the allowlist's header — the ranges include `api.github.com`'s addresses, so LC2's removal of `api.github.com` could not stop the container, and R7 makes them optional. This supersedes the earlier ruling that a failed fetch of the ranges stops the container — cost if wrong: if GitHub moves a host's addresses while a container runs, that container loses the host until its next start.
+- LC2: passed (2026-12-17, @dylrei): with `api.github.com` removed from the allowlist, devcontainer 0 exited (1) with `entrypoint: firewall check failed: api.github.com is not reachable`; with `example.com` added, it exited (1) with `entrypoint: firewall check failed: example.com is reachable`. The allowlist was then restored, and devcontainer 0 started again, passed both checks, and reused its clone.
+- T2: complete (commits 8e521ee..this commit, tests: make test → exit 0 — 213 passed, 8 skipped, 51 xfailed). LC1, LC2, and LC3 passed.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -90,7 +92,7 @@ outside it; the Operator makes those changes (Q1):
 | R5 | `test_r5_the_allowlist_names_exact_hosts` | yes | LC3: 2026-12-17, pass, @dylrei |
 | R6 | — | — | LC1: 2026-12-17, pass, @dylrei |
 | R7 | — | — | LC1: 2026-12-17, pass, @dylrei |
-| R8 | — | — | LC2: — |
+| R8 | — | — | LC2: 2026-12-17, pass, @dylrei |
 | R9 | `test_r9_make_setup_renders_the_compose_file`, `test_r9_the_rendered_compose_file_is_ignored_by_git`, `test_r9_make_setup_names_each_missing_variable_and_writes_nothing`, `test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden`, `test_r9_make_setup_refuses_a_repository_url_that_is_not_https` | yes | — |
 | R10 | `test_r10_make_start_brings_up_the_devcontainer`, `test_r10_make_start_without_the_compose_file_names_make_setup` | yes | — |
 | R11 | `test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials`, `test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes`, `test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket` | yes | — |

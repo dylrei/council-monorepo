@@ -1,36 +1,18 @@
 #!/bin/bash
 # The devcontainer's default-deny outbound firewall (AUTO R7). Run as root by the entrypoint.
-# Allows loopback, DNS to the container's resolvers, replies, and the hosts in the allowlist
-# (resolved now) and GitHub's published address ranges; every other outbound connection is
-# rejected. Only the filter table is reset, so Docker's own DNS rules (nat table) are kept.
+# Allows loopback, DNS to the container's resolvers, replies, and the hosts in the allowlist,
+# resolved now; every other outbound connection is rejected. GitHub's published address ranges are
+# not allowed: they would let a host off the allowlist (e.g. api.github.com, removed in LC2) stay
+# reachable. Only the filter table is reset, so Docker's own DNS rules (nat table) are kept.
 set -euo pipefail
 
 ALLOWLIST="${1:-/etc/council/allowlist.txt}"
 SET=council-allowed
 
-# GitHub's published ranges, fetched before any rule is applied (IPv4 only).
-github_ranges="$(
-  curl --silent --fail --max-time 10 https://api.github.com/meta | python3 -c '
-import json, sys
-meta = json.load(sys.stdin)
-for key in ("web", "api", "git"):
-    for cidr in meta.get(key, []):
-        if ":" not in cidr:
-            print(cidr)
-'
-)" || {
-  echo "init-firewall: could not fetch GitHub's address ranges" >&2
-  exit 1
-}
-
 iptables -F
 iptables -X
 ipset destroy "$SET" 2>/dev/null || true
 ipset create "$SET" hash:net
-
-for cidr in $github_ranges; do
-  ipset add -exist "$SET" "$cidr"
-done
 
 while IFS= read -r line || [ -n "$line" ]; do
   host="$(printf '%s' "${line%%#*}" | tr -d '[:space:]')"
@@ -73,4 +55,4 @@ if ip6tables -L -n >/dev/null 2>&1; then
   ip6tables -A OUTPUT -j REJECT
 fi
 
-echo "init-firewall: applied ($(ipset list "$SET" | grep -cE '^[0-9]') allowed networks)"
+echo "init-firewall: applied ($(ipset list "$SET" | grep -cE '^[0-9]') allowed addresses)"

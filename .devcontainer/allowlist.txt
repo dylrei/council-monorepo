@@ -1,6 +1,6 @@
 # Hosts a devcontainer may reach (AUTO R5): one exact host per line, no wildcards. Each is
-# resolved when the container starts (init-firewall.sh); GitHub's published address ranges are
-# also allowed. LC3 records the hosts Claude Code needs for login and use.
+# resolved when the container starts (init-firewall.sh), and only those addresses are allowed.
+# LC3 recorded that Claude Code's login and use work with the Anthropic hosts below.
 
 # GitHub
 github.com

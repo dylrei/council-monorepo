@@ -5,15 +5,12 @@ Whether the procedures work is shown by 0.3.0's Validation (0.3.0 AUTO Q13).
 
 from __future__ import annotations
 
-import pytest
 import yaml
 
 from council_monorepo.tests.auto.completion import ROOT
 
 SKILLS = ROOT / "council/repos/council/agent-skills"
 ENOCH = ROOT / "council/repos/council/agents/enoch/PROFILE.md"
-
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T9 not implemented")
 
 
 def skill(name: str) -> str:
@@ -33,14 +30,12 @@ def section(body: str, heading: str) -> str:
     return body[start : end if end != -1 else len(body)]
 
 
-@pending
 def test_r26_uat_setup_creates_the_trivial_release_and_branch():
     body = skill("uat-setup")
     for marker in ("999.0.0", "998.", "uatx", "agent/uat/<version>/main"):
         assert marker in body, marker
 
 
-@pending
 def test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer():
     body = skill("uat-cleanup")
     for marker in (
@@ -54,7 +49,6 @@ def test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer(
         assert marker in body, marker
 
 
-@pending
 def test_r28_user_acceptance_testing_has_a_uat_isolation_section():
     text = (SKILLS / "user-acceptance-testing/SKILL.md").read_text().lower()
     body = section(text, "UAT Isolation")
@@ -74,7 +68,6 @@ def test_r28_user_acceptance_testing_has_a_uat_isolation_section():
         assert marker in body, marker
 
 
-@pending
 def test_r29_enochs_profile_names_the_uat_skills():
     text = ENOCH.read_text()
     assert "uat-setup" in text

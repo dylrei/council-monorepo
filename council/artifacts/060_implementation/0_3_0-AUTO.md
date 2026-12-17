@@ -103,6 +103,10 @@ outside it; the Operator makes those changes (Q1):
 - LC8: passed (2026-12-17, @dylrei): the Operator started devcontainer 99 and logged in to Claude there. In a host session (`make enoch LOCAL=1`), Enoch ran `make remove INDEX=99` with no prompt, which removed devcontainer 99, its network, and `council-99-clone`, and kept `council-99-claude`. Asked to run `make remove INDEX=0`, it was refused by the `Makefile` (exit 2), and devcontainer 0 kept running.
 - T8: Ruling: in LC8, `make remove INDEX=0` reached the `Makefile` with no permission prompt, so the refusal came from the target, not from Enoch's settings, which allow only `make remove INDEX=99` (R25); the Operator's host session evidently allows `make` commands some other way — LC8 requires only that the command be refused and devcontainer 0 keep running — cost if wrong: none while the target refuses every other index; if the target changed, the host session's own permissions would decide.
 - T8: complete (commits c1e0e6d..this commit, tests: make test → exit 0 — 260 passed, 8 skipped, 4 xfailed). LC8 passed.
+- T9: the Operator applied the `uat-setup` and `uat-cleanup` skills, the "UAT Isolation" section of `user-acceptance-testing`, and the `uat-setup` and `uat-cleanup` entries in Enoch's `PROFILE.md`, drafted by Hamilton (Q1). Hamilton removed the `xfail` markers on R26-R29.
+- T9: Ruling: `uat-cleanup` deletes `agent/uat/<version>/main` and the branches under the trivial Release's reserved tags (999.0.0, 998.Y.0), and stops without deleting anything when any other `agent/uat/...` branch is listed — R27 says "every other `agent/uat/...` branch the UAT created, and no other branch", and the reserved tags are how a branch is known to be the UAT's without state of Enoch's own — cost if wrong: a UAT branch under another tag stops the cleanup until the Operator decides.
+- T9: Ruling: `uat-setup` creates `agent/uat/<version>/main` at the commit the Validation's Environment names, with no commits of its own, and commits the trivial Release and Project documents on the trivial Release's UAT-form Release Branch, as a Release's plan and working copy are — `council/ROLES.md` "UAT Branches" forbids pushing directly to the stand-in for `main` — cost if wrong: the documents reach the stand-in only when the trivial Release Branch's PR merges.
+- T9: complete (commits baa67f7..this commit, tests: make test → exit 0 — 264 passed, 8 skipped). Whether the procedures work is shown by 0.3.0's Validation (Requirements, R26-R29).
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -132,10 +136,10 @@ outside it; the Operator makes those changes (Q1):
 | R23 | `test_r23_make_enoch_uses_the_launcher_in_the_devcontainer`, `test_r23_make_enoch_local_uses_the_launcher_on_the_host`, `test_r23_other_agents_do_not_use_the_launcher` | yes | LC7: 2026-12-17, pass, @dylrei |
 | R24 | `test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone`, `test_r24_make_remove_refuses_every_other_index` | yes | LC8: 2026-12-17, pass, @dylrei |
 | R25 | `test_r25_enochs_settings_allow_only_the_staging_removal` | yes | LC8: 2026-12-17, pass, @dylrei |
-| R26 | `test_r26_uat_setup_creates_the_trivial_release_and_branch` | no | — |
-| R27 | `test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer` | no | — |
-| R28 | `test_r28_user_acceptance_testing_has_a_uat_isolation_section` | no | — |
-| R29 | `test_r29_enochs_profile_names_the_uat_skills`, `test_r29_the_uat_form_text_is_kept` | no / not marked | — |
+| R26 | `test_r26_uat_setup_creates_the_trivial_release_and_branch` | yes | — |
+| R27 | `test_r27_uat_cleanup_deletes_only_uat_branches_and_the_staging_devcontainer` | yes | — |
+| R28 | `test_r28_user_acceptance_testing_has_a_uat_isolation_section` | yes | — |
+| R29 | `test_r29_enochs_profile_names_the_uat_skills`, `test_r29_the_uat_form_text_is_kept` | yes / not marked | — |
 
 ## Final Review
 

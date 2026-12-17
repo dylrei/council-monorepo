@@ -43,6 +43,11 @@ RUN pip install --no-cache-dir "pyjwt[crypto]==2.15.1"
 COPY --chmod=0755 scripts/github_app_token.py /usr/local/lib/council/scripts/github_app_token.py
 COPY .devcontainer/gitconfig /etc/gitconfig
 
+# The image's managed settings (R15): sessions run without permission prompts and without
+# Claude Code's sandbox, behind the firewall, and cannot push to main or force-push. Root's, so
+# `council` cannot change them.
+COPY .devcontainer/managed-settings.json /etc/claude-code/managed-settings.json
+
 # The firewall and its allowlist are root's; `council` can read but not change them (R6, R7).
 COPY .devcontainer/allowlist.txt /etc/council/allowlist.txt
 COPY --chmod=0755 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh

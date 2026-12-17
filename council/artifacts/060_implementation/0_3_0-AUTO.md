@@ -81,6 +81,8 @@ outside it; the Operator makes those changes (Q1):
 - T2: Ruling: the firewall no longer allows GitHub's published address ranges; every host, GitHub's included, is allowed only at the addresses it resolves to when the container starts. The Operator applied the change to `init-firewall.sh` and the allowlist's header — the ranges include `api.github.com`'s addresses, so LC2's removal of `api.github.com` could not stop the container, and R7 makes them optional. This supersedes the earlier ruling that a failed fetch of the ranges stops the container — cost if wrong: if GitHub moves a host's addresses while a container runs, that container loses the host until its next start.
 - LC2: passed (2026-12-17, @dylrei): with `api.github.com` removed from the allowlist, devcontainer 0 exited (1) with `entrypoint: firewall check failed: api.github.com is not reachable`; with `example.com` added, it exited (1) with `entrypoint: firewall check failed: example.com is reachable`. The allowlist was then restored, and devcontainer 0 started again, passed both checks, and reused its clone.
 - T2: complete (commits 8e521ee..this commit, tests: make test → exit 0 — 213 passed, 8 skipped, 51 xfailed). LC1, LC2, and LC3 passed.
+- T4: the Operator applied `.devcontainer/managed-settings.json` and the Dockerfile line installing it at `/etc/claude-code/managed-settings.json`, drafted by Hamilton (Q1). Hamilton removed the `xfail` markers on R15 and R16.
+- T4: Ruling: besides R15's forms, the deny rules cover `<branch>:main` refspecs, and each push rule takes arguments before the ref (`git push * main`) — R15 lists the forms that MUST be denied, not the rule syntax — cost if wrong: Claude Code's rules match the command as written, so a rearranged command (e.g. `git -C . push`) is not denied; the branch protection on `main` remains the guard.
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -99,8 +101,8 @@ outside it; the Operator makes those changes (Q1):
 | R12 | `test_r12_the_image_sets_the_apps_credential_helper` | yes | LC3: 2026-12-17, pass, @dylrei |
 | R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | yes / not marked | — |
 | R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | yes | — |
-| R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | no | LC4: — |
-| R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | no | — |
+| R15 | `test_r15_the_dockerfile_installs_the_managed_settings`, `test_r15_the_managed_settings_bypass_prompts_and_turn_off_the_sandbox`, `test_r15_the_managed_settings_deny_pushes_to_main_and_force_pushes` | yes | LC4: — |
+| R16 | `test_r16_the_merge_deny_stays_in_the_agents_settings` | yes | — |
 | R17 | `test_r17_make_agent_starts_the_session_in_the_devcontainer`, `test_r17_the_step_prompt_is_kept` | no | LC5: — |
 | R18 | `test_r18_make_agent_does_not_start_a_stopped_devcontainer` | no | LC5: — |
 | R19 | `test_r19_make_jefferson_local_runs_in_the_current_directory`, `test_r19_local_is_refused_for_other_agents` | not marked / no | — |

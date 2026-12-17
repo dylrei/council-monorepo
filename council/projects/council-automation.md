@@ -338,7 +338,8 @@ through Implementation):
  - `name: <release-tag-with-underscores>-<project-code>` (matching the file name, e.g. 
    `0_1_0-INFRA`), `project: <project-code>`, and `release: <release-tag>` in the frontmatter 
    (Validation, being one document per Release, without `project`, and named 
-   `<release-tag-with-underscores>`, e.g. `0_1_0`)
+   `<release-tag-with-underscores>-validation`, e.g. `0_3_0-validation`, as "Validation Document 
+   Names" sets)
  - The project and release in the title
  - The sections the `verify-design-choices` and `user-acceptance-testing` skills write, then the 
    Annotation Sections
@@ -554,11 +555,6 @@ A UAT run in this repo is designed to be thrown away:
   numbers are within a file? (@dylrei 2026-12-17 11:41)
 
 ## Proposals
-- **P66** In "Verification and Validation Templates", replace "named 
-  `<release-tag-with-underscores>`, e.g. `0_1_0`" with "named 
-  `<release-tag-with-underscores>-validation`, e.g. `0_3_0-validation`, as 'Validation Document 
-  Names' sets", so the feature text matches 0.3.0 AUTO D1 and no live text names a Validation file 
-  in the old form. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-17 11:41)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -918,6 +914,10 @@ A UAT run in this repo is designed to be thrown away:
   a Release Branch into its parent with a merge commit, retargets PRs to that parent, and, when the
   parent is `main`, merges `main` down every open Release stack. (@dylrei :: Enoch 0.1.0 / Claude
   Opus 5.5 2026-12-16 14:36)
+- Adopted. "Verification and Validation Templates" now names the Validation document
+  `<release-tag-with-underscores>-validation` (e.g. `0_3_0-validation`), as "Validation Document
+  Names" sets, so the feature text matches 0.3.0 AUTO D1. (P66, @dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-17 12:01)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

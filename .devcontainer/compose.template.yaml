@@ -1,0 +1,47 @@
+# Template for `.devcontainer/compose.local.yaml`, which `make setup` renders from environment
+# variables (AUTO R9) and git ignores. `${COUNCIL_INDEX}` is left for `docker compose` to fill in
+# when `make start INDEX=<n>` runs, so one rendered file serves every devcontainer (R10).
+services:
+  devcontainer:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    image: council-devcontainer:local
+    init: true
+    hostname: council-${COUNCIL_INDEX}
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    working_dir: /workspace/council-monorepo
+    env_file:
+      - ${COUNCIL_SLACK_ENV_FILE}
+    environment:
+      COUNCIL_INDEX: ${COUNCIL_INDEX}
+      COUNCIL_GITHUB_APP_ID: ${COUNCIL_GITHUB_APP_ID}
+      COUNCIL_GITHUB_APP_INSTALLATION_ID: ${COUNCIL_GITHUB_APP_INSTALLATION_ID}
+      COUNCIL_GITHUB_APP_KEY: /etc/council/github-app.pem
+      COUNCIL_GITHUB_APP_TOKEN_CACHE: /home/council/.cache/council/github-app-token.json
+      COUNCIL_REPO_URL: ${COUNCIL_REPO_URL}
+      GIT_AUTHOR_NAME: ${COUNCIL_GIT_USER_NAME}
+      GIT_AUTHOR_EMAIL: ${COUNCIL_GIT_USER_EMAIL}
+      GIT_COMMITTER_NAME: ${COUNCIL_GIT_USER_NAME}
+      GIT_COMMITTER_EMAIL: ${COUNCIL_GIT_USER_EMAIL}
+    volumes:
+      - type: bind
+        source: ${COUNCIL_GITHUB_APP_KEY}
+        target: /etc/council/github-app.pem
+        read_only: true
+      - type: volume
+        source: clone
+        target: /workspace/council-monorepo
+      - type: volume
+        source: claude
+        target: /home/council/.claude
+
+volumes:
+  clone:
+    name: council-${COUNCIL_INDEX}-clone
+  claude:
+    name: council-${COUNCIL_INDEX}-claude

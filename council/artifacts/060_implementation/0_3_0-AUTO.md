@@ -63,6 +63,13 @@ outside it; the Operator makes those changes (Q1):
 - T1-T5, T8, T9: not started; every file they change is outside this step's grant (Q1).
 - T1: the Operator changed the Validation template's `name` to `<release-tag-with-underscores>-validation` (Q1); no other rule text names a Validation file in the old form outside Discussion entries. Hamilton removed the `xfail` markers on R1 and R2.
 - T1: complete (commits 8e521ee..this commit, tests: make test → exit 0 — 195 passed, 8 skipped, 69 xfailed)
+- T2: the Operator applied the `.devcontainer/` files (`Dockerfile`, `entrypoint.sh`, `init-firewall.sh`, `allowlist.txt`, `compose.template.yaml`), the `Makefile` `setup` target, and the `.gitignore` line, drafted by Hamilton (Q1). Hamilton removed the `xfail` markers on R4, R5, and R9.
+- T2: Ruling: `make setup` runs a new module, `council_monorepo.devcontainer_setup`, which fills the template with Python's `string.Template`, writing each value as a YAML double-quoted string with `$` doubled, and leaves `${COUNCIL_INDEX}` for `docker compose` — R9 fixes the variables and the output, not how it renders — cost if wrong: none to behaviour; the rendering moves to another tool.
+- T2: Ruling: the compose template is written whole in `T2`, so R11's three tests (a `T3` requirement) pass now, and their `xfail` markers are removed in this commit; strict `xfail` would otherwise fail them — cost if wrong: none; R11 is a property of the rendered file, which `T2` delivers.
+- T2: Ruling: the entrypoint stops the container when GitHub's published address ranges cannot be fetched, though R7 says it MAY allow them — a start that depends on DNS rotation alone could fail later at random, and a start-time failure is visible — cost if wrong: a container that could have started with resolved addresses alone does not.
+- T2: Ruling: beyond R5's hosts, the allowlist has `claude.ai`, `console.anthropic.com`, `platform.claude.com`, `statsig.anthropic.com`, `wss-primary.slack.com`, and `wss-backup.slack.com` — guesses at what Claude Code's login and Slack's socket connection need, which LC3 settles — cost if wrong: a host is missing (the container stops at start, or a login fails) or one is allowed that is not needed.
+- T2: Ruling: DNS is allowed only to the resolvers in the container's `/etc/resolv.conf`, only the filter table is reset (Docker's embedded DNS rules in the nat table are kept), IPv6 allows only loopback and replies, and the container runs with `no-new-privileges` and `init` — R7 asks for default-deny outbound and leaves these to the implementation — cost if wrong: LC1 or LC2 fails and the firewall script changes.
+- T2: not complete until LC1 and LC2 pass; they use `make start` and `make exec` (`T3`).
 
 ## Requirements Coverage
 | Requirement | Tests | xfail removed | Live check |
@@ -70,14 +77,14 @@ outside it; the Operator makes those changes (Q1):
 | R1 | `test_r1_validation_template_uses_the_validation_suffix` | yes | — |
 | R2 | `test_r2_filled_in_copy_passes_the_frontmatter_validation` | yes | — |
 | R3 | `test_r3_validation_documents_are_named_with_the_suffix` | not marked | — |
-| R4 | `test_r4_the_dockerfile_pins_its_versions` | no | — |
-| R5 | `test_r5_the_allowlist_names_exact_hosts` | no | LC3: — |
+| R4 | `test_r4_the_dockerfile_pins_its_versions` | yes | — |
+| R5 | `test_r5_the_allowlist_names_exact_hosts` | yes | LC3: — |
 | R6 | — | — | LC1: — |
 | R7 | — | — | LC1: — |
 | R8 | — | — | LC2: — |
-| R9 | `test_r9_make_setup_renders_the_compose_file`, `test_r9_the_rendered_compose_file_is_ignored_by_git`, `test_r9_make_setup_names_each_missing_variable_and_writes_nothing`, `test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden`, `test_r9_make_setup_refuses_a_repository_url_that_is_not_https` | no | — |
+| R9 | `test_r9_make_setup_renders_the_compose_file`, `test_r9_the_rendered_compose_file_is_ignored_by_git`, `test_r9_make_setup_names_each_missing_variable_and_writes_nothing`, `test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden`, `test_r9_make_setup_refuses_a_repository_url_that_is_not_https` | yes | — |
 | R10 | `test_r10_make_start_brings_up_the_devcontainer`, `test_r10_make_start_without_the_compose_file_names_make_setup` | no | — |
-| R11 | `test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials`, `test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes`, `test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket` | no | — |
+| R11 | `test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials`, `test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes`, `test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket` | yes | — |
 | R12 | `test_r12_the_image_sets_the_apps_credential_helper` | no | LC3: — |
 | R13 | `test_r13_the_token_cache_moves_to_the_configured_path`, `test_r13_without_the_variable_the_cache_stays_next_to_the_key` | no / not marked | — |
 | R14 | `test_r14_make_exec_opens_a_shell_as_council`, `test_r14_make_exec_does_not_start_a_stopped_devcontainer` | no | — |

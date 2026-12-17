@@ -61,7 +61,6 @@ def test_r10_make_start_without_the_compose_file_names_make_setup(tmp_path):
     assert result.tool_calls("docker") == []
 
 
-@pending
 def test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials(tmp_path):
     repo = MakeRepo(tmp_path)
     env = repo.setup_env()
@@ -89,7 +88,6 @@ def test_r11_the_rendered_compose_file_gives_the_devcontainer_its_credentials(tm
     assert env["COUNCIL_SLACK_ENV_FILE"] in env_files(compose)
 
 
-@pending
 def test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes(tmp_path):
     repo = MakeRepo(tmp_path)
     assert repo.make("setup", env=repo.setup_env()).returncode == 0
@@ -102,7 +100,6 @@ def test_r11_the_rendered_compose_file_has_the_clone_and_login_volumes(tmp_path)
     assert login.target == "/home/council/.claude"
 
 
-@pending
 def test_r11_the_rendered_compose_file_mounts_no_working_copy_and_no_docker_socket(
     tmp_path,
 ):

@@ -1,0 +1,23 @@
+# Hosts a devcontainer may reach (AUTO R5): one exact host per line, no wildcards. Each is
+# resolved when the container starts (init-firewall.sh); GitHub's published address ranges are
+# also allowed. LC3 records the hosts Claude Code needs for login and use.
+
+# GitHub
+github.com
+api.github.com
+
+# Anthropic: Claude Code's API, login, and telemetry
+api.anthropic.com
+claude.ai
+console.anthropic.com
+platform.claude.com
+statsig.anthropic.com
+
+# Python package index
+pypi.org
+files.pythonhosted.org
+
+# Slack
+slack.com
+wss-primary.slack.com
+wss-backup.slack.com

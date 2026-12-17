@@ -234,3 +234,5 @@ __marimo__/
 
 .agent-auth/
 .worktrees/
+# Devcontainers: the compose file `make setup` renders (AUTO R9)
+.devcontainer/compose.local.yaml

@@ -1,4 +1,4 @@
-.PHONY: check test test-gha complete-release hamilton rosalind jefferson enoch
+.PHONY: check test test-gha complete-release setup hamilton rosalind jefferson enoch
 
 check:
 	uv run ruff check .
@@ -26,6 +26,11 @@ test-gha:
 complete-release:
 	@test -n "$(TAG)" || { echo "usage: make complete-release TAG=<release-tag>" >&2; exit 2; }
 	uv run python -m council_monorepo.complete_release $(TAG)$(if $(WORKTREE), --worktree $(WORKTREE))
+
+## setup: render .devcontainer/compose.local.yaml, which git ignores, from environment variables
+## (AUTO R9)
+setup:
+	uv run python -m council_monorepo.devcontainer_setup
 
 HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
 

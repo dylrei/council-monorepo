@@ -201,5 +201,9 @@ should leverage that in our assessment work.
   Author Role on each file (the Operator for grants); PARK records the commit and branch. P4, P6,
   and P7 were applied this way as exceptions before the rule existed. Removed from Proposals. (P9,
   @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-16 15:10)
+- Adopted by the Operator in session, as a Process Fix applied on `agent/0.3.0/rc`. Enoch holds
+  only the Read Role on `METHODOLOGY.md` and its own `PROFILE.md`, so Jefferson applies it; P10
+  stays in Proposals until then. (P10, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-17
+  09:00)
 
 ## Future

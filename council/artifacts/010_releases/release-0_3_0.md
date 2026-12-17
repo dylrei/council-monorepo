@@ -108,10 +108,40 @@ P66 (the "Verification and Validation Templates" feature text names Validation d
 new form).
 
 ## Implementation
+Accepted: `060_implementation/0_3_0-AUTO.md` (PR #28, approved at `f8c77d2`), implementing the 0.3.0 
+Plans (`T1`-`T9`) and Requirements (R1-R29, LC1-LC8). Every file outside the step's grant was made 
+by the Operator from Hamilton's drafts (Q1). Delivered: the `-validation` name for Validation 
+documents; a devcontainer image pinned by digest and exact versions, running sessions as a 
+non-root `council` user behind a default-deny firewall (the allowlisted hosts, plus GitHub's 
+published ranges for the GitHub hosts on the allowlist) that is checked at every start; `make 
+setup`, `start`, `exec`, `remove INDEX=99`, and `make <agent>` with `LOCAL` and `INDEX`; the 
+managed settings for prompt-free sessions that deny pushes to `main` and force pushes; the 
+usage-cache statusline and the launcher, through which `make enoch` asks above 95%; and the UAT 
+skills `uat-setup` and `uat-cleanup`, with "UAT Isolation" in `user-acceptance-testing`. Plain 
+`make enoch` and `make jefferson` now run in devcontainer 0; the host takes `LOCAL=1`. LC1-LC5, 
+LC7, and LC8 passed and LC6 was recorded (2026-12-17, @dylrei). The final whole-branch review 
+("With fixes") found 1 Critical and 2 Important issues, all fixed with regression tests: root's 
+start-up scripts ran code `council` could write, `make remove` could be redirected by variable 
+overrides, and two push spellings were not denied; 13 Minors are deferred. `make test`: 292 
+passed, 8 skipped. The step produced AUTO P67 (headless sessions do not update the usage cache).
 
 ## Verification
 
 ## Release Candidate
+`make-release` on the approved Implementation commit `f8c77d2`: every feature is implemented, and 
+none was added or dropped. Tagged `0.3.0-rc.1`.
+
+| Feature | Origin | Decided by | Traces to | Implemented | Evidence |
+|---|---|---|---|---|---|
+| AUTO "Devcontainer" | listed | Release document | D2-D4, D7, D8; T2-T5; R4-R19 | yes | `test_0_3_0_t2`-`t5`; ledger T2-T5 complete; LC1-LC5 passed |
+| AUTO "Usage Check", terminal path | listed | Release document | D5, D6; T6, T7; R20-R23 | yes | `test_0_3_0_t6`, `t7`; ledger T6, T7 complete; LC6 recorded, LC7 passed |
+| AUTO "UAT Isolation" procedures | listed | Release document | D9-D14; T8, T9; R24-R29 | yes | `test_0_3_0_t8`, `t9`; ledger T8, T9 complete; LC8 passed |
+| AUTO "Validation Document Names" | listed | Release document | D1; T1; R1-R3 | yes | `test_0_3_0_t1`; ledger T1 complete |
+| An agent session runs in devcontainer 0 without prompts, behind the allowlist, with its own clone and credentials | listed | Release document | D2-D4; T2-T5; R6-R19 | yes | LC1-LC5 passed |
+| `make enoch` asks before starting above 95% of plan usage | listed | Release document | D5, D6; T7; R22, R23 | yes | `test_0_3_0_t7`; LC7 passed (`LOCAL=0` and `LOCAL=1`) |
+| The UAT procedures are written | listed | Release document | D12; T9; R26-R29 | yes | `test_0_3_0_t9`; ledger T9 complete |
+| 0.3.0's Validation document is `0_3_0-validation.md`, `name: 0_3_0-validation` unquoted, `make check` passes | listed | Release document | D1; T1; R1-R3 | yes | template and R2's filled-in copy pass; R3 checks the document when the Validation step creates it |
+| `T3`'s tag logging is checked by the UAT procedures | listed | Release document | D12; T9; R28 | yes | "UAT Isolation" in `user-acceptance-testing` has the Results record the logged `git tag` commands; the check itself is 0.3.0's Validation |
 
 ## Validation
 Mode: User Acceptance Testing (`user-acceptance-testing`), under UAT Isolation. 0.3.0's Validation 

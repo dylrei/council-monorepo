@@ -54,6 +54,26 @@ in a devcontainer until it is shown to reach only the allowlisted hosts. The ste
 Proposals.
 
 ## Design Choices
+Accepted: `030_design_choices/0_3_0-AUTO.md` (PR #25), which refers to 1.0.0's Design Choices, and 
+to 0.2.0's where they decide something 1.0.0's do not. It evaluates them: D2, D7, D12-D14, D17, 
+D18, D24, and D30 apply as they are, D10, D25, and D29 in part, D1 is replaced by AUTO P57's rule, 
+and 0.2.0 AUTO D6's Validation `name` changes. New decisions:
+ - D1: Validation documents are named `<release-tag-with-underscores>-validation`, from 0.3.0's 
+   own; existing ones keep their names.
+ - D2-D4: the image's settings are Claude Code's managed settings (prompts bypassed, its sandbox 
+   off, pushes to `main` and force pushes denied); sessions run as a non-root user behind a 
+   firewall of exact hosts that is checked at every start and stops the container if the check 
+   fails; a devcontainer reaches GitHub as the App, with the token cache at a writable path.
+ - D5-D8: `make enoch` checks usage with `LOCAL=0` and `LOCAL=1`; the launcher and usage cache are 
+   Python behind `scripts/` wrappers, run where the session runs; `make` does not start a 
+   devcontainer it needs; the Dockerfile pins its versions.
+ - D9-D14: a UAT runs in a staging devcontainer (`INDEX=99`), except 0.3.0's, which runs in 
+   devcontainer 0 and tears none down; the UAT procedures are Enoch skills `uat-setup` and 
+   `uat-cleanup` and a "UAT Isolation" section in `user-acceptance-testing`; 0.3.0's UAT ends with 
+   the branch cleanup; Enoch removes the staging devcontainer from a host session through 
+   `make remove`, which refuses every other index, and AUTO D3 is unchanged.
+
+No prototypes were run. The step produced no AUTO Proposals.
 
 ## Plans
 

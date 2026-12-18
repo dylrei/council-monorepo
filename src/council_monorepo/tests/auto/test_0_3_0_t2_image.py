@@ -8,8 +8,6 @@ from __future__ import annotations
 import re
 import subprocess
 
-import pytest
-
 from council_monorepo.tests.auto.completion import ROOT
 from council_monorepo.tests.auto.devcontainer_repo import (
     ORIGIN,
@@ -36,8 +34,6 @@ REQUIRED_HOSTS = {
     "slack.com",
 }
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T2 not implemented")
-
 
 def dockerfile_with_args() -> str:
     """The Dockerfile's text with each `ARG NAME=value` default substituted for `$NAME` and
@@ -48,7 +44,6 @@ def dockerfile_with_args() -> str:
     return text
 
 
-@pending
 def test_r4_the_dockerfile_pins_its_versions():
     text = dockerfile_with_args()
     froms = re.findall(r"^FROM\s+(?:--\S+\s+)*(\S+)", text, re.MULTILINE)
@@ -65,7 +60,6 @@ def test_r4_the_dockerfile_pins_its_versions():
     assert not re.search(r"(?:@|==|=)\s*[\^~>]|>=|~=|\.x\b|@\*", text)
 
 
-@pending
 def test_r5_the_allowlist_names_exact_hosts():
     hosts = []
     for line in (DEVCONTAINER / "allowlist.txt").read_text().splitlines():
@@ -79,7 +73,6 @@ def test_r5_the_allowlist_names_exact_hosts():
     assert REQUIRED_HOSTS <= set(hosts)
 
 
-@pending
 def test_r9_make_setup_renders_the_compose_file(tmp_path):
     repo = MakeRepo(tmp_path)
     result = repo.make("setup", env=repo.setup_env())
@@ -88,7 +81,6 @@ def test_r9_make_setup_renders_the_compose_file(tmp_path):
     assert result.docker_calls_other_than_ps() == []
 
 
-@pending
 def test_r9_the_rendered_compose_file_is_ignored_by_git():
     ignored = subprocess.run(
         ["git", "check-ignore", "-q", ".devcontainer/compose.local.yaml"],
@@ -98,7 +90,6 @@ def test_r9_the_rendered_compose_file_is_ignored_by_git():
     assert ignored.returncode == 0
 
 
-@pending
 def test_r9_make_setup_names_each_missing_variable_and_writes_nothing(tmp_path):
     repo = MakeRepo(tmp_path)
     result = repo.make(
@@ -115,7 +106,6 @@ def test_r9_make_setup_names_each_missing_variable_and_writes_nothing(tmp_path):
     assert not (tmp_path / ".devcontainer/compose.local.yaml").exists()
 
 
-@pending
 def test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden(tmp_path):
     repo = MakeRepo(tmp_path)
     assert repo.make("setup", env=repo.setup_env()).returncode == 0
@@ -128,7 +118,6 @@ def test_r9_the_repository_url_defaults_to_origin_and_can_be_overridden(tmp_path
     assert other in (tmp_path / ".devcontainer/compose.local.yaml").read_text()
 
 
-@pending
 def test_r9_make_setup_refuses_a_repository_url_that_is_not_https(tmp_path):
     repo = MakeRepo(tmp_path)
     result = repo.make(

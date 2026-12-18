@@ -20,8 +20,6 @@ from council_monorepo.tests.auto.devcontainer_repo import (
     runs_in_clone,
 )
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T5 not implemented")
-
 
 def template_compose() -> dict | None:
     path = ROOT / ".devcontainer/compose.template.yaml"
@@ -49,7 +47,6 @@ def assert_session_arguments(
         assert arguments[-1] == f"Proceed with the {step} step"
 
 
-@pending
 @pytest.mark.parametrize("agent", AGENTS)
 @pytest.mark.parametrize(("args", "index"), [((), "0"), (("INDEX=5", "LOCAL=0"), "5")])
 def test_r17_make_agent_starts_the_session_in_the_devcontainer(
@@ -68,7 +65,6 @@ def test_r17_make_agent_starts_the_session_in_the_devcontainer(
     assert_session_arguments(claude_arguments(after_service(call), agent), agent, None)
 
 
-@pending
 @pytest.mark.parametrize("agent", ("hamilton", "rosalind"))
 def test_r17_the_step_prompt_is_kept(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -81,7 +77,6 @@ def test_r17_the_step_prompt_is_kept(tmp_path, agent):
     assert_session_arguments(arguments, agent, "requirements")
 
 
-@pending
 @pytest.mark.parametrize("agent", AGENTS)
 def test_r18_make_agent_does_not_start_a_stopped_devcontainer(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -106,7 +101,6 @@ def test_r19_make_jefferson_local_runs_in_the_current_directory(tmp_path):
     assert_session_arguments(calls[0].argv, "jefferson", None)
 
 
-@pending
 @pytest.mark.parametrize("agent", ("hamilton", "rosalind"))
 def test_r19_local_is_refused_for_other_agents(tmp_path, agent):
     repo = MakeRepo(tmp_path)

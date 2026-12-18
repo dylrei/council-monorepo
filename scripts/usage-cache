@@ -1,0 +1,3 @@
+#!/bin/sh
+# The usage-cache statusline (AUTO R20): council_monorepo.usage_cache, from this checkout.
+exec uv run --quiet --project "$(dirname "$0")/.." python -m council_monorepo.usage_cache

@@ -15,10 +15,7 @@ from council_monorepo.tests.auto.devcontainer_repo import MakeRepo, project
 
 REMOVE = "make remove INDEX=99"
 
-pending = pytest.mark.xfail(strict=True, reason="AUTO 0.3.0 T8 not implemented")
 
-
-@pending
 def test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -34,7 +31,6 @@ def test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone(tmp_path
     assert not any("council-99-claude" in arg for call in calls for arg in call.argv)
 
 
-@pending
 @pytest.mark.parametrize("args", [(), ("INDEX=0",), ("INDEX=98",), ("INDEX=",)])
 def test_r24_make_remove_refuses_every_other_index(tmp_path, args):
     repo = MakeRepo(tmp_path)
@@ -47,7 +43,6 @@ def test_r24_make_remove_refuses_every_other_index(tmp_path, args):
     assert result.tool_calls("docker") == []
 
 
-@pending
 def test_r25_enochs_settings_allow_only_the_staging_removal():
     data = json.loads((ROOT / ".claude/enoch-settings.json").read_text())
     allow = data["permissions"]["allow"]

@@ -301,18 +301,8 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   the Intent already requires a live check of it by the Operator.
 
 ## Open Questions
-- **Q33** [UNEXPECTED] Follows from Q22: a host session (`LOCAL=1`) cannot run in a Task's clone,
-  which is on a devcontainer's volume. What should `make <agent> LOCAL=1 TASK=<id>` do? Recommended:
-  refuse, and name the same command without `LOCAL=1`. A host session can still create, read, and
-  answer Tasks through `scripts/council-task` (D19). (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18
-  23:17)
 
 ## Proposals
-- **P2** Write the answers to Q20-Q32, and the corrections adopted in P1, all recorded in
-  Discussion, into the decisions they concern, with "Evaluation", "Hazards and Guardrails", and
-  "Terms" brought in line; and extend AUTO P84 to match. For Q30, the proposed way to record which
-  Operator acted without the flag: the one Operator in `council/slack.yaml`, while it lists only
-  one. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:17)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: the `/etc/hosts` approach. Written into D6.
@@ -411,5 +401,15 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   `--operator @<handle>` when the Operator runs it directly; with no agent's name in the
   environment, the actor is the Operator. Writing it into the text is P2. (Q30, @dylrei :: Hamilton
   0.1.0 / Claude Opus 5.5 2026-12-18 23:17)
+- Resolved by the Operator in session, as recommended: `make <agent> LOCAL=1 TASK=<id>` is refused,
+  naming the same command without `LOCAL=1`; a host session can still create, read, and answer Tasks
+  through `scripts/council-task`. Writing it into the text is part of P2. (Q33, @dylrei :: Hamilton
+  0.1.0 / Claude Opus 5.5 2026-12-18 23:19)
+- Adopted by the Operator in session; not yet written into the text, which is Rosalind's to do as
+  Author. The answers to Q20-Q33 and P1's corrections go into the decisions they concern, with
+  "Evaluation", "Hazards and Guardrails", and "Terms" brought in line, and AUTO P84 is extended to
+  match. For Q30, an Operator act without `--operator` is recorded as the one Operator in
+  `council/slack.yaml`, while it lists only one. (P2, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-18 23:19)
 
 ## Future

@@ -1,6 +1,6 @@
 ---
 name: 0_3_0-validation
-status: REVIEW
+status: WIP
 release: 0.3.0
 description: >-
   Validation of Release Candidate 0.3.0-rc.1, the first run of its own UAT procedures

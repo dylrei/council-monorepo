@@ -1,0 +1,6 @@
+# The image's system git config (AUTO R12), copied to /etc/gitconfig by the Dockerfile. git asks
+# the Council GitHub App's credential helper for github.com, so the clone and every push use the
+# App. The image keeps its own copy of the helper, so that the first clone can use it before the
+# repository exists.
+[credential "https://github.com"]
+	helper = !/usr/local/bin/python3 /usr/local/lib/council/scripts/github_app_token.py

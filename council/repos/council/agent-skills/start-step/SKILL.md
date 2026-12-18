@@ -21,7 +21,7 @@ All of these MUST hold. If any does not, the agent MUST stop and tell the Operat
 
 ## Steps
 1. `git fetch origin`
-2. `git switch -c --no-track agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
+2. `git switch --no-track -c agent/<release-tag>/<step> origin/agent/<release-tag>/<parent>`
    (`--no-track`, so that no upstream tracking is written to `.git/config`)
 3. `git push origin agent/<release-tag>/<step>` (no `-u`; see `commit-and-push`)
 4. Tell the Operator the branch exists. Work on the step continues on it.
@@ -40,5 +40,9 @@ opens it after the first commit.
 - Updated for P14 in `council/projects/council-automation.md`. Step 2 now creates the branch with
   `--no-track`, so creating it writes no upstream tracking to `.git/config`, which the agent
   sandbox blocks. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 15:04)
+- Adopted PARK P6 in `council/projects/parking-lot.md`. Step 2 now puts `--no-track` before
+  `-c` (`git switch --no-track -c ...`): as written, `-c` took `--no-track` as the new branch's
+  name and the command failed. The note on why `--no-track` is used is unchanged. (@dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 14:41)
 
 ## Future

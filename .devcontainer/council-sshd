@@ -1,0 +1,20 @@
+#!/bin/bash
+# PyCharm's SSH entry point. The Mac's ~/.ssh/config runs it as an SSH ProxyCommand:
+#   docker exec -i -u council council-<n>-devcontainer-1 /usr/local/bin/council-sshd
+# It serves one SSH connection on stdin and stdout with `sshd -i`, as `council`, so nothing listens
+# on a port and the firewall is unchanged. The host key is made on first use and lasts as long as
+# the container; the Mac does not keep it, since only access to Docker reaches this command.
+set -euo pipefail
+
+if [ "$(id -u)" -eq 0 ]; then
+  echo "council-sshd: run as council (docker exec -u council), not root" >&2
+  exit 1
+fi
+
+key=/home/council/.ssh/council_host_ed25519
+if [ ! -f "$key" ]; then
+  mkdir -p -m 0700 /home/council/.ssh
+  ssh-keygen -q -t ed25519 -N '' -C "council-${COUNCIL_INDEX:-?}" -f "$key"
+fi
+
+exec /usr/sbin/sshd -i -e -f /etc/council/sshd_config

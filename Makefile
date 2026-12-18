@@ -1,4 +1,19 @@
-.PHONY: check test test-gha complete-release hamilton rosalind jefferson enoch
+.PHONY: check test test-gha complete-release setup start exec remove hamilton rosalind jefferson enoch
+
+# `make remove` (AUTO R24) is guarded before anything else is read: INDEX must be exactly 99, read
+# without expanding it, and no command-line SHELL or `$` in a value make expands while reading
+# this file may change what it runs. Its recipe uses literal commands, so other variables cannot.
+ifneq ($(filter remove,$(MAKECMDGOALS)),)
+ifneq ($(value INDEX),99)
+$(error make remove: only the staging devcontainer, INDEX=99, can be removed)
+endif
+ifeq ($(origin SHELL),command line)
+$(error make remove: SHELL cannot be set; only `make remove INDEX=99` removes the staging devcontainer, 99)
+endif
+ifneq ($(findstring $$,$(value LOCAL)$(value STEP)$(value GITHUB_BASE_REF)),)
+$(error make remove: LOCAL, STEP, and GITHUB_BASE_REF cannot contain `$$`; only `make remove INDEX=99` removes the staging devcontainer, 99)
+endif
+endif
 
 check:
 	uv run ruff check .
@@ -25,24 +40,73 @@ test-gha:
 
 complete-release:
 	@test -n "$(TAG)" || { echo "usage: make complete-release TAG=<release-tag>" >&2; exit 2; }
-	uv run python -m council_monorepo.complete_release $(TAG)
+	uv run python -m council_monorepo.complete_release $(TAG)$(if $(WORKTREE), --worktree $(WORKTREE))
 
-HAMILTON_PROFILE := council/repos/council/agents/hamilton/PROFILE.md
+## setup: render .devcontainer/compose.local.yaml, which git ignores, from environment variables
+## (AUTO R9)
+setup:
+	uv run python -m council_monorepo.devcontainer_setup
 
-hamilton:
-	claude --name hamilton --append-system-prompt "You are Hamilton, a Council Agent. Before doing anything else, read $(HAMILTON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+# Devcontainer <n> is compose project council-<n>, from the one rendered compose file (AUTO R10).
+INDEX ?= 0
+COMPOSE_LOCAL := .devcontainer/compose.local.yaml
+# Keep Docker Desktop hints out of every target (AUTO P72).
+export DOCKER_CLI_HINTS := false
+COMPOSE = COUNCIL_INDEX=$(INDEX) docker compose -f $(COMPOSE_LOCAL) -p council-$(INDEX)
+# Fails, naming `make start`, unless devcontainer $(INDEX) is running (Requirements, "Terms").
+REQUIRE_RUNNING = test -n "$$($(COMPOSE) ps --status running --quiet devcontainer 2>/dev/null)" \
+	|| { echo "devcontainer $(INDEX) is not running; start it with: make start INDEX=$(INDEX)" >&2; exit 1; }
 
-ROSALIND_PROFILE := council/repos/council/agents/rosalind/PROFILE.md
+## start: build the image if needed and start devcontainer INDEX (default 0) (AUTO R10)
+start:
+	@test -f $(COMPOSE_LOCAL) || { echo "$(COMPOSE_LOCAL) does not exist; run make setup first" >&2; exit 1; }
+	$(COMPOSE) up --detach --build devcontainer
 
-rosalind:
-	claude --name rosalind --append-system-prompt "You are Rosalind, a Council Agent. Before doing anything else, read $(ROSALIND_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+## exec: open a shell, as council, in running devcontainer INDEX (default 0) (AUTO R14)
+exec:
+	@$(REQUIRE_RUNNING)
+	$(COMPOSE) exec -u council devcontainer bash
 
-JEFFERSON_PROFILE := council/repos/council/agents/jefferson/PROFILE.md
+## remove: remove the staging devcontainer (INDEX=99, and no other) and its clone volume,
+## keeping its Claude login volume (AUTO R24)
+remove:
+	COUNCIL_INDEX=99 docker compose -f .devcontainer/compose.local.yaml -p council-99 down
+	docker volume rm council-99-clone
+
+# Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
+# devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only
+# Jefferson and Enoch may use it. Enoch always starts through the launcher (scripts/launch-agent).
+LOCAL ?= 0
+CLONE := /workspace/council-monorepo
+AGENT_NAME_hamilton := Hamilton
+AGENT_NAME_rosalind := Rosalind
+AGENT_NAME_jefferson := Jefferson
+AGENT_NAME_enoch := Enoch
+# $(call session,<agent>,<step>): the agent's claude command line, the same on the host and in a
+# devcontainer.
+session = claude --name $(1) --settings .claude/$(1)-settings.json --append-system-prompt "You are $(AGENT_NAME_$(1)), a Council Agent. Before doing anything else, read council/repos/council/agents/$(1)/PROFILE.md: it defines your identity, roles, and skills.$(if $(2), This session is working on the $(2) step.)" $(if $(2),"Proceed with the $(2) step")
+IN_DEVCONTAINER = $(COMPOSE) exec -u council -w $(CLONE) devcontainer
+LOCAL_ONLY_FOR = echo "LOCAL=1 is only for Jefferson and Enoch; make $@ runs in a devcontainer (make start INDEX=<n>)" >&2; exit 1
+
+hamilton rosalind:
+	@test "$(LOCAL)" != 1 || { $(LOCAL_ONLY_FOR); }
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(call session,$@,$(STEP))
 
 jefferson:
-	claude --name jefferson --append-system-prompt "You are Jefferson, a Council Agent. Before doing anything else, read $(JEFFERSON_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+ifeq ($(LOCAL),1)
+	$(call session,jefferson,)
+else
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(call session,jefferson,)
+endif
 
-ENOCH_PROFILE := council/repos/council/agents/enoch/PROFILE.md
-
+# Enoch's usage cache on the host (AUTO R21), unless COUNCIL_USAGE_CACHE is already set.
 enoch:
-	claude --name enoch --append-system-prompt "You are Enoch, a Council Agent. Before doing anything else, read $(ENOCH_PROFILE): it defines your identity, roles, and skills.$(if $(STEP), This session is working on the $(STEP) step.)"
+ifeq ($(LOCAL),1)
+	@mkdir -p .usage-cache
+	COUNCIL_USAGE_CACHE="$${COUNCIL_USAGE_CACHE:-.usage-cache/usage.json}" scripts/launch-agent enoch -- $(call session,enoch,)
+else
+	@$(REQUIRE_RUNNING)
+	$(IN_DEVCONTAINER) $(CLONE)/scripts/launch-agent enoch -- $(call session,enoch,)
+endif

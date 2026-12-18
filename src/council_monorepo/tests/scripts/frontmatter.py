@@ -10,7 +10,17 @@ import yaml
 
 SKILLS_DIR = Path("council/repos/council/agent-skills")
 AGENTS_DIR = Path("council/repos/council/agents")
-SKIP_DIRS = {".git", ".venv", ".idea", "node_modules", ".pytest_cache", ".ruff_cache"}
+# `.worktrees/` holds other branches' worktrees (AUTO D2), which are validated on their own branch.
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    ".idea",
+    "node_modules",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".worktrees",
+    ".uv-cache",
+}
 EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

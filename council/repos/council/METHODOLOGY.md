@@ -139,6 +139,10 @@ All documents described in this section will be available for Council Agent anno
 
 For all documents in this section, "Accepted" means committed and pushed to a PR that is approved by a codeowner.
 
+### Numbered Items
+
+Design Choices (`D`), tickets in Plans (`T`), Requirements (`R`), and live checks (`LC`) are numbered within each Release, so the same number can appear in more than one Release. A reference to another Release's item MUST name that Release, e.g. "0.3.0 AUTO R22".
+
 ### Step Boundaries
 
 Steps generally add step-specific artifacts to step-specific git branches. The creation, review, and revision of these materials is driven by CI events, such as GitHub Actions. `ROLES.md` MUST designate Agents and/or Operators to perform the Author, Review, and Approver roles for each step. An agent's role on a document is its role for that document's step, unless the document is owned (`ROLES.md`, "Owned Files"). The Approver is an Operator, whose codeowner approval of the step's PR Accepts its documents.
@@ -159,7 +163,7 @@ Primarily owned by Council Operators, and refined with the Council Agent that ho
 
 ### Tasks
 
-Tasks assign work to a Council Agent and record its progress. They live in `000_tasks/<author-name>/` and follow the rules in "Agent Tasking" in `council/projects/council-automation.md`.
+Tasks assign work to a Council Agent and record its progress. Open Tasks are kept in a database, not in git, and are reached only through the `council-task` command. Completed Tasks are committed to the repository as records, once each, in `000_tasks/<author-name>/`. Tasks follow the rules in "Agent Tasking" in `council/projects/council-automation.md`. Release 0.4.0 builds the database and `council-task`; until then, there are no Tasks.
 
 ### Release
 
@@ -191,12 +195,13 @@ Release documents contain several blank sections when created, which will hold s
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 
-Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
+Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set on the Release Branch by the completion (`make complete-release`), before the Release Branch's PR is approved. The approval is what makes it count: until a codeowner approves that PR on the completion commit, the Release is not completed, and nothing is tagged on `origin` or merged (`completing-a-release` skill).
 
 With regard to annotation, WIP and TESTING have the same meaning as REVIEW; RELEASED has the same meaning as ACTIVE. In the future, these statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
 Acceptance of a Release prompts creation of a Release Branch - a branch off `main` (or stacked 
-on the previous release's `rc` branch) with a name in the form `agent/<release-tag>/rc`. 
+on the previous release's `rc` branch, or, for a minor Release, on its major release's `plans` 
+branch, as below) with a name in the form `agent/<release-tag>/rc`. 
 This branch creates the basis for a "stack" of branches, with each branch on the list branching from the branch immediately above it:
 
 - `agent/<release-tag>/rc`
@@ -210,9 +215,13 @@ This branch creates the basis for a "stack" of branches, with each branch on the
 
 From Design Choices on, each step branch is created by the Council Agent that holds the Author 
 Role for that step, once the step above it is Accepted (`start-step` skill). The `rc` and 
-`intent` branches are created by a Council Operator.
+`intent` branches are created by Enoch when a Council Operator finalizes the Release and copies 
+its plan to `010_releases/`: Enoch sets the Release to `WIP`, creates `agent/<release-tag>/rc` 
+from its base (`main`, or, for a minor Release, its major release's `plans` branch), commits the 
+plan and working copy there, opens the Release Branch's PR into that base, and creates 
+`agent/<release-tag>/intent` from the Release Branch.
 
-For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), the first minor Release's `rc` branch stacks on the major release's `plans` branch, each later minor Release's `rc` on the previous minor Release's `rc`, and the major release's `verification` branch on the last minor Release's `rc`. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
+For a major release (X.0.0) decomposed into minor releases (see "Plans and Schedules"), every minor Release's `rc` branch stacks on the major release's `plans` branch, created from it once the previous minor Release is completed, so that it holds every earlier minor Release. A completed minor Release's Release Branch merges back into the major release's `plans` branch, not into `main`. The major release's `verification` branch stacks on `plans` after its last minor Release is completed. The major release stays WIP until its last minor Release is completed; only then is it Verified, Validated, and tagged.
 
 Before a Release is completed, each step branch is merged into its parent in stack order, from `validation` up to the Release Branch, and the completion runs on the Release Branch (METHOD Design Choices D6, Release 0.1.0).
 
@@ -228,13 +237,15 @@ Intent documents are created by a Council Operator (or a Council Agent acting at
 
 Intent documents are added to `020_intent/` in the `agent/<release-tag>/intent` branch.
 
-There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. A minor Release of a decomposed major release MAY instead incorporate the major release's Accepted Intent document for a Project, creating its own only where its narrower scope makes different intent necessary; the same applies to Design Choices documents.
+There MUST be one Intent document per Project per Release before work on that Project's goals for the Release begins. Every Release, major or minor, MUST have its own document for each Project and each step it runs; a Release MUST NOT use another Release's document in place of its own. A document MAY refer to an Accepted document of an earlier or enclosing Release (e.g. a minor Release's Intent referring to its major release's) for whatever does not change, and MAY consist of little more than that reference, but it MUST record that the reference was evaluated and why it still holds.
 
 The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
-DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
+DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by the completion, in the same commit that sets the Release to RELEASED, and counts from the same approval.
 
 When a Council Operator decides that scope added to a Release is new work to be integrated with existing Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing step document of that Release from WIP to REVIEW: all existing Release work is no longer approved. No special process is needed to integrate the new work: reviews are conducted again as the most-upstream scope passes into each step, integrating with (and updating) everything that came before. Downstream work does not advance until every step document upstream of it is WIP again. The Release returns to WIP the usual way.
+
+When changes to a step's work are requested on the Release Branch's PR, after the completion has run, Enoch sets that step's documents and those of every step after it from WIP to REVIEW, once the completion commit has been reverted (`completing-a-release` skill, "Refusal or Requested Changes"). Those steps then run again, and their documents return to WIP the usual way.
 
 With regard to annotation, WIP and COMPLETED step documents are treated as ACTIVE (`council-annotation`). In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
@@ -434,6 +445,42 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   and are recorded in the Requirements document; and the Implementation document's "Requirements
   Coverage" maps requirements to tests. (Q13, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
   2026-12-15 16:25)
+- Adopted P57 in `council/projects/council-automation.md`. "Intent" (line 231) now says every
+  Release, major or minor, MUST have its own document for each Project and each step it runs, and
+  MUST NOT use another Release's in its place. A document MAY refer to an Accepted document of an
+  earlier or enclosing Release for what does not change, and MAY be little more than that
+  reference, but MUST record that the reference was evaluated and why it still holds. This
+  replaces the rule that a minor Release MAY incorporate its major release's Intent and Design
+  Choices documents. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 01:11)
+- Adopted PARK P8 in `council/projects/parking-lot.md`. "Release" now says every minor Release's
+  `rc` stacks on its major release's `plans` branch, created from it once the previous minor
+  Release is completed, so it holds every earlier minor Release; a completed minor Release's
+  Release Branch merges back into `plans`, not into `main`; and the major release's
+  `verification` stacks on `plans` after its last minor Release. This replaces stacking each minor
+  Release's `rc` on the previous one's and `verification` on the last one's. The Release Branch
+  sentence above the stack list now names the major release's `plans` as a minor Release's base.
+  (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 14:41)
+- Adopted PARK P10 in `council/projects/parking-lot.md`, as a Process Fix. "Release" now says
+  Enoch creates the `rc` and `intent` branches when a Council Operator finalizes the Release and
+  copies its plan to `010_releases/`: Enoch sets the Release to `WIP`, creates the Release Branch
+  from its base (`main`, or a minor Release's major `plans` branch), commits the plan and working
+  copy there, opens its PR into that base, and creates `intent` from it. This replaces "created by
+  a Council Operator"; no other line said an Operator creates those branches. (@dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-17 09:03)
+- Adopted AUTO P74 in `council/projects/council-automation.md`, as a Process Fix. "Release" now says
+  the completion sets `RELEASED` on the Release Branch before its PR is approved, and that the
+  approval is what makes it count. "Intent" says the same of `COMPLETED` on step documents, which
+  the same commit sets. (AUTO P74, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Adopted AUTO P77. "Tasks" now says open Tasks are kept in a database reached through
+  `council-task`, and completed Tasks are committed as records, from Release 0.4.0. (AUTO P77,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Applied the Operator's answer to AUTO Q22. The new "Numbered Items" says D, T, R, and LC numbers
+  are per Release, and a reference to another Release's item names that Release. (AUTO Q22, @dylrei
+  :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Agreed by the Operator in session. "Intent" now says Enoch also sets step documents from `WIP` to
+  `REVIEW` when changes to a step's work are requested on the Release Branch's PR: that step's
+  documents and those of every later step. (AUTO P74, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-18 19:48)
 
 ## Future
 

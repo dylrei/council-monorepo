@@ -1,0 +1,45 @@
+#!/bin/bash
+# The devcontainer's entrypoint (AUTO R7, R8, R12). It starts as root, applies the firewall, checks
+# that it works, clones the repository on first start, and only then drops to `council` for the container's lifetime. Any failure exits
+# non-zero, naming what failed, and the container stops.
+set -euo pipefail
+
+# Root runs only root-owned commands, from a directory `council` cannot write: the image's PATH
+# starts with council's ~/.local/bin, and the working directory is the clone.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+cd /
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "entrypoint: must start as root to apply the firewall" >&2
+  exit 1
+fi
+
+/usr/local/sbin/init-firewall.sh /etc/council/allowlist.txt
+
+reachable() { curl --silent --output /dev/null --max-time 10 "$1"; }
+if ! reachable https://api.github.com; then
+  echo "entrypoint: firewall check failed: api.github.com is not reachable" >&2
+  exit 1
+fi
+if reachable https://example.com; then
+  echo "entrypoint: firewall check failed: example.com is reachable" >&2
+  exit 1
+fi
+echo "entrypoint: firewall checks passed"
+
+# On first start, clone the repository into the clone volume as `council`, through the App's
+# credential helper (R12); on later starts, reuse it.
+clone=/workspace/council-monorepo
+chown council:council "$clone" /home/council/.claude
+if [ -d "$clone/.git" ]; then
+  echo "entrypoint: reusing the clone in $clone"
+else
+  : "${COUNCIL_REPO_URL:?entrypoint: COUNCIL_REPO_URL is not set}"
+  echo "entrypoint: cloning $COUNCIL_REPO_URL into $clone"
+  if ! runuser -u council -- git clone --quiet "$COUNCIL_REPO_URL" "$clone"; then
+    echo "entrypoint: clone of $COUNCIL_REPO_URL failed" >&2
+    exit 1
+  fi
+fi
+
+exec setpriv --reuid=council --regid=council --init-groups sleep infinity

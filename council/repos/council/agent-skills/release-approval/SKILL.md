@@ -1,84 +1,73 @@
 ---
 name: release-approval
 status: REVIEW
-description: Use when an Operator asks for a Release to be approved and completed through Slack, to obtain an approver's approval and exact Confirmation before running the completion.
+description: Use when a Release's completion commit is pushed and needs approval, to ask for it on the Release Branch's PR and to check that an approver approved that exact commit before anything is tagged or merged.
 ---
 
 # Release Approval Skill
-A Council Agent follows this procedure to obtain an approver's approval, through Slack, to
-complete a Release, and then completes it or records why not. It uses the commands in
-`python -m council_monorepo.interaction` (`post`, `await`, `record`) and
-`make complete-release TAG=<release-tag>`.
+Enoch follows this procedure at step 8 of `completing-a-release`. One codeowner approval of the
+Release Branch's PR (the `rc` PR), on the completion commit, authorizes both the release tag and
+the merge (`council/projects/council-automation.md`, "Completing a Release"). No Slack approval or
+typed Confirmation is needed, and the GitHub review is the record of the approval.
 
 ## Preconditions
-All of these MUST hold. If any does not, the agent MUST stop and tell the Operator.
- - An Operator asked for this Release's approval in this session.
- - The current branch is `agent/<release-tag>/rc`, the working tree is clean, and the Release
-   working copy (`council/artifacts/010_releases/release-<release-tag-with-underscores>.md`) has
-   `status: TESTING`.
- - `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are set in the environment.
-
-## Commands
-Every command prints one JSON object. Exit statuses: 0 success; 1 error; 3 `await` timed out;
-4 `await --expect` received a different reply. On exit status 1 the agent MUST stop and tell the
-Operator. Every `post` MUST pass `--agent "<agent-identifier>"`, including replies in the 
-request thread, and the agent MUST NOT start an `await` until the `post` before it has succeeded.
+All of these MUST hold. If any does not, Enoch MUST stop and tell the Operator.
+ - The head of `agent/<release-tag>/rc` on origin is the completion commit, and `make check` and
+   `make test` passed on it.
+ - The Release Branch has an open PR into its parent.
+ - The tag `<release-tag>` is not on origin.
 
 ## Procedure
-1. **Set the deadline.** The wait is set now: 60 minutes unless the Operator gives another.
-   Every `await` below MUST pass the time left until this deadline as `--timeout`.
-2. **Post the request.** `post --agent "<agent-identifier>" --text "<request>"`. The request
-   names the Release, summarizes its Completion Criteria and status, and asks the approver to
-   approve or refuse. Keep the returned `ts` as the request thread.
-3. **Await the reply.** `await --thread <ts> --from <approver-handle> --timeout <seconds left>`.
-   On exit status 3, go to step 9 with outcome `no-reply`.
-4. **Classify the reply** as approval, refusal, request for changes, or unclear. The agent MUST
-   judge the reply's meaning, not its keywords. A reply that is not clearly one of the first
-   three is unclear, and MUST NOT count as an approval.
-   - Unclear: `post --thread <ts>` asking the approver to approve, refuse, or say what should
-     change; then return to step 3.
-   - Refusal: go to step 9 with outcome `refusal`, passing the reply's `ts` as `--reply`.
-   - Request for changes: go to step 9 with outcome `changes`, passing the reply's `ts` as
-     `--reply`.
-   - Approval: keep the reply's `ts` and go to step 5.
-5. **Restate and ask for the Confirmation.** `post --thread <ts>` saying exactly what completion
-   will do: set the Release working copy to RELEASED, set the Release's step documents to
-   COMPLETED, write the working copy back to the plan in `council/releases/`, and make one
-   commit and the annotated tag `<release-tag>`, all locally; the Operator pushes. Ask the
-   approver to reply `confirm <release-tag>` exactly to proceed.
-6. **Await the Confirmation.** `await --thread <ts> --from <approver-handle> --expect
-   "confirm <release-tag>" --timeout <seconds left>`.
-   - Exit status 0: the Confirmation is accepted; keep its `ts` and go to step 7.
-   - Exit status 4: the agent MUST NOT act on it. Classify the reply as in step 4: refusal or
-     request for changes goes to step 9; anything else gets a `post --thread <ts>` repeating the
-     exact phrase required, then repeat step 6.
-   - Exit status 3: go to step 9 with outcome `no-reply`.
-7. **Record the approval.** `record --release <release-tag> --thread <ts> --outcome approval
-   --summary "<summary>" --reply <approval ts> --confirmation <confirmation ts>`, then commit
-   only the Release working copy locally with the message
-   `Record approval of Release <release-tag>`. The agent MUST NOT push.
-8. **Complete the Release.** `make complete-release TAG=<release-tag>`. On success, `post
-   --thread <ts>` that the Release is completed and tagged locally, and tell the Operator that
-   the branch and the tag `<release-tag>` are ready to push. On failure, post that completion
-   failed, report the error to the Operator, and stop.
-9. **Record and stop.** `record --release <release-tag> --thread <ts> --outcome
-   <refusal|changes|no-reply> --summary "<summary>" [--reply <ts>]`, post a short closing reply
-   in the thread (except after `no-reply`, where a closing post is optional), tell the Operator
-   the outcome, and stop. Nothing is completed, tagged, or committed beyond the record.
+1. **Say what approval authorizes.** Enoch comments on the `rc` PR, signed with the Combined
+   Identifier (`council-identity`). The comment names the completion commit by its full hash, and
+   says that approving the PR authorizes tagging that commit `<release-tag>` and merging the
+   Release Branch into its parent, which it names. In the UAT form, it says instead that no tag is
+   made. If this commit already has such a comment, Enoch does not add another.
+2. **Wait for the review.** Enoch tells the Operator that the PR is ready, and the Operator tells
+   Enoch once it is reviewed. Enoch MUST NOT watch the PR in its session (`commit-and-push`,
+   "Watching for Approval").
+3. **Read the review.** Enoch reads the PR's head (`scripts/agent-gh pr view <number> --json
+   state,headRefOid`) and its reviews (`scripts/agent-gh api --paginate
+   repos/<owner>/<repo>/pulls/<number>/reviews`), and takes each approver's latest review.
+   - An approval: go to step 4.
+   - A refusal or a request for changes: the outcome is "refused" or "changes requested". Enoch
+     judges what the review means, and asks the Operator when it is unclear which of the two it is.
+   - Anything else (e.g. only a comment, or a dismissed review) is not an approval. Enoch tells the
+     Operator and returns to step 2.
+4. **Check the approval.** All of these MUST hold:
+   - CI passed on the PR's head commit (`scripts/agent-gh pr checks <number>`). If it is still
+     running, Enoch waits for it.
+   - The PR's head commit is the completion commit.
+   - The approver's latest review is the approval, its `commit_id` is that head commit, and it was
+     submitted after the comment from step 1. Enoch MUST read each review's `commit_id`, and MUST
+     NOT rely on `reviewDecision` alone, because GitHub can keep an approval after a later push.
+   - The reviewer is an approver ("Approvers" below).
+
+   If all hold, the outcome is "approved", for that commit only. If any does not, Enoch tells the
+   Operator which one and stops: nothing is tagged on origin or merged.
+
+## Approvers
+Only an Operator listed as an approver counts (today, `approvers` in `council/slack.yaml`), matched
+by GitHub login: the Operator Handle without its `@`. An approval by anyone else, or by an App,
+does not count.
 
 ## Rules
- - The agent MUST NOT run `make complete-release` unless an approval it classified is followed
-   by a Confirmation that `await --expect` accepted from an approver.
- - The agent MUST NOT supply the text of Slack messages to `record`; `record` fetches them by
-   `ts`.
- - Only `--from` handles listed as approvers in `council/slack.yaml` may give the approval or the
-   Confirmation. The agent MUST NOT treat a reply from anyone else as either.
- - The agent MUST NOT push the branch or the tag.
+ - Enoch MUST NOT push the tag or merge the Release Branch unless the outcome is "approved".
+ - An approval covers one commit. If the head of the Release Branch changes, Enoch starts again at
+   step 1.
+ - A statement in a session, a PR comment, or a Slack message is not an approval.
+ - Slack is used only for one-way notifications (e.g. that the PR is ready for review). A failed
+   post MUST NOT stop work.
 
 ## Open Questions
 
 ## Proposals
 
 ## Discussion
+- Adopted AUTO P74 in `council/projects/council-automation.md`, as a Process Fix. The skill now asks
+  for approval in a comment on the `rc` PR and checks CI, the approver, and that the approval is on
+  the exact head commit, in place of the Slack request, the typed Confirmation, and `record`. It
+  stays a separate skill, which `completing-a-release` step 8 follows. (AUTO P74, @dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
 
 ## Future

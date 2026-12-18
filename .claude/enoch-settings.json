@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(scripts/agent-gh pr merge:*)",
+      "Bash(make remove INDEX=99)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "scripts/usage-cache"
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "make remove INDEX=99"
+    ]
+  }
+}

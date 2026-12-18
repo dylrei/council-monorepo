@@ -70,15 +70,15 @@ tolerated during 1.0.0, and where the two disagree, AUTO applies.
      Changes"
    - Work on the first feature stops while the second feature catches up
    - Once both features have reached and completed Implementation, the first minor Release passes 
-     Validation and is completed (Slack approval, `make complete-release`, logged tag command, 
-     merge to `agent/uat/1.0.0/main`)
+     Validation and is completed (`make complete-release`, approval of its `rc` PR, logged tag 
+     command, merge to `agent/uat/1.0.0/main`)
    - The minor Release for the third feature runs through Validation and is completed the same 
      way
    - We create an RC for the major release and proceed through Verification and Validation
    - Validation passes
-   - Operator final approval is obtained via Slack
    - `make complete-release` archives the step documents and logs the command that would tag 
      the major release
+   - Operator final approval is obtained by approving the major release's `rc` PR
    - Cleanup work is performed (tearing down the staging environment, deleting the trivial 
      release's branches and `agent/uat/1.0.0/main`) and the release is finalized
    - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which 
@@ -88,8 +88,8 @@ tolerated during 1.0.0, and where the two disagree, AUTO applies.
 
 Tagging depends on the UAT, not the other way round. Once the Completion Criteria are met, the UAT 
 results are recorded in 1.0.0's Validation document, and Enoch completes 1.0.0 with "Completing a 
-Release" (Slack approval, `make complete-release`, the `1.0.0` tag, and PR #10 merged into `main` 
-once a codeowner approves).
+Release" (`make complete-release`, then, once a codeowner approves PR #10, the `1.0.0` tag and PR 
+#10 merged into `main`).
 
 ## "Dogbowl" Sequencing Assumptions
 Where possible, sequence work so that the features that accelerate development are built first, 
@@ -120,10 +120,35 @@ Release runs its own Validation under it, so it and Devcontainer come early.
 
 
 ## Intent
+Accepted: `020_intent/1_0_0-AUTO.md` (PR #11). An Operator takes a Release from an approved plan to 
+completion while agents do each step's work, driven by Tasks and orchestrated by Enoch; the 
+Operator answers questions, decides proposals, and approves steps in GitHub and Slack. All 15 AUTO 
+features are in scope. Out of scope: PR comments not on a question or proposal, notification 
+channels other than Slack, and devcontainer uses beyond `INDEX=0`. The minor Releases share this 
+one Intent. Guardrails: only mapped Operators' PR comments are acted on; Enoch merges only 
+approved PRs and never pushes to `main`; a UAT never tags or touches `main`; no agent starts above 
+95% of plan usage without permission; a Task grants no role; agents stop and report gaps.
 
 ## Design Choices
+Accepted: `030_design_choices/1_0_0-AUTO.md` (D1-D33, PR #12), one document for all of 1.0.0, 
+used as is by each minor Release. Key choices: Python in this repository; the Listener in its own 
+container and Dispatch in a devcontainer, sharing a durable file queue of Events; the GitHub 
+adapter polls the API and filters to mapped Operators; Dispatch routes Events by one fixed table 
+that also picks each session's branch, runs each session in its own worktree, and records it; a 
+periodic tick starts one Enoch session, only when there is possibly work; approvals reach agents 
+as Listener Events, replacing the in-session PR watch (D9); every Dispatch session goes through 
+the Usage Check (D10); devcontainers have their own clone, credentials, and an in-container 
+firewall, and headless sessions skip permission prompts; UAT mode comes from the branch name. 
+These led to AUTO P48-P51.
 
 ## Plans
+Accepted: `040_plans/1_0_0-AUTO.md` (T1-T29, PR #13). 1.0.0 is built as five minor Releases, in 
+order: 0.2.0 (templates, archiving, logged tags, and `completing-a-release`, then completing 0.1.0 
+from a worktree of `agent/0.1.0/rc`, AUTO P52); 0.3.0 (Devcontainer, Usage Check, UAT 
+procedures); 0.4.0 (Tasks and Enoch's skills); 0.5.0 (Listener and Dispatch); 0.6.0 (GitHub 
+interaction and Approving a Step). 0.2.0's `rc` stacks on `agent/1.0.0/plans`. Main risks: 
+whether headless sessions refresh the usage cache, the firewall under Docker on macOS, the first 
+real use of `WORKTREE`, and the size of Tranche D.
 
 ## Requirements
 
@@ -279,5 +304,29 @@ its features directly.
   would-be tag command right after the Slack approval, and cleanup no longer lists archiving. This
   corrects Q26, which said archiving follows tagging; the logged tag still comes before branches
   are deleted. (P11, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-15 18:44)
+- Adopted. Created `council/releases/release-0_2_0.md` (`DRAFT`) for Tranche A of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P12, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_3_0.md` (`DRAFT`) for Tranche B of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P13, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_4_0.md` (`DRAFT`) for Tranche C of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P14, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_5_0.md` (`DRAFT`) for Tranche D of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P15, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. Created `council/releases/release-0_6_0.md` (`DRAFT`) for Tranche E of 
+  1.0.0's Plans, with its Goals, Included Work, and Completion Criteria. (P16, @dylrei :: Enoch 
+  0.1.0 / Claude Opus 5.5 2026-12-16 00:32)
+- Adopted. In Plans for AUTO in 1.0.0, "Risks" now says completing 0.1.0 from a worktree (`T4`)
+  commits and tags a real Release Branch with no test-repository run first, as a one-time Dogbowl
+  exception (Release 0.2.0, "Validation"), and that `make complete-release` changes nothing if a
+  precondition fails; Tranche A's "Done when" no longer includes UAT-form tag logging, which
+  Tranche B's now has the UAT procedures check. (P17, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-16 00:49)
+- Decided by the Operator in session, with AUTO P74: final approval is given by approving a
+  Release's `rc` PR, not via Slack. "Completion Criteria" and the text after them now say so, for
+  the UAT's trivial releases and for 1.0.0 itself (PR #10). (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:53)
 
 ## Future

@@ -1,0 +1,23 @@
+# sshd's config for PyCharm over SSH, copied to /etc/council/sshd_config by the Dockerfile. Read
+# only by `sshd -i`, run as `council` by council-sshd over `docker exec`. There is no listening
+# port, so ListenAddress and Port do not apply.
+HostKey /home/council/.ssh/council_host_ed25519
+AuthorizedKeysFile /etc/council/authorized_keys
+AllowUsers council
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+PermitRootLogin no
+# Docker Desktop may show the bind-mounted key with an owner sshd's checks would refuse.
+StrictModes no
+# PyCharm reaches its backend through local forwarding, and uploads the backend through SFTP.
+AllowTcpForwarding local
+AllowStreamLocalForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+Subsystem sftp internal-sftp
+PidFile none
+LogLevel INFO

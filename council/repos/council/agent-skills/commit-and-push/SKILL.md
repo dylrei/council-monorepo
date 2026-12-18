@@ -55,7 +55,15 @@ it. In a step that has no Author Role (e.g. Verification), the agent that opened
 PR watches it instead. After opening an acceptance PR, or pushing to one, that agent MUST watch the PR in the 
 background until a codeowner approves it, a codeowner requests changes, or the PR is closed or 
 merged. The watch polls the PR about every five minutes and mints a token for each poll, e.g. 
-`scripts/agent-gh pr view <number> --json state,reviewDecision,latestReviews`.
+`scripts/agent-gh pr view <number> --json state,headRefOid,latestReviews,reviewDecision`.
+
+An approval counts only when it was given on the PR's current head commit: the agent checks each 
+reviewer's latest approving review's commit against `headRefOid`, not `reviewDecision` alone, 
+because GitHub keeps an approval after later pushes. `gh pr view` leaves the commit of each review 
+in `latestReviews` empty, so the agent reads it as `commit_id` from the reviews API, e.g. 
+`scripts/agent-gh api repos/<owner>/<repo>/pulls/<number>/reviews`. If the only approval is on an 
+older commit, the agent keeps watching and tells the Operator the PR needs approval on its current 
+head.
 
 When the watch ends, the agent MUST tell the Operator what happened and act on it as 
 `METHODOLOGY.md` requires (e.g. setting `WIP` when a document is Accepted). At the start of a 
@@ -153,5 +161,13 @@ merge pull requests a codeowner has approved (`council/ROLES.md`, "Enoch Roles")
   remote and branch (`git push origin <branch>`) and never to use `git push -u` or
   `--set-upstream`, since writing upstream tracking writes `.git/config`, which the agent sandbox
   blocks. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:26)
+- Adopted PARK P4 in `council/projects/parking-lot.md`. "Watching for Approval" now counts an
+  approval only when it was given on the PR's current head, checking each approving review's
+  commit against `headRefOid` rather than `reviewDecision` alone, since GitHub keeps an approval
+  after later pushes. P4 named the review's `commit` in `latestReviews`, but `gh pr view` returns
+  it empty (checked on PRs #13 and #19), so the commit is read as `commit_id` from the reviews
+  API. An approval only on an older commit keeps the watch going,
+  and the agent tells the Operator the PR needs approval on its current head. (@dylrei ::
+  Jefferson 0.1.0 / Claude Opus 5.5 2026-12-16 15:02)
 
 ## Future

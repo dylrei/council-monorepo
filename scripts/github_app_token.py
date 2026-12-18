@@ -5,8 +5,9 @@ Usage:
     github_app_token.py get        git credential helper protocol (store/erase are ignored)
 
 Reads COUNCIL_GITHUB_APP_ID, COUNCIL_GITHUB_APP_INSTALLATION_ID, and
-COUNCIL_GITHUB_APP_KEY (path to the App's private key). Caches the token next to the key
-until five minutes before it expires.
+COUNCIL_GITHUB_APP_KEY (path to the App's private key). Caches the token until five minutes
+before it expires, at COUNCIL_GITHUB_APP_TOKEN_CACHE when it is set (e.g. in a devcontainer, where
+the key is mounted read-only), and otherwise next to the key.
 """
 
 from __future__ import annotations
@@ -47,7 +48,10 @@ def _cached(cache: Path) -> str | None:
 def token() -> str:
     """Return a cached installation token, minting a new one when needed."""
     app_id, installation_id, key_path = _settings()
-    cache = key_path.parent / "token.json"
+    cache = Path(
+        os.environ.get("COUNCIL_GITHUB_APP_TOKEN_CACHE")
+        or key_path.parent / "token.json"
+    )
     if found := _cached(cache):
         return found
     now = int(time.time())

@@ -59,6 +59,30 @@ Release's Completion Criteria.
  - Otherwise, or if the Operator does not waive it, the agent adds scenarios for the added
    features and walks the Operator through the test again, as above.
 
+## UAT Isolation
+A UAT is designed to be thrown away (AUTO "UAT Isolation", `council/projects/
+council-automation.md`). When a Release's features need a trivial Release to test, the agent
+describes the trivial Project and Release in the Test Plan, and the Operator approves them before
+the UAT starts. Then:
+ - **Where it runs:** a UAT MUST run in the staging devcontainer (`INDEX=99`: `make start
+   INDEX=99`, and every session with `INDEX=99`), apart from devcontainer 0. 0.3.0's UAT is the
+   exception: it runs in devcontainer 0 and removes no devcontainer.
+ - **Setup:** before the Script's first step, the agent asks the Operator to start Enoch where the
+   UAT runs and has Enoch run `uat-setup`, which creates `agent/uat/<version>/main` and the trivial
+   Release and Project.
+ - **PR titles:** every PR the UAT opens MUST have a title starting with `UAT:`.
+ - **The trivial Release's Validation:** a one-step script in which the Operator confirms the
+   trivial feature is present.
+ - **Reaching the release tooling:** the trivial Release MUST reach `make-release` and
+   `make complete-release` on UAT-form branches (`agent/uat/<release-tag>/<name>`), which log the
+   `git tag` command they would have run instead of tagging. The agent records each logged
+   `git tag` command in the Results.
+ - **Cleanup:** once the Results are recorded, the agent asks the Operator to start Enoch in a host
+   session (`make enoch LOCAL=1`) and has Enoch run `uat-cleanup`, which deletes the UAT's
+   `agent/uat/...` branches and, except in 0.3.0's UAT, removes the staging devcontainer.
+
+A UAT MUST NOT tag the repository or change `main`.
+
 ## Open Questions
 
 ## Proposals

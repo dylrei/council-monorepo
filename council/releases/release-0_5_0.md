@@ -13,12 +13,12 @@ description: >-
    and ticks
 2. Serve as a canary under AUTO's canary rules ("Development 'Canary' Context"), as a minor 
    Release of 1.0.0, using 1.0.0's Intent and Design Choices, except where AUTO P74 changes them 
-   (D11 and D16)
+   (D11 and D16) and P77 changes D15 (Dispatch looks for Tasks in the database)
 
 ## Included Work
 ### AUTO
  - "Listener and Dispatch" (`T18`, `T19`, `T21`, `T22`, `T24`), without `await` reading from the 
-   Listener (`T20`), which is dropped
+   Listener (`T20`), which is dropped. `T21` extends the minimal Dispatch built in 0.4.0
  - "Usage Check" with no terminal (`T23`, changed): above 95%, hold the queue until the window that 
    triggered the check has reset, and notify the Operator, instead of asking in Slack
 
@@ -60,5 +60,7 @@ Its `agent/0.5.0/rc` stacks on `agent/1.0.0/plans`.
 ## Discussion
 - Decided by the Operator in session, to match AUTO P74: `T23` holds the queue and notifies instead of
   asking in Slack, and `T20` and its Completion Criterion are dropped. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- Decided by the Operator in session: the part of `T21` that watches Tasks and starts agents moves to
+  Release 0.4.0. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:16)
 
 ## Future

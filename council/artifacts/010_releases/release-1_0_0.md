@@ -70,15 +70,15 @@ tolerated during 1.0.0, and where the two disagree, AUTO applies.
      Changes"
    - Work on the first feature stops while the second feature catches up
    - Once both features have reached and completed Implementation, the first minor Release passes 
-     Validation and is completed (Slack approval, `make complete-release`, logged tag command, 
-     merge to `agent/uat/1.0.0/main`)
+     Validation and is completed (`make complete-release`, approval of its `rc` PR, logged tag 
+     command, merge to `agent/uat/1.0.0/main`)
    - The minor Release for the third feature runs through Validation and is completed the same 
      way
    - We create an RC for the major release and proceed through Verification and Validation
    - Validation passes
-   - Operator final approval is obtained via Slack
    - `make complete-release` archives the step documents and logs the command that would tag 
      the major release
+   - Operator final approval is obtained by approving the major release's `rc` PR
    - Cleanup work is performed (tearing down the staging environment, deleting the trivial 
      release's branches and `agent/uat/1.0.0/main`) and the release is finalized
    - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which 
@@ -88,8 +88,8 @@ tolerated during 1.0.0, and where the two disagree, AUTO applies.
 
 Tagging depends on the UAT, not the other way round. Once the Completion Criteria are met, the UAT 
 results are recorded in 1.0.0's Validation document, and Enoch completes 1.0.0 with "Completing a 
-Release" (Slack approval, `make complete-release`, the `1.0.0` tag, and PR #10 merged into `main` 
-once a codeowner approves).
+Release" (`make complete-release`, then, once a codeowner approves PR #10, the `1.0.0` tag and PR 
+#10 merged into `main`).
 
 ## "Dogbowl" Sequencing Assumptions
 Where possible, sequence work so that the features that accelerate development are built first, 
@@ -325,5 +325,8 @@ its features directly.
   precondition fails; Tranche A's "Done when" no longer includes UAT-form tag logging, which
   Tranche B's now has the UAT procedures check. (P17, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
   2026-12-16 00:49)
+- Decided by the Operator in session, with AUTO P74: final approval is given by approving a
+  Release's `rc` PR, not via Slack. "Completion Criteria" and the text after them now say so, for
+  the UAT's trivial releases and for 1.0.0 itself (PR #10). (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:53)
 
 ## Future

@@ -22,6 +22,8 @@ description: >-
    next step's branch after the PR carrying the `WIP` commit is approved, and sets `WIP` back to 
    `REVIEW` when changes are requested
  - "Workflow Streamlining"
+ - "Completing a Release": `make complete-release` makes only the completion commit, and the release 
+   tag is created after the `rc` PR is approved
 
 From Tranche C of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
 Its `agent/0.4.0/rc` stacks on `agent/1.0.0/plans`.
@@ -36,6 +38,8 @@ where it departs from them, starting with replacing 1.0.0 AUTO D9 ("Workflow Str
    and Tasks after an approval
  - A step is closed with the Author setting `WIP`, writing the working-copy summary, and pushing 
    before the PR is approved; after the approval, Enoch creates the next step's branch
+ - `make complete-release` creates no tag, and 0.4.0's own tag is created after its `rc` PR is 
+   approved
 
 ## Intent
 
@@ -60,5 +64,7 @@ where it departs from them, starting with replacing 1.0.0 AUTO D9 ("Workflow Str
 ## Proposals
 
 ## Discussion
+- Decided by the Operator in session, with AUTO P74: "Included Work" adds the `make complete-release`
+  change, and "Completion Criteria" a check of it. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:53)
 
 ## Future

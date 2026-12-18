@@ -139,6 +139,10 @@ All documents described in this section will be available for Council Agent anno
 
 For all documents in this section, "Accepted" means committed and pushed to a PR that is approved by a codeowner.
 
+### Numbered Items
+
+Design Choices (`D`), tickets in Plans (`T`), Requirements (`R`), and live checks (`LC`) are numbered within each Release, so the same number can appear in more than one Release. A reference to another Release's item MUST name that Release, e.g. "0.3.0 AUTO R22".
+
 ### Step Boundaries
 
 Steps generally add step-specific artifacts to step-specific git branches. The creation, review, and revision of these materials is driven by CI events, such as GitHub Actions. `ROLES.md` MUST designate Agents and/or Operators to perform the Author, Review, and Approver roles for each step. An agent's role on a document is its role for that document's step, unless the document is owned (`ROLES.md`, "Owned Files"). The Approver is an Operator, whose codeowner approval of the step's PR Accepts its documents.
@@ -159,7 +163,7 @@ Primarily owned by Council Operators, and refined with the Council Agent that ho
 
 ### Tasks
 
-Tasks assign work to a Council Agent and record its progress. They live in `000_tasks/<author-name>/` and follow the rules in "Agent Tasking" in `council/projects/council-automation.md`.
+Tasks assign work to a Council Agent and record its progress. Open Tasks are kept in a database, not in git, and are reached only through the `council-task` command. Completed Tasks are committed to the repository as records, once each, in `000_tasks/<author-name>/`. Tasks follow the rules in "Agent Tasking" in `council/projects/council-automation.md`. Release 0.4.0 builds the database and `council-task`; until then, there are no Tasks.
 
 ### Release
 
@@ -191,7 +195,7 @@ Release documents contain several blank sections when created, which will hold s
 
 The `status` workflow for a Release is DRAFT -> REVIEW -> WIP -> TESTING -> RELEASED. 
 
-Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set by a Council Agent when a release is tagged.
+Operators manage status changes to/among DRAFT and REVIEW statuses. Agents manage status changes to/among WIP, TESTING and RELEASED. DRAFT and REVIEW statuses are set by Operator at their option. WIP status is set by Enoch when a Council Operator finalizes the Release, before the Intent step, TESTING status is set by a Council Agent after Verification step is completed, RELEASED status is set on the Release Branch by the completion (`make complete-release`), before the Release Branch's PR is approved. The approval is what makes it count: until a codeowner approves that PR on the completion commit, the Release is not completed, and nothing is tagged on `origin` or merged (`completing-a-release` skill).
 
 With regard to annotation, WIP and TESTING have the same meaning as REVIEW; RELEASED has the same meaning as ACTIVE. In the future, these statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
@@ -237,7 +241,7 @@ There MUST be one Intent document per Project per Release before work on that Pr
 
 The `status` workflow for Intent (and all following steps) is DRAFT -> REVIEW -> WIP -> COMPLETED. 
 
-DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by a Council Agent when a release is tagged.
+DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council Agent when the document is Accepted. COMPLETED is set by the completion, in the same commit that sets the Release to RELEASED, and counts from the same approval.
 
 When a Council Operator decides that scope added to a Release is new work to be integrated with existing Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing step document of that Release from WIP to REVIEW: all existing Release work is no longer approved. No special process is needed to integrate the new work: reviews are conducted again as the most-upstream scope passes into each step, integrating with (and updating) everything that came before. Downstream work does not advance until every step document upstream of it is WIP again. The Release returns to WIP the usual way.
 
@@ -461,6 +465,16 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
   copy there, opens its PR into that base, and creates `intent` from it. This replaces "created by
   a Council Operator"; no other line said an Operator creates those branches. (@dylrei ::
   Jefferson 0.1.0 / Claude Opus 5.5 2026-12-17 09:03)
+- Adopted AUTO P74 in `council/projects/council-automation.md`, as a Process Fix. "Release" now says
+  the completion sets `RELEASED` on the Release Branch before its PR is approved, and that the
+  approval is what makes it count. "Intent" says the same of `COMPLETED` on step documents, which
+  the same commit sets. (AUTO P74, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Adopted AUTO P77. "Tasks" now says open Tasks are kept in a database reached through
+  `council-task`, and completed Tasks are committed as records, from Release 0.4.0. (AUTO P77,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Applied the Operator's answer to AUTO Q22. The new "Numbered Items" says D, T, R, and LC numbers
+  are per Release, and a reference to another Release's item names that Release. (AUTO Q22, @dylrei
+  :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
 
 ## Future
 

@@ -69,8 +69,20 @@ either. See `council/ROLES.md` "Owned Files". Council Agents MUST NOT add, chang
 these keys, except that an agent MAY set `owner` to itself, and set `author` and `reviewers`, on a 
 file it creates at a Council Operator's request.
 
-A Task (`council/artifacts/000_tasks/`) MUST also include `branch`, the branch where its work is 
-done, in the form `agent/<release-tag>/<step>` (e.g. `agent/0.2.0/implementation`).
+A Task SHOULD include `owner`, `author`, and `reviewers`, and MUST include `branch`, the branch 
+where its work is done, in the form `agent/<release-tag>/<step>` (e.g. 
+`agent/0.2.0/implementation`). A Task's `owner`, `author`, and `reviewers` pertain only to the Task 
+itself: a Task grants no other role or permission.
+
+### Tasks
+Release 0.4.0 builds the Task database and the `council-task` command. Until then, neither exists 
+and there are no Tasks; the Task rules in this document apply from that Release on 
+(`council/projects/council-automation.md`, "Agent Tasking").
+ - Open Tasks are kept in the database, not in git. Council Agents and Operators MUST create, read, 
+   and change them only through `council-task`.
+ - Completed Tasks are committed to the repository as records, once each. `council-task export` 
+   writes them to `council/artifacts/000_tasks/<author-name>/<release-tag>-<agent-code>-T<serial>.md`, 
+   with their questions, answers, and status history.
 
 ### Status
 The frontmatter MUST include a `status` key. The allowed values depend on the document type:
@@ -80,7 +92,7 @@ The frontmatter MUST include a `status` key. The allowed values depend on the do
 | Released step documents | `council/releases/released/` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
 | Releases | `council/releases/` (except `released/`), `council/artifacts/010_releases/` | `DRAFT`, `REVIEW`, `WIP`, `TESTING`, `RELEASED`, `AGENT-IGNORE` |
 | Step documents | `council/artifacts/` folders `020_intent`, `030_design_choices`, `040_plans`, `050_requirements`, `060_implementation`, `090_verification`, `100_validation` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
-| Tasks | `council/artifacts/000_tasks/` | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
+| Tasks | The Task database while open; `council/artifacts/000_tasks/` once completed and exported | `DRAFT`, `REVIEW`, `WIP`, `COMPLETED`, `AGENT-IGNORE` |
 | All other Council files | Everywhere else | `DRAFT`, `REVIEW`, `ACTIVE`, `AGENT-IGNORE` |
 
 A human Author sets `DRAFT`, `REVIEW`, and `AGENT-IGNORE`, and `ACTIVE` for files outside the 
@@ -90,15 +102,16 @@ Methodology workflow. Council Agents MUST NOT set or change a status, except the
 Task statuses below. When a Council Agent creates a file 
 that requires a `status`, it MUST set `status: REVIEW`. It MUST NOT give a new file any other 
 status, and after creating the file it MUST NOT change the status except as `METHODOLOGY.md` 
-assigns or as the Task statuses below allow.
+assigns or as the Task statuses below allow. A Task file that `council-task export` writes keeps 
+the Task's status, `COMPLETED`.
 
-For Tasks (`council/artifacts/000_tasks/`), Council Agents MAY set these statuses, and no others:
+For Tasks, Council Agents MAY set these statuses, through `council-task`, and no others:
  - An agent that creates a Task as its `owner` MUST set `status: DRAFT`, instead of `REVIEW`.
  - The agent named in the Task's `author` MAY change `DRAFT` to `REVIEW` when it starts reviewing 
    the Task, `REVIEW` to `WIP` when it can proceed with the work, and `WIP` to `COMPLETED` when 
    the work is done and the Task has no Open Questions or Proposals.
  - Council Agents MUST NOT change a `COMPLETED` Task, including an agent that holds the Owner 
-   Role on it.
+   Role on it. Exporting it is not a change.
 
 A file's status has no effect on agent behavior other than the effects explicitly described in 
 Council files (currently, `AGENT-IGNORE` below and `council-annotation`).
@@ -244,5 +257,10 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   added upstream (`METHODOLOGY.md`). As Author, I also restored the sentence "A file's status has
   no effect on agent behavior..." as its own paragraph; adopting P2 had joined it to the last Task
   bullet. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 14:17)
+- Adopted AUTO P77 in `council/projects/council-automation.md`. The new "Tasks" section under
+  "Frontmatter" says open Tasks are kept in a database reached only through `council-task`, and
+  completed ones are exported and committed as records, all from Release 0.4.0. The Task frontmatter
+  text and "Status" match it. (AUTO P77, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18
+  19:29)
 
 ## Future

@@ -106,41 +106,12 @@ parts are listed under "Departures from 1.0.0's Intent".
   under "Departures from 1.0.0's Intent".
 
 ## Open Questions
-- **Q6** [USE-CASE] "Goals" has an agent started on its Task without the Operator opening a session, 
-  but some step work needs the Operator present (e.g. walking through a UAT Script, or settling an 
-  Intent). What should a session Dispatch starts do with such a Task? Recommended: it does what it 
-  can alone, records its questions, and leaves the Task waiting for the Operator, who continues it 
-  at a terminal with `make <agent> TASK=<id>`. Waiting for the Operator counts as moving the Task 
-  forward, so the Task is not held as failed. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q7** [DOWNSTREAM] In 0.4.0 nothing tells the Operator that a Task is held after a failed session, 
-  or that Dispatch is waiting on usage: the Release only has Dispatch show the usage reason in its 
-  output. Should `council-task` also show held Tasks, and why Dispatch is not starting anything, so 
-  the Operator has one place to look? Recommended: yes. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q8** [UNEXPECTED] The guardrail on failing Tasks does not cover Tasks that keep succeeding: two 
-  agents can answer each other's questions, or create Tasks for each other, until usage reaches 
-  95%, with nobody watching. Should there be a limit? Recommended: yes, Dispatch holds a Task, and 
-  any Tasks that come from it, after a set number of sessions without the Operator. Design Choices 
-  pick the number and how it is counted. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q9** [CLARIFY] "The Operator can stop Dispatch at any time": does stopping it also end the session 
-  it is running, or only prevent new ones? Recommended: the Operator can do either. An ordinary stop 
-  lets the running session finish, and a second, explicit way ends it at once, leaving its Task 
-  held. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q10** [CLARIFY] "One session runs at a time": does a session the Operator opens at a terminal 
-  count? If it does, Dispatch does nothing while a terminal is open; if it does not, two agents can 
-  work at once, which "Out of scope" excludes. Recommended: the limit covers only sessions Dispatch 
-  starts, and a terminal session may run beside one, in separate working trees (1.0.0 AUTO D22). 
-  "Out of scope" would then say so. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q11** [DOWNSTREAM] 0.4.0 closes its steps the new way "from Verification on", but the text does 
-  not say who creates the Verification branch, which falls between the two ways: today a 
-  Verification reviewer does, and under the new way Enoch does. Recommended: Enoch creates it, as 
-  its first act under the new way, once Implementation is Accepted and its documents are `WIP`. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
-- **Q12** [UPSTREAM] Agent sessions wait for the repaired allowlist "until it is shown" that other 
-  hosts stay blocked. Who decides that it has been shown, given that the repair is used to build the 
-  rest of 0.4.0, before Implementation is approved? Recommended: the Operator does, after a live 
-  check in a rebuilt devcontainer with no agent session running. Until then, sessions keep using the 
-  current firewall. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
 
 ## Proposals
+- **P1** Write the answers to Q6-Q12 into the Intent's text, for Hamilton as Author: Q7 and Q10 in 
+  "Scope and Priorities" (with Q10 in "Out of scope"), Q11 in "When the new way of closing a step 
+  starts", Q6, Q8, Q9, and Q12 in "Hazards and Guardrails", and Q10 also where "Hazards and 
+  Guardrails" and "Tradeoffs and Options Considered" say one session runs at a time. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
 
 ## Discussion
 - Resolved by the Operator in session: the document states the intent for 0.4.0, including its 
@@ -162,5 +133,33 @@ parts are listed under "Departures from 1.0.0's Intent".
 - Rosalind's review (Q6-Q12) was done from the overlay in its `PROFILE.md`, without reading the 
   `grilling` skill itself, since the clone's submodules are not initialized (AUTO P69). 
   (@dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:12)
+- Resolved by the Operator in session, as recommended: a session Dispatch starts on a Task that
+  needs the Operator present does what it can alone, records its questions, and leaves the Task
+  waiting for the Operator, who continues it at a terminal with `make <agent> TASK=<id>`. Waiting
+  for the Operator counts as moving the Task forward. Writing it into the text is P1. (Q6, @dylrei
+  :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
+- Resolved by the Operator in session, as recommended: `council-task` also shows held Tasks, and
+  why Dispatch is not starting anything. Writing it into the text is P1. (Q7, @dylrei :: Rosalind
+  0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
+- Resolved by the Operator in session, as recommended: Dispatch holds a Task, and any Tasks that
+  come from it, after a set number of sessions without the Operator. Design Choices pick the
+  number and how it is counted. Writing it into the text is P1. (Q8, @dylrei :: Rosalind 0.1.0 /
+  Claude Opus 5.5 2026-12-18 22:17)
+- Resolved by the Operator in session, as recommended: an ordinary stop of Dispatch lets the
+  running session finish, and a second, explicit way ends it at once, leaving its Task held.
+  Writing it into the text is P1. (Q9, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18
+  22:17)
+- Resolved by the Operator in session, as recommended: the limit of one session at a time covers
+  only sessions Dispatch starts. A terminal session may run beside one, in separate working trees
+  (1.0.0 AUTO D22). Writing it into the text is P1. (Q10, @dylrei :: Rosalind 0.1.0 / Claude Opus
+  5.5 2026-12-18 22:17)
+- Resolved by the Operator in session, as recommended: Enoch creates the Verification branch, as
+  its first act under the new way, once Implementation is Accepted and its documents are `WIP`.
+  Writing it into the text is P1. (Q11, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18
+  22:17)
+- Resolved by the Operator in session, as recommended: the Operator decides that the repaired
+  allowlist has been shown to work, after a live check in a rebuilt devcontainer with no agent
+  session running. Until then, sessions keep using the current firewall. Writing it into the text
+  is P1. (Q12, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
 
 ## Future

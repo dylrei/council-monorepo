@@ -638,6 +638,15 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P83** Carry the answers to Q6-Q11 of 0.4.0's Intent into this document. "Listener and
+  Dispatch": the one-session limit covers only sessions Dispatch starts; a session that needs the
+  Operator present leaves its Task waiting for the Operator, which counts as moving it forward;
+  Dispatch holds a Task, and any Tasks that come from it, after a set number of sessions without
+  the Operator; and stopping Dispatch lets the running session finish, with a second, explicit way
+  to end it at once. "Agent Tasking": `council-task` also shows held Tasks and why Dispatch is not
+  starting anything, and the line that one agent session runs at a time matches the limit above.
+  "High-Level Sequence": in 0.4.0, Enoch creates the Verification branch. (Rosalind 0.1.0 / Claude
+  Opus 5.5 2026-12-18 22:17)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

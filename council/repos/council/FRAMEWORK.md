@@ -98,9 +98,9 @@ The frontmatter MUST include a `status` key. The allowed values depend on the do
 A human Author sets `DRAFT`, `REVIEW`, and `AGENT-IGNORE`, and `ACTIVE` for files outside the 
 Methodology workflow. Council Agents MUST NOT set or change a status, except the statuses 
 `METHODOLOGY.md` assigns to them: `WIP`, `TESTING`, and `RELEASED` for Releases, and `WIP`, 
-`COMPLETED`, and (for Enoch, when new work is added upstream) `REVIEW` for step documents, and the 
-Task statuses below. When a Council Agent creates a file 
-that requires a `status`, it MUST set `status: REVIEW`. It MUST NOT give a new file any other 
+`COMPLETED`, and (for Enoch, when new work is added upstream, or when changes to a step's work are 
+requested on the Release Branch's PR) `REVIEW` for step documents, and the Task statuses below. 
+When a Council Agent creates a file that requires a `status`, it MUST set `status: REVIEW`. It MUST NOT give a new file any other 
 status, and after creating the file it MUST NOT change the status except as `METHODOLOGY.md` 
 assigns or as the Task statuses below allow. A Task file that `council-task export` writes keeps 
 the Task's status, `COMPLETED`.
@@ -262,5 +262,8 @@ Linting and formatting use ruff, and unit tests use pytest, both run through uv.
   completed ones are exported and committed as records, all from Release 0.4.0. The Task frontmatter
   text and "Status" match it. (AUTO P77, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18
   19:29)
+- Agreed by the Operator in session. "Status" now also lets Enoch set step documents to `REVIEW`
+  when changes to a step's work are requested on the Release Branch's PR, as `METHODOLOGY.md`
+  "Intent" says. (AUTO P74, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:48)
 
 ## Future

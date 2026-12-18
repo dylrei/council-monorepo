@@ -245,6 +245,8 @@ DRAFT and REVIEW statuses are set by Operator and WIP status is set by a Council
 
 When a Council Operator decides that scope added to a Release is new work to be integrated with existing Release-related work, the Operator (or Enoch, at the Operator's request) sets the Release document to a status other than WIP or TESTING (e.g. REVIEW). Enoch then sets every existing step document of that Release from WIP to REVIEW: all existing Release work is no longer approved. No special process is needed to integrate the new work: reviews are conducted again as the most-upstream scope passes into each step, integrating with (and updating) everything that came before. Downstream work does not advance until every step document upstream of it is WIP again. The Release returns to WIP the usual way.
 
+When changes to a step's work are requested on the Release Branch's PR, after the completion has run, Enoch sets that step's documents and those of every step after it from WIP to REVIEW, once the completion commit has been reverted (`completing-a-release` skill, "Refusal or Requested Changes"). Those steps then run again, and their documents return to WIP the usual way.
+
 With regard to annotation, WIP and COMPLETED step documents are treated as ACTIVE (`council-annotation`). In the future, statuses might gain additional meaning, but for now, regard them primarily as labels. 
 
 ### Design Choices
@@ -475,6 +477,10 @@ Validations are added to `100_validation/` in the `agent/<release-tag>/validatio
 - Applied the Operator's answer to AUTO Q22. The new "Numbered Items" says D, T, R, and LC numbers
   are per Release, and a reference to another Release's item names that Release. (AUTO Q22, @dylrei
   :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Agreed by the Operator in session. "Intent" now says Enoch also sets step documents from `WIP` to
+  `REVIEW` when changes to a step's work are requested on the Release Branch's PR: that step's
+  documents and those of every later step. (AUTO P74, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-18 19:48)
 
 ## Future
 

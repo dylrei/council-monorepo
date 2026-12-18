@@ -296,8 +296,6 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
   0.4.0's Verification closes: the Author's section of the working copy, Enoch as Author in a step
   with no Author, Enoch setting `WIP` to `REVIEW` when changes are requested on a step's PR, and
   only Enoch creating step branches.
-- **`council/projects/BOUNDARIES.md`.** "AUTO / INTR" still names 1.0.0 AUTO D11, which D2 changes.
-  The update is due now that the Design Choices are Accepted, and no ticket here covers it.
 - **External services:** the Council GitHub App and a Claude login per devcontainer. Slack is not
   needed.
 

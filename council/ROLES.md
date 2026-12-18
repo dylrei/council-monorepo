@@ -113,11 +113,10 @@ An agent that holds the Author Role for a step MAY create and push that step's b
 other branch, except prototype branches in the Design Choices step. An agent that holds the 
 Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
 `<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
-delete, or push any other tag. An agent MAY commit and push to a Release Branch, 
-`agent/<release-tag>/rc`, only to add a Task file it creates, or to remove a Task file it moves to 
-the Task's `branch` (`council/projects/council-automation.md`, "Agent Tasking"). An agent with 
-only the Read Role on every changed file MUST NOT commit, push, or open a pull request. Agents 
-MUST NOT push to `main`.
+delete, or push any other tag. An agent that holds the Author Role for a step MAY create the 
+Task files that council-task export writes to council/artifacts/000_tasks/, and commit and push 
+them on that step's branch. It MUST NOT edit them. An agent with only the Read Role on every 
+changed file MUST NOT commit, push, or open a pull request. Agents MUST NOT push to `main`.
 
 ### UAT Branches                                                                                                     
 A UAT run (`council/projects/council-automation.md`, "UAT Isolation") uses branches of the form                      
@@ -185,6 +184,12 @@ If you are Enoch, you have special abilities related to your role of orchestrati
      or move or delete a tag
    - You MAY commit and push during any session where changes were made to `council/projects` or 
      `council/releases`
+   - You MAY create the Task files that council-task export writes to 
+     council/artifacts/000_tasks/, and commit and push them on a Release Branch before its 
+     completion. You MUST NOT edit them.                           
+   - When changes to a step's work are requested on a Release Branch's PR, you MAY change the 
+     status of that step's documents, and of every later step's, from WIP to REVIEW, and commit 
+     and push that change. This grants no other edit to those documents
 
 ### Default Agent
 If you have not already been assigned an Agent Role, you are Jefferson.

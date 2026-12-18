@@ -44,6 +44,15 @@ services:
       - type: volume
         source: claude
         target: /home/council/.claude
+      # PyCharm over SSH: the Operator's public key, and the uploaded backend and its caches, kept
+      # across recreates.
+      - type: bind
+        source: ${COUNCIL_PYCHARM_PUBKEY}
+        target: /etc/council/authorized_keys
+        read_only: true
+      - type: volume
+        source: jetbrains
+        target: /home/council/.cache/JetBrains
       - type: volume
         source: tasks
         target: /var/lib/council/tasks
@@ -58,6 +67,8 @@ volumes:
     name: council-${COUNCIL_INDEX}-clone
   claude:
     name: council-${COUNCIL_INDEX}-claude
+  jetbrains:
+    name: council-${COUNCIL_INDEX}-jetbrains
   tasks:
     name: ${COUNCIL_TASKS_VOLUME:-council-tasks}
   task-clones:

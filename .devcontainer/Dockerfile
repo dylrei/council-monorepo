@@ -13,6 +13,15 @@ RUN apt-get update \
       ca-certificates curl dnsutils git iproute2 ipset iptables make procps vim \
  && rm -rf /var/lib/apt/lists/*
 
+# PyCharm over SSH: sshd and the libraries JetBrains' remote-dev backend loads. sshd is never run as
+# a service and listens on no port: each connection is `sshd -i` as `council`, over `docker exec`
+# (council-sshd). The package's own host keys are removed; council-sshd makes its own.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      openssh-server fontconfig libfreetype6 libxext6 libxi6 libxrender1 libxtst6 \
+ && rm -f /etc/ssh/ssh_host_* \
+ && rm -rf /var/lib/apt/lists/*
+
 RUN arch="$(dpkg --print-architecture)" \
  && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${arch}.tar.gz" \
     | tar -xz -C /tmp \
@@ -25,6 +34,7 @@ RUN pip install --no-cache-dir "uv==${UV_VERSION}"
 # in the image, owned by `council`, so the named volumes mounted there start out owned by it.
 RUN useradd --create-home --shell /bin/bash council \
  && mkdir -p /workspace/council-monorepo /home/council/.claude /home/council/.cache/council \
+      /home/council/.cache/JetBrains \
  && chown -R council:council /workspace /home/council
 
 USER council
@@ -67,6 +77,10 @@ RUN for command in council-task:council_task council-task-session:task_session \
     done \
  && mkdir -p /var/lib/council/tasks /var/lib/council/task-clones \
  && chown -R council:council /var/lib/council
+
+# PyCharm's SSH entry point, root's so `council` cannot change it.
+COPY --chmod=0644 .devcontainer/sshd_config /etc/council/sshd_config
+COPY --chmod=0755 .devcontainer/council-sshd /usr/local/bin/council-sshd
 
 WORKDIR /workspace/council-monorepo
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]

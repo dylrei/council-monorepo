@@ -22,6 +22,7 @@ SKIP_DIRS = {
     ".pytest_cache",
     ".ruff_cache",
     ".worktrees",
+    ".uv-cache",
 }
 EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)

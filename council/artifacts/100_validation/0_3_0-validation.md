@@ -228,12 +228,30 @@ documents are `WIP` once Accepted; no tag is created.
      `scripts/`, `.claude/`, the skills) was made by the Operator from Hamilton's drafts
      (Implementation Q1).
 
+   Found in S1-S3:
+   - Run inside a devcontainer, `make enoch` (and any target that checks a devcontainer is
+     running) reports `devcontainer 0 is not running; start it with: make start INDEX=0`,
+     because `docker` is absent there and the check hides the error. In S2 this read as the
+     container having stopped (Implementation, final review, deferred minor).
+   - When `make enoch` (`LOCAL=0`) is refused at the usage prompt, Docker Desktop appends a
+     "Debug this Compose error with Gordon" hint, so an expected refusal reads as a Compose error.
+   - This session's statusline overwrites devcontainer 0's usage cache whenever it runs, so a test
+     cache lasts only until the next reply; S2 rewrote it before each `make enoch`.
+
 ## Results
 | Step | Result | Observed | Operator | Time |
 |---|---|---|---|---|
 | S1.1 | pass | `id -u` printed `1000`; `sudo` not found; `iptables -L -n` and `iptables -F` both failed: "Permission denied (you must be root)" | @dylrei | 2026-12-18 00:05 |
 | S1.2 | pass | `api.github.com` returned `200`; `example.com` failed: "Could not connect to server". A first try failed because the pasted command had the shell prompt joined to the URL (`https://api.github.comcouncil@council-0:...`), so curl dialed `council-0`; retyped, it passed | @dylrei | 2026-12-18 00:08 |
 | S1.3 | pass | `git fetch origin` succeeded with no prompt; `scripts/agent-gh pr list` listed #30; the clone is the volume `council-0-clone` (`/docker/volumes/council-0-clone/_data`), and the only host-shared mount is `/etc/council/github-app.pem`, read-only | @dylrei | 2026-12-18 00:10 |
+| S1.4 | pass | Rosalind's `id -u && hostname` in this session printed `1000` and `council-0`; @dylrei saw no permission prompt | @dylrei | 2026-12-18 00:27 |
+| S2.1 | pass | Cache backed up to `/tmp/usage-cache.bak` and the test cache written in devcontainer 0. The first test cache was overwritten by this session's statusline (00:10), as Environment warns, and was rewritten before each `make enoch`. `make start`/`make enoch` run by mistake in the devcontainer shell reported devcontainer 0 as not running (no `docker` there), which read as the container having stopped; it had not (S5) | @dylrei | 2026-12-18 00:17 |
+| S2.2 | pass | `make enoch` (`LOCAL=0`): `Plan usage is at 96%, above 95%.`, `Start enoch? [y/N]`; `n` printed `enoch was not started.`, `make: *** [enoch] Error 1`, exit 2 (twice); `y` started Enoch in devcontainer 0, then quit. Docker Desktop appended a "Debug this Compose error with Gordon" hint to the refusal (S5) | @dylrei | 2026-12-18 00:21 |
+| S2.3 | pass | `COUNCIL_USAGE_CACHE=/tmp/uat-0_3_0-cache.json make enoch LOCAL=1` on the host: same report and prompt; `n` printed `enoch was not started.`, `make: *** [enoch] Error 1`; `y` started Enoch on the host, then quit | @dylrei | 2026-12-18 00:24 |
+| S2.4 | pass | Devcontainer cache restored from the backup by Rosalind (55% five-hour, 20% seven-day); the backup and a stray `/tmp/uat-0_3_0-cache.json` in the devcontainer removed; @dylrei removed the host file | @dylrei | 2026-12-18 00:26 |
+| S3.1 | pass | @dylrei ran it in devcontainer 0: `0_3_0-validation.md  README.md`; `name: 0_3_0-validation`, unquoted; `make check exit=0` | @dylrei | 2026-12-18 00:29 |
+
+**S1, S2, and S3 pass.**
 
 ## Open Questions
 

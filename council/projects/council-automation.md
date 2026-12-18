@@ -603,6 +603,22 @@ A UAT run in this repo is designed to be thrown away:
   `commit-and-push` already require of agents), so there are none to remove; and it should say 
   how the error is reported rather than read as a failed deletion. (Rosalind 0.1.0 / Claude Opus 
   5.5 2026-12-18 18:24)
+- **P72** When `make enoch` (`LOCAL=0`) is refused at the usage prompt, `docker compose exec` 
+  exits non-zero and Docker Desktop appends "What's next: Debug this Compose error with Gordon → 
+  docker ai ...", so an expected refusal reads as a Compose error (Release 0.3.0's Validation, 
+  S2.2). The `make` targets that run `docker compose` should keep Docker Desktop's hints out of 
+  their output (e.g. `DOCKER_CLI_HINTS=false` in the `Makefile`'s Compose commands), so that only 
+  the launcher's own message explains a refusal. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 
+  18:31)
+- **P73** Every interactive session in a devcontainer writes the shared usage cache 
+  (`/home/council/.claude/usage-cache.json`) through its statusline, so a cache written by hand 
+  lasts only until any running session's next update. In Release 0.3.0's Validation (S2), the 
+  Validation Author's own session overwrote the test cache, which had to be rewritten before each 
+  `make enoch`. "Usage Check" should give a way to test the launcher's threshold that a running 
+  session cannot disturb: e.g. a separate cache path given for one command 
+  (`COUNCIL_USAGE_CACHE=<path> make enoch`, as `LOCAL=1` already allows, passed through to the 
+  devcontainer), or a launcher option to read a given file. (Rosalind 0.1.0 / Claude Opus 5.5 
+  2026-12-18 18:31)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

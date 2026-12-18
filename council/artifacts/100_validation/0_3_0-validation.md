@@ -234,9 +234,10 @@ documents are `WIP` once Accepted; no tag is created.
      because `docker` is absent there and the check hides the error. In S2 this read as the
      container having stopped (Implementation, final review, deferred minor).
    - When `make enoch` (`LOCAL=0`) is refused at the usage prompt, Docker Desktop appends a
-     "Debug this Compose error with Gordon" hint, so an expected refusal reads as a Compose error.
+     "Debug this Compose error with Gordon" hint, so an expected refusal reads as a Compose error
+     (AUTO P72).
    - This session's statusline overwrites devcontainer 0's usage cache whenever it runs, so a test
-     cache lasts only until the next reply; S2 rewrote it before each `make enoch`.
+     cache lasts only until the next reply; S2 rewrote it before each `make enoch` (AUTO P73).
 
    Found in S4:
    - Devcontainer 0's clone does not initialize the submodules `council/repos/external/
@@ -289,6 +290,13 @@ was reported.
 checked on UAT-form branches: `make-release` recorded `git tag -a 998.1.0-rc.1 ...` and `make
 complete-release` printed `would run: git tag -a 998.1.0 -m "Release 998.1.0"`, and neither
 created a tag.
+
+| Step | Result | Observed | Operator | Time |
+|---|---|---|---|---|
+| S5.1 | pass | @dylrei reviewed the eleven gaps listed in S5 (five from earlier steps, three found in S1-S3, three in S4) and agreed that each is real and recorded where it can be acted on; at @dylrei's request the Gordon hint and the statusline overwriting a test cache were promoted to AUTO P72 and P73 | @dylrei | 2026-12-18 18:30 |
+
+**The test passes:** S1-S5 pass on `0.3.0-rc.1` (`f8c77d2`), observed by @dylrei on 2026-12-17
+and 2026-12-18, with S4.7 run from the host by the Operator's decision. `make check` passes.
 
 ## Open Questions
 

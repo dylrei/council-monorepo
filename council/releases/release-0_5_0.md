@@ -19,8 +19,8 @@ description: >-
 ### AUTO
  - "Listener and Dispatch" (`T18`, `T19`, `T21`, `T22`, `T24`), without `await` reading from the 
    Listener (`T20`), which is dropped. `T21` extends the minimal Dispatch built in 0.4.0
- - "Usage Check" with no terminal (`T23`, changed): above 95%, hold the queue until the window that 
-   triggered the check has reset, and notify the Operator, instead of asking in Slack
+ - "Usage Check" with no terminal (the rest of `T23`, changed): 0.4.0 has Dispatch hold its work; 
+   0.5.0 does the same for the Event queue and notifies the Operator, instead of asking in Slack
 
 From Tranche D of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
 Its `agent/0.5.0/rc` stacks on `agent/1.0.0/plans`.

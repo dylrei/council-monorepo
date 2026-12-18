@@ -212,13 +212,19 @@ No CLI command or API reports it to a script before launch. So:
  - A launcher (`scripts/launch-agent <agent>`, used by `make enoch` and by Dispatch) reads the cache 
    and takes the highest `used_percentage` among windows whose `resets_at` has not passed
  - Above 95%, when there is a terminal, the launcher asks the Operator for permission there before 
-   starting; a refusal means the agent does not start. With no terminal, it does not ask: the queue 
-   is held until the window that triggered the check has reset, and the Operator is notified with 
-   one INTR `post`. Release 0.5.0 builds this and records it as a departure from 1.0.0 AUTO D11
- - With no cache, or only expired windows, the launcher starts the agent: the session's first 
-   response refreshes the cache, and a session that hits its limit stops with a usage-limit error
- - The cache is only as fresh as the last session's statusline update; check whether headless 
-   (`claude -p`) sessions update it
+   starting; a refusal means the agent does not start
+ - With no terminal (a session Dispatch starts), the launcher never asks. It starts nothing, and the 
+   Task or Event waits:
+   - above 95%, until the window that triggered the check has reset
+   - when the cache is missing or more than 5 hours old, until an interactive session refreshes it
+
+   Release 0.4.0 builds this and shows the reason in Dispatch's output. Release 0.5.0 adds notifying 
+   the Operator with one INTR `post`. Both record it as a departure from 1.0.0 AUTO D11
+ - At a terminal, with no cache, or only expired windows, the launcher starts the agent: the 
+   session's first response refreshes the cache, and a session that hits its limit stops with a 
+   usage-limit error
+ - The cache is only as fresh as the last interactive session's statusline update: headless 
+   (`claude -p`) sessions do not update it (0.3.0 LC6)
  - The launcher's threshold can be tested without a running session's statusline overwriting the 
    test values: `COUNCIL_USAGE_CACHE=<path> make enoch` reads that cache for the one command, in a 
    devcontainer as it already does with `LOCAL=1`
@@ -618,13 +624,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P67** Headless (`claude -p`) sessions do not update the usage cache: in Release 0.3.0's LC6 
-  (2026-12-17), a headless session in devcontainer 0 answered, and the cache's `written_at` stayed 
-  at the time of the earlier interactive session. "Usage Check" says to check this; it should now 
-  say that only interactive sessions refresh the cache, and Dispatch (1.0.0 `T21`, Release 0.5.0) 
-  needs another way to keep the cache fresh before it starts headless sessions through the 
-  launcher, e.g. a minimal interactive refresh, or treating a cache older than some age as stale 
-  and asking. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 14:52)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1032,6 +1031,9 @@ A UAT run in this repo is designed to be thrown away:
   is closed, since Tasks are no longer pushed there. (P77, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:16)
 - Decided by the Operator in session: a minimal Dispatch moves from Release 0.5.0 to 0.4.0, as
   "Listener and Dispatch" now says. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:16)
+- Resolved by the Operator in session, with Release 0.4.0's Q1. "Usage Check" now says that only
+  interactive sessions refresh the cache, and that with no terminal nothing starts above 95%, or when
+  the cache is missing or more than 5 hours old. (P67, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:19)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

@@ -65,6 +65,15 @@ Passed on 2026-12-18 01:44: @dylrei ran the script on `agent/uat/998.1.0/validat
 
 ## Release Approval
 
+### Approval (recorded 2026-12-18T18:12:31Z)
+- **Outcome:** Approval
+- **Summary:** @dylrei approved completing UAT minor Release 998.1.0 and confirmed with 'confirm 998.1.0'; UAT form, so no tag is made
+- **Request thread:** https://harneycorp.slack.com/archives/C0CS0R73ATU/p1797616908538759?thread_ts=1797616908.538759&cid=C0CS0R73ATU
+- **Approval** from Slack user `U0CKLG30DRR` at 2026-12-18T18:01:54Z (`ts` 1797616914.855499), verbatim:
+  > yes
+- **Confirmation** from Slack user `U0CKLG30DRR` at 2026-12-18T18:02:10Z (`ts` 1797616930.456709), verbatim:
+  > confirm 998.1.0
+
 ## Open Questions
 
 ## Proposals

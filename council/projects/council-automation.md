@@ -50,7 +50,9 @@ contradictions are identified:
    - If LOCAL is 1, session starts in pwd; this option should only be permitted for Jefferson 
      and Enoch
    - If TASK is set (optional arg) then agent is loaded with an initial prompt that initiates 
-     discussion on the status and next steps for the identified Task (see Agent Tasking)
+     discussion on the status and next steps for the identified Task (see Agent Tasking), and the 
+     session runs in that Task's clone. `LOCAL=1` with `TASK` is refused, since that clone is in a 
+     devcontainer
  - The `make` targets that run `docker compose` keep Docker Desktop's hints out of their output 
    (`DOCKER_CLI_HINTS=false`), so that only the launcher's own message explains a refusal
  - A `make` target that needs `docker` first checks that it is there. When it is missing (e.g. inside 
@@ -58,18 +60,19 @@ contradictions are identified:
    `docker compose ps` is shown, not reported as "not running"
  - The image includes a text editor, `vim`, so the Operator can edit files in a devcontainer shell
  - The Operator can get text copied in a devcontainer session (Claude Code's `/copy`) into the host's 
-   clipboard every time. Release 0.4.0 looks briefly for why pasting fails; if there is no easy fix, 
-   it adds a `make` target, run on the host, that copies the text `/copy` saved in the container to 
-   the host's clipboard
+   clipboard every time: `make copy INDEX=<n>`, run on the host, puts the text `/copy` last saved in 
+   the container on the host's clipboard, whatever the terminal
+ - `council-task` and Dispatch are installed in the image, so every session uses one version of them
  - A devcontainer's clone has its git submodules initialized at their pinned commits, both when it 
    is first cloned and when an existing clone is reused, so agent sessions have the external 
    skills their `PROFILE.md` names
  - An allowlisted host stays reachable when its addresses change while the container runs, and 
-   every other host stays blocked. Release 0.4.0's Design Choices pick how (e.g. re-resolving the 
-   allowlist on a schedule, a DNS-aware filter, or an allowlisting proxy) and record the change to 
-   0.3.0 AUTO D3's exact-hosts rule. Agent sessions MUST NOT run behind the changed firewall until 
-   the Operator decides it has been shown to work, after a live check in a rebuilt devcontainer with 
-   no agent session running; until then, they use the current one
+   every other host stays blocked: a root process re-resolves the allowlist every 30 seconds, opens 
+   the new addresses in the firewall, and then writes them to `/etc/hosts`. It is restarted when it 
+   stops, and never closes a host's last known addresses (0.4.0 AUTO D6, which changes 0.3.0 AUTO 
+   D3). Agent sessions MUST NOT run behind the changed firewall until the Operator decides it has 
+   been shown to work, after a live check in a rebuilt devcontainer with no agent session running; 
+   until then, they use the current one
  - Default permission grants to configure the devcontainer with that are far more permissive 
    than what would be appropriate for a user's computer
  - Devcontainers should:
@@ -162,6 +165,16 @@ Support interactions via GitHub by:
  - Dispatch runs one agent session at a time, from Release 0.4.0 ("Listener and Dispatch"). The 
    Operator can also start one at a terminal (`make <agent> TASK=<id>`), beside one Dispatch runs
  - `council-task` also shows the Tasks Dispatch is holding, and why Dispatch is not starting anything
+ - Every open Task waits for exactly one of: its author, its owner, the Operator, or other named 
+   Tasks to be completed. `council-task` refuses a wait that would make Tasks wait for each other in 
+   a circle
+ - A Task family is a Task and every Task created from it, directly or not
+ - `council-task` records who acted: the agent the session was started for or, where no agent is 
+   named, the Operator. An agent in a terminal session MAY record the Operator's words for them 
+   (`--operator @<handle>`). In a session Dispatch started, every Operator act is refused
+ - A session claims its Task until it ends, so no second session starts on it. A claim left by a 
+   crash or a restart is cleared, and the Task is held
+ - `reviewers` is a record only: a reviewer's work is always a Task of its own
  - Task serial identifiers are not repeated for a given agent, but the name numbers MAY be used 
    for different agents, e.g.: HAM-T10 and ENO-T10 are fine
  - Task artifacts follow a DRAFT -> REVIEW -> WIP -> COMPLETED workflow as follows:
@@ -203,6 +216,10 @@ Enoch is the agent that conducts work orchestration. Enoch's primary responsibil
    - Merging PRs, once a codeowner has approved them; Enoch never pushes directly to `main`
  - Determining work capacity: Enoch is started by a launcher that checks Claude usage for the 
    current period and asks the Operator for permission when usage is above 95%
+ - Creating a step's Tasks together when the step starts: one for the Author, one for each reviewer, 
+   waiting for the Author's, and one for Enoch to check for acceptance, waiting for the reviewers'. 
+   In Implementation, the Author gets one Task per ticket in the Plans, each waiting for those that 
+   block it, then one for the final review
  - Prompting agents to do specific work (e.g., creating Tasks for Review Role agents to conduct 
    Verification on an rc) and report back directly
  - Prompting agents to advance general work - review all DRAFT / REVIEW / WIP Task artifacts 
@@ -255,16 +272,26 @@ GitHub ("GitHub Interaction Support").
    session at a time. The Event queue, the Listener, GitHub Events, ticks, session records, and 
    health checks stay in Release 0.5.0, which extends it
  - The limit of one session at a time covers only sessions Dispatch starts. A terminal session MAY 
-   run beside one, in a separate working tree (1.0.0 AUTO D22)
+   run beside one
+ - Every session on a Task, from Dispatch or a terminal, works in a local clone made for that Task, 
+   with its submodules, apart from the main checkout (0.4.0 AUTO D8, replacing 1.0.0 AUTO D22's 
+   worktrees). The clone is removed once it is clean and pushed. Otherwise it is kept, the Task is 
+   held, and the work continues in it
  - A session Dispatch starts on a Task that needs the Operator present does what it can alone, 
    records its questions, and leaves the Task waiting for the Operator, who continues it at a 
    terminal. Waiting for the Operator counts as moving the Task forward
- - Dispatch MUST NOT start a Task again after its session fails, or ends without moving the Task 
-   forward, until the Operator says so
- - Dispatch MUST hold a Task, and any Tasks that come from it, after a set number of sessions 
-   without the Operator. Release 0.4.0's Design Choices pick the number and how it is counted
- - The Operator can stop Dispatch at any time without stopping the devcontainer. An ordinary stop 
-   lets the running session finish; a second, explicit way ends it at once and leaves its Task held
+ - A Task MUST be held until the Operator releases it when a session on it, from Dispatch or a 
+   terminal, fails or ends without moving the Task forward: it is neither `COMPLETED` nor waiting for 
+   something other than that agent
+ - Dispatch MUST hold a Task family after 8 sessions (configurable) without the Operator. Any act of 
+   the Operator on one of its Tasks starts the count again
+ - Dispatch starts the Task that has waited longest, ends a session after 4 hours (configurable) and 
+   holds its Task, and keeps each session's output in a log file for 14 days
+ - Only one Dispatch runs on a Task database. Devcontainer 0 and the staging devcontainer each run 
+   one, on their own databases, and the Operator turns the real one off during a UAT
+ - The Operator controls Dispatch with a switch that starts off and survives restarts, without 
+   stopping the devcontainer: `make dispatch-on`, `make dispatch-off` (lets the running session 
+   finish), and `make dispatch-off NOW=1` (ends it at once and holds its Task)
  - Launch Listener and Dispatch when the devcontainers are started (e.g. as services in the same 
    docker-compose file)
  - Nothing in AUTO waits on a Slack reply, so `await` reading Slack Events from the Listener (1.0.0 
@@ -278,7 +305,7 @@ GitHub ("GitHub Interaction Support").
  - Enoch proposes how to add/update Release document(s)
  - Operator acts on proposals
  - Operator and Enoch refine Release documents
- - Operator finalizes Release documents, and Enoch starts the Release: it copies the plan 
+ - Operator finalizes Release documents, and Enoch starts the Release (`start-release`): it copies the plan 
    `council/releases/release-<tag>.md` to the working copy in `council/artifacts/010_releases/`, 
    sets each file's `description` ("plan file" / "working copy") and both statuses to WIP, and 
    creates and pushes `agent/<release-tag>/rc` and `agent/<release-tag>/intent`
@@ -426,7 +453,8 @@ on the current head, then Enoch acts. One codeowner approval of the `rc` PR, on 
 commit, authorizes both the release tag and the merge; no Slack approval or typed Confirmation is 
 needed:
  - The approval of the Validation PR has Enoch start the completion, since Validation has no next 
-   step branch. Until Enoch acts on approvals itself, the Operator tells Enoch
+   step branch. In Release 0.4.0, the Operator starts Enoch at a terminal for this and tells it there 
+   when the `rc` PR is approved. No Task is made for it, since an open Task stops the completion
  - Only after Validation is Accepted, merge each step branch into its parent with a squash merge 
    (`git merge --squash`, then one commit), from `validation` up to the Release Branch, pushing 
    each parent, without opening new PRs, since each step is already Accepted
@@ -523,21 +551,28 @@ a PR from inside a session. Approval drives the next step without the Operator s
 #### High-Level Sequence
  - Core Step work completed and reviewed for all projects in step (e.g., questions asked and 
    resolved, step documents filled in)
- - Operator or Enoch (>=0.4.0) signals acceptance of work
+ - Operator or Enoch (>=0.4.0) signals acceptance of work. Enoch MAY do so only when every reviewer's 
+   Task is `COMPLETED`, no step document has an Open Question or Proposal, and `make check` and 
+   `make test` pass. If not, it creates Tasks for what is missing and checks again after them
  - Author marks step document WIP, which signals the step is "completed" but Author takes no git 
    actions 
  - Author updates Project document with records of step activity
- - Future (>=0.4.0): Author creates Task for Enoch stating that step X for Release Y has been 
-   completed
+ - In Implementation, Author checks that every feature is built and records it in the working copy
+ - From 0.4.0, except in Validation: Author creates a Task for Enoch to act on the approval of the 
+   step's PR, which waits for the Operator
  - Author runs `council-task export` (>=0.4.0), so the PR carries the records of completed Tasks
  - Author runs commit-and-push
  - Codeowner approves PR
- - Until GitHub approvals become Events (Release 0.6.0), the Operator tells Enoch that the PR is 
-   approved, at a terminal or with a Task. Enoch MUST check the approval on GitHub before acting on 
-   it, and no session watches the PR
+ - Until GitHub approvals become Events (Release 0.6.0), the Operator answers that Task after 
+   approving the PR or requesting changes, or tells Enoch at a terminal. No session watches the PR
+ - Before acting, Enoch MUST check the approval on GitHub with one command, used for steps and 
+   completions, that succeeds only when every condition holds. If the check fails, Enoch says why, and the Task waits for the 
+   Operator again. If changes were requested, Enoch sets the step's documents to `REVIEW` and creates 
+   the step's Tasks again
+ - After Implementation, Enoch creates the release-candidate tag on the approved commit
  - Enoch creates next branch needed. After Validation, which has no next branch, Enoch instead 
    starts the completion ("Completing a Release")
- - Future (>=0.4.0): Enoch prompts Author of next step to begin work
+ - From 0.4.0: Enoch creates the next step's Tasks ("Enoch"), which start its Author
 
 Release 0.4.0 closes its own steps this way from Verification on, once the changed rules and skills 
 are Accepted with its Implementation step. Its earlier steps close under the rules before it. Enoch 
@@ -577,12 +612,13 @@ This Project (AUTO):
    `REVIEW`)
 
 Skills (`council/repos/council/agent-skills/`):
- - A new end-of-step skill for Authors: check the conditions above, set `WIP`, write the 
+ - A new end-of-step skill for Authors (`closing-a-step`): check the conditions above, set `WIP`, write the 
    working-copy summary, finalize the PR description, and run `commit-and-push`
- - `start-step` is replaced or decomposed: Enoch creates and pushes the branch; the next Author 
+ - `start-step` is removed: Enoch creates and pushes the branch (`approving-a-step`); the next Author 
    starts work on the branch Enoch created
- - `commit-and-push` "Watching for Approval": the Author no longer sets `WIP` on approval; until 
-   Tasks exist, the Operator tells Enoch the PR's status, and no agent watches the PR in session
+ - New: `agent-tasking` for every agent, and `start-release` and `advancing-tasks` for Enoch
+ - `make-release`: the Author's feature check moves before the approval, and Enoch creates the tag
+ - `commit-and-push` "Watching for Approval" is removed: no agent watches the PR in session
  - Carry forward PARK P4: an approval counts only when given on the PR's current head, and an 
    Implementation step with a ticket blocked on an Open Question is not completed or Accepted, 
    whatever its PR's approval says
@@ -639,7 +675,8 @@ A UAT run in this repo is designed to be thrown away:
  - Every UAT PR title starts with `UAT:`. The PRs stay in GitHub history after cleanup, which can 
    delete branches but not PRs
  - Cleanup deletes `agent/uat/<version>/main` and every other `agent/uat/...` branch the UAT 
-   created
+   created, and `make remove INDEX=99` removes the staging devcontainer with its clone, Task database, 
+   and session logs
  - `council/ROLES.md` needs one rule, which the Operator applies: `agent/uat/<release-tag>/<name>` 
    is the UAT form of `agent/<release-tag>/<name>`, and every rule for that form applies to it, 
    except that agents MUST NOT create or push tags on it and Enoch MAY delete these branches at 
@@ -652,27 +689,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P84** Bring the feature text in line with Release 0.4.0's Design Choices 
-  (`council/artifacts/030_design_choices/0_4_0-AUTO.md`), once they are Accepted:
-  - "Devcontainer": allowlisted hosts are re-resolved every 30 seconds into the firewall, then 
-    `/etc/hosts` (D6); the clipboard target is `make copy` (D7); `LOCAL=1` with `TASK=` is refused 
-    (D8); `council-task` and Dispatch are installed in the image (D1)
-  - "Agent Tasking": what a Task waits for, with no circles (D9), Task families (D10), Operator acts 
-    (D11), claims (D20), and `reviewers` as a record only (D22)
-  - "Listener and Dispatch": a clone per Task, for terminal sessions on a Task too, in place of 
-    1.0.0 AUTO D22's worktrees (D8), holding a Task after a terminal session as well (D9), the limit 
-    of 8 sessions (D10), the switch (D12), one Dispatch per Task database (D13), the 4-hour limit 
-    (D18), and session logs (D21)
-  - "Workflow Streamlining" and "Enoch": the conditions for Enoch to signal acceptance (D14), the 
-    approval check as code (D15), a step's Tasks, including one per ticket in Implementation (D16), 
-    the Operator's answer to the approval Task, for approvals and requested changes (D17), the 
-    release-candidate tag made by Enoch after the approval (D3), and the skills added and removed 
-    (D23)
-  - "Completing a Release": in 0.4.0 the Operator starts Enoch at a terminal, with no Task (D17)
-  - "UAT Isolation": `make remove INDEX=99` also removes the UAT's Task database and logs (D1)
-  - "Build Workflow": Enoch starts a Release with `start-release` (D23)
-
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43, extended 2026-12-18 23:21)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1111,6 +1127,10 @@ A UAT run in this repo is designed to be thrown away:
   Intent. The fixes: "Devcontainer" also carries Q12 (the Operator decides when the changed firewall
   has been shown to work), and "High-Level Sequence" has a one-time exception that lets Enoch accept
   Implementation's approval when only the `WIP` commit follows it. (P83, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:21)
+- Adopted by the Operator in session, once Release 0.4.0's Design Choices were Accepted (PR #45).
+  "Devcontainer", "Agent Tasking", "Enoch", "Listener and Dispatch", "Build Workflow", "Completing a
+  Release", "Workflow Streamlining", and "UAT Isolation" now match them (0.4.0 AUTO D1, D3, D6-D18,
+  and D20-D23). (P84, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:28)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

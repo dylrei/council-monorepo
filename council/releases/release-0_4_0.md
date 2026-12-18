@@ -1,7 +1,7 @@
 ---
 name: release-0_4_0
 tag: 0.4.0
-status: REVIEW
+status: WIP
 description: >-
   The plan file for Release 0.4.0, a minor Release of 1.0.0
 ---
@@ -102,5 +102,7 @@ and changing D11 (P74, P67) and D15 and D19 (P77).
   "Included Work" also says that `uat-cleanup` removes a UAT's Task database, as P77 decided. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
 - Decided by the Operator in session: "Included Work" and "Completion Criteria" add AUTO P79 (copying
   out of a devcontainer), kept small. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:24)
+- Finalized by the Operator in session, as one Release: the devcontainer fixes are built first in it
+  rather than split into their own Release. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:28)
 
 ## Future

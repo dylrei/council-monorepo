@@ -114,7 +114,7 @@ other branch, except prototype branches in the Design Choices step. An agent tha
 Author Role for the Implementation step MAY create and push an annotated release-candidate tag, 
 `<release-tag>-rc.<serial>`, as the `make-release` skill describes. Agents MUST NOT create, move, 
 delete, or push any other tag. An agent that holds the Author Role for a step MAY create the 
-Task files that council-task export writes to council/artifacts/000_tasks/, and commit and push 
+Task files that `council-task export` writes to `council/artifacts/000_tasks/`, and commit and push 
 them on that step's branch. It MUST NOT edit them. An agent with only the Read Role on every 
 changed file MUST NOT commit, push, or open a pull request. Agents MUST NOT push to `main`.
 
@@ -184,11 +184,11 @@ If you are Enoch, you have special abilities related to your role of orchestrati
      or move or delete a tag
    - You MAY commit and push during any session where changes were made to `council/projects` or 
      `council/releases`
-   - You MAY create the Task files that council-task export writes to 
-     council/artifacts/000_tasks/, and commit and push them on a Release Branch before its 
-     completion. You MUST NOT edit them.                           
+   - You MAY create the Task files that `council-task export` writes to 
+     `council/artifacts/000_tasks/`, and commit and push them on a Release Branch before its 
+     completion. You MUST NOT edit them
    - When changes to a step's work are requested on a Release Branch's PR, you MAY change the 
-     status of that step's documents, and of every later step's, from WIP to REVIEW, and commit 
+     `status` of that step's documents, and of every later step's, from `WIP` to `REVIEW`, and commit 
      and push that change. This grants no other edit to those documents
 
 ### Default Agent
@@ -314,6 +314,13 @@ Except as configured above, you have Read Role on all files you are permitted to
 - Obsolete, as the Operator agreed in session. Hamilton is now the Design Choices Author, and the
   Verification step has Review Role agents and, by design, no Author (P6). (Q15, @dylrei ::
   Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 16:11)
+- Adopted AUTO P74 and P77 in `council/projects/council-automation.md`; the grants were applied by
+  the Operator. "Git Access" no longer lets agents push Task files to a Release Branch, and lets a
+  step's Author commit the Tasks that `council-task export` writes on that step's branch. "Enoch
+  Roles" lets Enoch commit them on a Release Branch before its completion, and set step documents
+  from `WIP` to `REVIEW` when changes to a step's work are requested on the Release Branch's PR. As
+  Author, I restored code formatting in the new text. (AUTO P74, P77, @dylrei :: Jefferson 0.1.0 /
+  Claude Opus 5.5 2026-12-18 19:54)
 
 ## Future
 

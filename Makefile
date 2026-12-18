@@ -50,6 +50,8 @@ setup:
 # Devcontainer <n> is compose project council-<n>, from the one rendered compose file (AUTO R10).
 INDEX ?= 0
 COMPOSE_LOCAL := .devcontainer/compose.local.yaml
+# Keep Docker Desktop hints out of every target (AUTO P72).
+export DOCKER_CLI_HINTS := false
 COMPOSE = COUNCIL_INDEX=$(INDEX) docker compose -f $(COMPOSE_LOCAL) -p council-$(INDEX)
 # Fails, naming `make start`, unless devcontainer $(INDEX) is running (Requirements, "Terms").
 REQUIRE_RUNNING = test -n "$$($(COMPOSE) ps --status running --quiet devcontainer 2>/dev/null)" \

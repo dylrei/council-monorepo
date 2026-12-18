@@ -66,8 +66,44 @@ and changing D11 (P74, P67) and D15 and D19 (P77).
    approved
 
 ## Intent
+Accepted: `020_intent/0_4_0-AUTO.md` (PR #44), which refers to 1.0.0's Intent 
+(`020_intent/1_0_0-AUTO.md`) for whatever does not change. No new goals: 0.4.0 is the first Release 
+to deliver the center of 1.0.0's, agents driven by Tasks and orchestrated by Enoch. In scope are the 
+AUTO items in "Included Work"; the Listener, Event queue, session records, health checks, and Slack 
+messages about waiting Tasks (0.5.0), approvals that start work by themselves from GitHub (0.6.0), 
+and more than one Dispatch session at a time are out. Departures from 1.0.0's Intent: "Workflow 
+Streamlining" is added; approvals are given only in GitHub, and Slack only notifies; with no 
+terminal, nothing starts above 95% and nobody is asked; Dispatch starts every agent through the 
+launcher; open Tasks are not in git. The fixes from 0.3.0's Validation come first. 0.4.0 closes its 
+own steps the new way from Verification on. Guardrails added include holding a Task that fails or 
+makes no progress, a limit on sessions without the Operator, and no agent session behind the changed 
+firewall until the Operator decides, after a live check, that it works. The step produced AUTO P80-P83, 
+all adopted.
 
 ## Design Choices
+Accepted: `030_design_choices/0_4_0-AUTO.md` (PR #45), which refers to 1.0.0's and 0.3.0's Design 
+Choices for whatever does not change, and evaluates them. It changes 1.0.0 AUTO D9, D11, D15, D19, 
+D22, and D29, and parts of 1.0.0 AUTO D7 and 0.3.0 AUTO D3 and D14. New decisions:
+ - D1, D8, D9, D20: open Tasks live in one SQLite database behind `council-task`, which runs from the 
+   image. Each Task has its own clone, waits for exactly one thing, and is claimed by the session 
+   working on it.
+ - D2, D10, D12, D13, D18, D21, D22: Dispatch runs behind a switch that persists, one per Task 
+   database, and starts the longest-waiting Task first. With no terminal, nothing starts above 95% of 
+   plan usage or on a usage cache that is missing, unreadable, or more than 5 hours old. It holds a 
+   Task family after 8 sessions without the Operator, ends a session after 4 hours, and keeps a log 
+   of each.
+ - D11, D19, D24: `council-task` takes the actor from the session's environment and refuses Operator 
+   acts in Dispatch sessions. On the host it runs in the devcontainer, and host sessions cannot edit 
+   it or the `Makefile`.
+ - D3, D14-D17, D23: the Author closes a step before its approval, which starts only Enoch. Enoch MAY 
+   signal acceptance of a step's work, approvals are checked by one command, Enoch creates a step's 
+   Tasks together, and the Operator reports an approval by answering a Task. Skills are added and 
+   removed to match.
+ - D4: `make complete-release` makes only the completion commit; Enoch tags after the approval.
+ - D5-D7: the devcontainer fixes, including a root process that keeps allowlisted hosts reachable 
+   through `/etc/hosts`, and `make copy`.
+
+No prototypes were run. The step produced AUTO P84, which is adopted.
 
 ## Plans
 
@@ -104,5 +140,8 @@ and changing D11 (P74, P67) and D15 and D19 (P77).
   out of a devcontainer), kept small. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:24)
 - Finalized by the Operator in session, as one Release: the devcontainer fixes are built first in it
   rather than split into their own Release. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:28)
+- Decided by the Operator in session: Enoch writes the Intent and Design Choices summaries on 
+  `agent/0.4.0/plans`, not on each approved step's branch as AUTO "Approving a Step" says, because the 
+  Plans branch already existed and both PRs were approved. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 23:32)
 
 ## Future

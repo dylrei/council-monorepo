@@ -67,7 +67,9 @@ contradictions are identified:
  - An allowlisted host stays reachable when its addresses change while the container runs, and 
    every other host stays blocked. Release 0.4.0's Design Choices pick how (e.g. re-resolving the 
    allowlist on a schedule, a DNS-aware filter, or an allowlisting proxy) and record the change to 
-   0.3.0 AUTO D3's exact-hosts rule
+   0.3.0 AUTO D3's exact-hosts rule. Agent sessions MUST NOT run behind the changed firewall until 
+   the Operator decides it has been shown to work, after a live check in a rebuilt devcontainer with 
+   no agent session running; until then, they use the current one
  - Default permission grants to configure the devcontainer with that are far more permissive 
    than what would be appropriate for a user's computer
  - Devcontainers should:
@@ -157,8 +159,9 @@ Support interactions via GitHub by:
    - At the end of the Release, before `make complete-release`, Enoch exports and commits the rest, 
      and stops and tells the Operator if any Task of the Release is still open. No Task is made for 
      the completion itself, whose record is the `rc` PR
- - For now, one agent session runs at a time. From Release 0.4.0, a minimal Dispatch starts it 
-   ("Listener and Dispatch"); the Operator can also start one (`make <agent> TASK=<id>`)
+ - Dispatch runs one agent session at a time, from Release 0.4.0 ("Listener and Dispatch"). The 
+   Operator can also start one at a terminal (`make <agent> TASK=<id>`), beside one Dispatch runs
+ - `council-task` also shows the Tasks Dispatch is holding, and why Dispatch is not starting anything
  - Task serial identifiers are not repeated for a given agent, but the name numbers MAY be used 
    for different agents, e.g.: HAM-T10 and ENO-T10 are fine
  - Task artifacts follow a DRAFT -> REVIEW -> WIP -> COMPLETED workflow as follows:
@@ -171,7 +174,8 @@ Support interactions via GitHub by:
        directly back
      - When owner is an operator, notification is made by sending operator a message. In the 
        future, we will define multiple ways to notify operators. For now, assume that operator 
-       notification is made by Slack message
+       notification is made by Slack message, from Release 0.5.0. In Release 0.4.0 no message is 
+       sent: the Operator finds the Tasks waiting for them with `council-task`
    - (Session C0[, C1, C2, ...]) Owner (agent or operator) views Open Questions and Proposals 
      and answers them on the Task, which then waits for its Author. Author agent reviews the 
      answers and asks new questions as-needed, notifying owner of new questions/proposals as before.
@@ -250,6 +254,17 @@ GitHub ("GitHub Interaction Support").
    an agent (a new one, or one just answered) and starts that agent through the launcher, one 
    session at a time. The Event queue, the Listener, GitHub Events, ticks, session records, and 
    health checks stay in Release 0.5.0, which extends it
+ - The limit of one session at a time covers only sessions Dispatch starts. A terminal session MAY 
+   run beside one, in a separate working tree (1.0.0 AUTO D22)
+ - A session Dispatch starts on a Task that needs the Operator present does what it can alone, 
+   records its questions, and leaves the Task waiting for the Operator, who continues it at a 
+   terminal. Waiting for the Operator counts as moving the Task forward
+ - Dispatch MUST NOT start a Task again after its session fails, or ends without moving the Task 
+   forward, until the Operator says so
+ - Dispatch MUST hold a Task, and any Tasks that come from it, after a set number of sessions 
+   without the Operator. Release 0.4.0's Design Choices pick the number and how it is counted
+ - The Operator can stop Dispatch at any time without stopping the devcontainer. An ordinary stop 
+   lets the running session finish; a second, explicit way ends it at once and leaves its Task held
  - Launch Listener and Dispatch when the devcontainers are started (e.g. as services in the same 
    docker-compose file)
  - Nothing in AUTO waits on a Slack reply, so `await` reading Slack Events from the Listener (1.0.0 
@@ -516,11 +531,19 @@ a PR from inside a session. Approval drives the next step without the Operator s
    completed
  - Author runs `council-task export` (>=0.4.0), so the PR carries the records of completed Tasks
  - Author runs commit-and-push
- - Future (>=0.4.0): Enoch processes Task and begins watching PR for approval
  - Codeowner approves PR
+ - Until GitHub approvals become Events (Release 0.6.0), the Operator tells Enoch that the PR is 
+   approved, at a terminal or with a Task. Enoch MUST check the approval on GitHub before acting on 
+   it, and no session watches the PR
  - Enoch creates next branch needed. After Validation, which has no next branch, Enoch instead 
    starts the completion ("Completing a Release")
  - Future (>=0.4.0): Enoch prompts Author of next step to begin work
+
+Release 0.4.0 closes its own steps this way from Verification on, once the changed rules and skills 
+are Accepted with its Implementation step. Its earlier steps close under the rules before it. Enoch 
+creates 0.4.0's Verification branch once Implementation is Accepted and its documents are `WIP`. For 
+that branch only, since Implementation's `WIP` commit comes after its approval, Enoch accepts an 
+approval that is not on the PR's current head if the only later commit is the one that sets `WIP`.
 
 #### Changes Required
 `METHODOLOGY.md`:
@@ -1052,6 +1075,21 @@ A UAT run in this repo is designed to be thrown away:
   devcontainer 0, `/copy` reported success but the Operator could not paste, and reports the same in
   Release 0.3.0's UAT; the cause is not known. Until then, on the host: `docker exec
   council-0-devcontainer-1 cat /tmp/claude-1000/copy.text | pbcopy`. (P79, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:24)
+- Adopted by the Operator in session, for Release 0.4.0. "High-Level Sequence" now has the Operator
+  tell Enoch of an approval until GitHub approvals become Events, with Enoch checking it on GitHub
+  and no session watching the PR, and says 0.4.0 closes its own steps this way from Verification on.
+  (P80, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
+- Adopted by the Operator in session. "Agent Tasking" now says Slack messages to an Operator come in
+  Release 0.5.0, and that in 0.4.0 the Operator finds waiting Tasks with `council-task`.
+  (P81, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
+- Adopted by the Operator in session, for Release 0.4.0. "Listener and Dispatch" now holds a Task
+  whose session fails or makes no progress until the Operator says so, and lets the Operator stop
+  Dispatch without stopping the devcontainer. (P82, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
+- Adopted by the Operator in session, for Release 0.4.0, with fixes from Hamilton. "Listener and
+  Dispatch", "Agent Tasking", and "High-Level Sequence" now carry the answers to Q6-Q11 of 0.4.0's
+  Intent. The fixes: "Devcontainer" also carries Q12 (the Operator decides when the changed firewall
+  has been shown to work), and "High-Level Sequence" has a one-time exception that lets Enoch accept
+  Implementation's approval when only the `WIP` commit follows it. (P83, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:21)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

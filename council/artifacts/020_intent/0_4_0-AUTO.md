@@ -42,8 +42,11 @@ parts are listed under "Departures from 1.0.0's Intent".
   - Answering questions, requesting changes, and approvals that start work by themselves from 
     GitHub, and "Incorporating Upstream Changes" (0.6.0).
   - Telling the Operator by Slack message that a Task is waiting for them (0.5.0). In 0.4.0 the 
-    Operator looks, with `council-task`, which shows those Tasks.
-  - Running more than one agent session at a time, or agents on more than one machine.
+    Operator looks, with `council-task`, which shows those Tasks, the Tasks being held, and why 
+    Dispatch is not starting anything.
+  - Dispatch running more than one agent session at a time, or agents on more than one machine. 
+    The limit covers only sessions Dispatch starts: the Operator can work with an agent at a 
+    terminal beside one, each in its own working tree.
   - Everything 1.0.0's Intent already leaves out, except as listed below.
 - **Priorities:**
   - The fixes from 0.3.0's Validation are built first, because the rest of 0.4.0 is built and 
@@ -53,7 +56,9 @@ parts are listed under "Departures from 1.0.0's Intent".
   - The rest of the order is left to 0.4.0's Plans.
 - **When the new way of closing a step starts:** 0.4.0 closes its own steps that way from 
   Verification on, once the changed rules and skills have been Accepted with the Implementation 
-  step. Intent through Implementation close under today's rules.
+  step. Intent through Implementation close under today's rules. Enoch creates the Verification 
+  branch, as its first act under the new way, once Implementation is Accepted and its documents 
+  are `WIP`.
 
 ### Departures from 1.0.0's Intent
 - **Added scope.** "Workflow Streamlining" is not one of the 15 features in 1.0.0's scope; it came 
@@ -84,21 +89,33 @@ parts are listed under "Departures from 1.0.0's Intent".
   of their own. This saves a full cycle of steps, at the cost of a larger Release to verify and 
   validate.
 - 1.0.0's other tradeoffs apply unchanged. "One agent session at a time" comes into play for the 
-  first time, since Dispatch now enforces it. "Polling GitHub" does not come into play until 0.6.0.
+  first time, since Dispatch now enforces it for the sessions it starts. "Polling GitHub" does not come into play until 0.6.0.
 
 ## Hazards and Guardrails
 - **Agents start with nobody watching.** This is the first Release in which that happens, and an 
-  agent's Task becomes another agent's instructions. One session runs at a time, nothing starts 
-  above 95% of plan usage, and a Task grants no role or permission.
+  agent's Task becomes another agent's instructions. Dispatch runs one session at a time and starts 
+  nothing above 95% of plan usage, and a Task grants no role or permission.
+- **Some work needs the Operator present.** A session Dispatch starts on such a Task does what it 
+  can alone, records its questions, and leaves the Task waiting for the Operator, who continues it 
+  at a terminal. Waiting for the Operator counts as moving the Task forward.
 - **A failing Task must not use up the plan.** A Task whose session fails, or ends without moving 
-  the Task forward, is not started again until the Operator says so. The Operator can stop Dispatch 
-  at any time without stopping the devcontainer.
+  the Task forward, is not started again until the Operator says so.
+- **Agents must not keep each other busy without end.** After a set number of sessions without the 
+  Operator, Dispatch holds a Task and any Tasks that come from it. Design Choices pick the number 
+  and how it is counted.
+- **The Operator can always stop Dispatch,** without stopping the devcontainer. An ordinary stop 
+  lets the running session finish. A second, explicit way ends it at once and leaves its Task held.
 - **Repairing the allowlist must not open it.** Keeping allowlisted hosts reachable as their 
   addresses change replaces part of the fence that permissive sessions rely on. Agent sessions do 
-  not run behind the new version until it is shown that hosts not on the allowlist stay blocked.
+  not run behind the new version until it is shown that hosts not on the allowlist stay blocked. 
+  The Operator decides that this has been shown, after a live check in a rebuilt devcontainer with 
+  no agent session running. Until then, sessions keep using the current firewall.
 - **An approval must be for what is there now.** Enoch checks the approval on GitHub 
   before acting, and acts only when it was given on the PR's current head. Otherwise it stops and 
   tells the Operator. No session watches a PR for an approval under the new way of closing a step.
+  - One exception, for creating 0.4.0's Verification branch only: Implementation closes under 
+    today's rules, so its `WIP` commit comes after the approval. Enoch accepts the approval if the 
+    only later commit is the one that sets `WIP`.
 - **A tag cannot be taken back.** No release tag is created before the Operator has approved the 
   completion.
 - **Real and test Tasks must not mix.** A UAT has its own Task database, removed at cleanup.
@@ -108,10 +125,6 @@ parts are listed under "Departures from 1.0.0's Intent".
 ## Open Questions
 
 ## Proposals
-- **P1** Write the answers to Q6-Q12 into the Intent's text, for Hamilton as Author: Q7 and Q10 in 
-  "Scope and Priorities" (with Q10 in "Out of scope"), Q11 in "When the new way of closing a step 
-  starts", Q6, Q8, Q9, and Q12 in "Hazards and Guardrails", and Q10 also where "Hazards and 
-  Guardrails" and "Tradeoffs and Options Considered" say one session runs at a time. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
 
 ## Discussion
 - Resolved by the Operator in session: the document states the intent for 0.4.0, including its 
@@ -161,5 +174,10 @@ parts are listed under "Departures from 1.0.0's Intent".
   allowlist has been shown to work, after a live check in a rebuilt devcontainer with no agent
   session running. Until then, sessions keep using the current firewall. Writing it into the text
   is P1. (Q12, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:17)
+- Adopted by the Operator in session, with a fix from Hamilton. The answers to Q6-Q12 are written 
+  into "Scope and Priorities", "Tradeoffs and Options Considered", and "Hazards and Guardrails". 
+  The fix: Enoch would have refused to create the Verification branch, since Implementation's 
+  `WIP` commit comes after its approval, so for that branch only, Enoch accepts the approval if 
+  the only later commit sets `WIP`. (P1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:21)
 
 ## Future

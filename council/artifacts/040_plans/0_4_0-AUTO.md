@@ -316,50 +316,12 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 - As a canary, each step can find gaps that become AUTO Proposals and change later tickets.
 
 ## Open Questions
-- **Q3** [UPSTREAM] `T17` and `T19` remove the rules 0.4.0's own Implementation closes under
-  (`commit-and-push` "Watching for Approval", and `make-release`'s tagging by the Author) from the
-  branch Hamilton closes it on. D23 has the changed rules say they apply from Verification on, but
-  not where the old ones can still be read. Also, "Dependencies" gives the `council/ROLES.md` grants
-  an end date but no start: "only Enoch creating step branches", applied too early, stops Rosalind
-  and Hamilton from creating the `requirements` and `implementation` branches. Recommended: the
-  changed rules say that 0.4.0's Implementation closes under the versions on
-  `agent/0.4.0/requirements`, and the Operator applies the grants after the `implementation` branch
-  exists and before Enoch creates Verification's.
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
-- **Q4** [UPSTREAM] What happens to the other tickets if the changed firewall fails its live check
-  (`T3`)? "Risks" has `T11`, `T14`, and Tranche B's live checks wait for a new design of D6, which
-  holds up most of the Release. Recommended: build `T3` as two commits, first the way to keep a
-  process running, then the firewall change. If the check fails, the second is reverted, and the
-  other tickets go on behind the current firewall while D6 is redesigned.
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
-- **Q5** [DOWNSTREAM] Which copy of the launcher does Dispatch use (`T11`)? `scripts/launch-agent`
-  runs the code of the checkout it is in, so in a Task's clone on a branch without `T10`, it would
-  start an agent on a missing or old usage cache. `T11` also does not say that "not started" is not a
-  failed session (D2). Recommended: Dispatch uses a launcher installed in the image. `T11` says that
-  when the launcher starts nothing, the Task keeps waiting, is not held, and does not count toward
-  the 8 sessions; and it lists D1, D2, and D9 under "Decisions".
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
-- **Q6** [DOWNSTREAM] What does a UAT leave behind? `T4` has `make remove INDEX=99` remove the Task
-  database and session logs, but no ticket removes the volume of Task clones `T7` adds. A UAT's
-  exported files go with its branches, so the next UAT's Tasks get the same names and could continue
-  in an old clone. Also, `T12` has the Operator turn the real Dispatch off before a UAT, and nothing
-  has them turn it on again. Recommended: `T7` adds the clones to what `make remove INDEX=99`
-  removes, and `T12` has `uat-cleanup` remind the Operator to turn Dispatch on again if it was on
-  before.
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
-- **Q7** [UNEXPECTED] `T19` creates the next step's branch after every approval, but two steps have
-  none: a major Release's Plans, where Enoch proposes the minor Releases instead (AUTO "Major Release
-  Decomposition"), and Validation, where the completion comes next (D17). The UAT's 999.0.0 reaches
-  the first case. Recommended: `T19` names both exceptions. For a major Release's Plans it hands over
-  to `start-release` (`T20`), and for Validation it names `completing-a-release`.
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
-- **Q8** [CLARIFY] Where is `agent-tasking` named (`T13`)? The ticket adds it to every `PROFILE.md`,
-  but `REQUIRED.md` is the list of skills every agent MUST use, and D23 gives this one to every
-  agent. Recommended: one line in `REQUIRED.md`, and no change to the profiles. Jefferson has only the
-  Review Role on that file, so the Operator applies it, and "Dependencies" says so.
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:49)
 
 ## Proposals
+- **P1** Write the Operator's answers to Q3-Q8 ("Discussion") into the text, which is Hamilton's to
+  do as Author: Q3 in `T17`, `T19`, and "Dependencies"; Q4 in `T3` and "Risks"; Q5 in `T11`; Q6 in
+  `T7` and `T12`; Q7 in `T19` and `T20`; Q8 in `T13` and "Dependencies". (Rosalind 0.1.0 / Claude
+  Opus 5.5 2026-12-18 23:58)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: Hamilton drafts the `Makefile`,
@@ -369,5 +331,29 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 - Resolved by the Operator in session, as recommended: the 20 tickets, their blocking edges, and
   their order stand, with the first test case (`T14`) before Enoch's skills. (Q2, @dylrei ::
   Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:37)
+- Resolved by the Operator in session, as recommended: 0.4.0's Implementation closes under the rule
+  versions on `agent/0.4.0/requirements`, and the changed rules say so. The Operator applies the
+  `council/ROLES.md` grants after the `implementation` branch exists and before Enoch creates
+  Verification's. Writing it into the text is P1. (Q3, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5
+  2026-12-18 23:58)
+- Resolved by the Operator in session, as recommended: `T3` is built as two commits, first the way
+  to keep a process running, then the firewall change. If the live check fails, the second is
+  reverted, and the other tickets go on behind the current firewall while D6 is redesigned. Writing
+  it into the text is P1. (Q4, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:58)
+- Resolved by the Operator in session, as recommended: Dispatch uses a launcher installed in the
+  image. When the launcher starts nothing, the Task keeps waiting, is not held, and does not count
+  toward the 8 sessions. `T11` lists D1, D2, and D9 under "Decisions". Writing it into the text is
+  P1. (Q5, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:58)
+- Resolved by the Operator in session, as recommended: `make remove INDEX=99` also removes the
+  volume of Task clones (`T7`), and `uat-cleanup` reminds the Operator to turn Dispatch on again if
+  it was on before the UAT (`T12`). Writing it into the text is P1. (Q6, @dylrei :: Rosalind 0.1.0 /
+  Claude Opus 5.5 2026-12-18 23:58)
+- Resolved by the Operator in session, as recommended: `T19` names the two approvals with no next
+  step branch. For a major Release's Plans it hands over to `start-release` (`T20`), and for
+  Validation it names `completing-a-release`. Writing it into the text is P1. (Q7, @dylrei ::
+  Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:58)
+- Resolved by the Operator in session, as recommended: `agent-tasking` gets one line in
+  `REQUIRED.md`, which the Operator applies, and the profiles do not change. "Dependencies" says so.
+  Writing it into the text is P1. (Q8, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:58)
 
 ## Future

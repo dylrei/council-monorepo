@@ -601,6 +601,53 @@ A UAT run in this repo is designed to be thrown away:
   (`COUNCIL_USAGE_CACHE=<path> make enoch`, as `LOCAL=1` already allows, passed through to the 
   devcontainer), or a launcher option to read a given file. (Rosalind 0.1.0 / Claude Opus 5.5 
   2026-12-18 18:31)
+- **P74** Take Slack off the critical path: one codeowner approval of a Release's `rc` PR, on its 
+  completed head commit, authorizes both the release tag and the merge. It replaces the Slack 
+  approval and the typed Confirmation, which today come before a PR approval that is needed 
+  anyway. Slack is kept for one-way notifications. In Release 0.3.0, Slack was unreachable from 
+  devcontainer 0 (P70), and its completion needed a one-time exception. @dylrei agreed in session 
+  to one approval on the `rc` PR.
+   - **Order:** `main`'s ruleset dismisses approvals when commits are pushed, so for a Release that 
+     merges into `main`, an approval given before the completion commit would be lost. The 
+     completion therefore runs before the approval:
+     1. Enoch squash-merges the step branches up to the Release Branch, as today
+     2. Enoch runs `make complete-release`, which makes the completion commit and the tag 
+        locally, then runs `make check` and `make test` on that commit. It pushes the Release 
+        Branch, but not the tag
+     3. Enoch comments on the `rc` PR, naming the commit and saying what approval authorizes: 
+        pushing the tag `<release-tag>` at that commit, and merging into the named parent
+     4. The Operator approves the PR
+     5. Enoch checks that CI passed, and that an approver's latest review is an approval given 
+        after that comment on the PR's current head, which is the commit the tag points to. It 
+        reads each review's `commit_id`, not `reviewDecision` alone. It then pushes the tag and 
+        merges
+   - **Approvers:** only an Operator listed as an approver counts (today `approvers` in 
+     `council/slack.yaml`), matched by GitHub login. An approval by anyone else, or by an App, 
+     does not count
+   - **Refusal or changes requested:** nothing is tagged on `origin` or merged. Agents MUST NOT 
+     move or delete a tag, so the Operator deletes the unpushed local tag before the completion 
+     is redone. Enoch reverts the completion commit with a new commit, the changes are made, and 
+     the procedure starts again from step 1
+   - **Record:** the GitHub review is the record of the approval. The working copy's "Release 
+     Approval" section, written before the completion, names the PR and says the approval is 
+     given there, since a later commit would dismiss it
+   - **Departure:** the Release says `RELEASED` on its Release Branch before it is approved, 
+     though not on its parent. `METHODOLOGY.md` has that status set when a release is tagged, 
+     which the local tag satisfies
+   - **UAT form:** the same, except that no tag is made or pushed
+   - **Changes, as a Process Fix before 0.4.0:** "Completing a Release" here, and the 
+     `completing-a-release` and `release-approval` skills (Jefferson). No code under `src/` 
+     changes; INTR's `post`, `await`, and `record` stay, unused by completions
+   - **Changes to 1.0.0's Release document, which the Operator decides:** its Completion Criteria 
+     and the text after them call for Slack approval
+   - **Changes in 0.5.0, recorded in its own step documents (P57):** above 95% usage with no 
+     terminal, the launcher holds the queue until the window resets and notifies the Operator, 
+     instead of asking in Slack (1.0.0 AUTO D11, `T23`); `await` reading from the Listener's log 
+     (D16) is dropped unless something else still needs it. D20's one-way posts stay, and a 
+     failed post MUST NOT stop work
+   - **P70** is no longer needed for completions, but still stands for any allowlisted host whose 
+     addresses change
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:48)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

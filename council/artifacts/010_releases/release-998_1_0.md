@@ -1,7 +1,7 @@
 ---
 name: release-998_1_0
 tag: 998.1.0
-status: TESTING
+status: RELEASED
 description: >-
   The working copy for Release 998.1.0, a minor Release of 999.0.0 in Release 0.3.0's UAT
 ---

@@ -1,6 +1,6 @@
 ---
 name: 998_1_0-UATX
-status: WIP
+status: COMPLETED
 project: UATX
 release: 998.1.0
 description: >-

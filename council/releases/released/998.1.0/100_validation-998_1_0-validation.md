@@ -1,6 +1,6 @@
 ---
 name: 998_1_0-validation
-status: WIP
+status: COMPLETED
 release: 998.1.0
 description: >-
   Validation for Release 998.1.0, the only minor Release of 999.0.0 in Release 0.3.0's UAT

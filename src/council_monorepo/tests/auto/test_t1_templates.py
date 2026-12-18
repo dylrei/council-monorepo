@@ -1,15 +1,17 @@
-"""AUTO T1: Verification and Validation templates (R1-R3)."""
+"""AUTO T1: Verification and Validation templates (R1-R3).
+
+0.2.0 AUTO R2 and R3's Validation case moved to `test_0_3_0_t1_validation_names.py`, where 0.3.0
+AUTO R1 and R2 replace them for the `-validation` name (0.3.0 AUTO Q2).
+"""
 
 from __future__ import annotations
 
-import pytest
 import yaml
 
 from council_monorepo.tests.auto.completion import ROOT
 from council_monorepo.tests.scripts.frontmatter import validate
 
 VERIFICATION = "council/artifacts/090_verification/.template.md"
-VALIDATION = "council/artifacts/100_validation/.template.md"
 ANNOTATION = ["Open Questions", "Proposals", "Discussion", "Future"]
 PLACEHOLDERS = {
     "<release-tag-with-underscores>": "9_8_7",
@@ -60,35 +62,9 @@ def test_r1_verification_template():
     )
 
 
-def test_r2_validation_template():
-    meta, lines, body = parts(VALIDATION)
-
-    assert meta["name"] == "<release-tag-with-underscores>"
-    assert meta["status"] == "REVIEW"
-    assert "project" not in meta
-    assert meta["release"] == "<release-tag>"
-    assert str(meta.get("description", "")).strip()
-    assert title(lines) == "# Validation for Release <release-tag>"
-    assert h2s(lines) == [
-        "Context",
-        "Test Plan",
-        "Environment",
-        "Script",
-        "Results",
-        *ANNOTATION,
-    ]
-    assert "| Step | Result | Observed | Operator | Time |" in section(body, "Results")
-
-
-@pytest.mark.parametrize(
-    ("template", "copy"),
-    [
-        (VERIFICATION, "council/artifacts/090_verification/9_8_7-ABC.md"),
-        (VALIDATION, "council/artifacts/100_validation/9_8_7.md"),
-    ],
-)
-def test_r3_filled_in_copies_pass_the_frontmatter_validation(tmp_path, template, copy):
-    text = (ROOT / template).read_text()
+def test_r3_filled_in_copies_pass_the_frontmatter_validation(tmp_path):
+    copy = "council/artifacts/090_verification/9_8_7-ABC.md"
+    text = (ROOT / VERIFICATION).read_text()
     for placeholder, value in PLACEHOLDERS.items():
         text = text.replace(placeholder, value)
     target = tmp_path / copy

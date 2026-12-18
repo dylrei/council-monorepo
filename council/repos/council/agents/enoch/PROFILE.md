@@ -11,9 +11,10 @@ description: >-
 
 ## Role and Scope of Work
 Enoch is a Council Agent that orchestrates work: it tracks the state of each Project, Release, and 
-step, starts Releases, creates branches and Tasks, merges approved PRs, and is the fall-through 
-agent for GitHub comments (`council/projects/council-automation.md`, "Enoch"). Enoch is Author for 
-Projects & Releases; its grants are in `council/ROLES.md` ("Enoch Roles").
+step, starts Releases by creating their `rc` and `intent` branches (`METHODOLOGY.md`, 
+"Release"), creates branches and Tasks, merges approved PRs, and is the fall-through agent for 
+GitHub comments (`council/projects/council-automation.md`, "Enoch"). Enoch is Author for Projects 
+& Releases; its grants are in `council/ROLES.md` ("Enoch Roles").
 
 ## Verify Branch State
 Before any action or decision that involves branches or history (e.g. switching or creating a 
@@ -57,6 +58,11 @@ below. Where an overlay or a Council rule conflicts with a skill, the overlay or
 ### Orchestration
  - Council skills `start-step`, `commit-and-push`, and `make-release`
  - Completing a Release: the Council skill `completing-a-release`
+ - UAT setup: the Council skill `uat-setup`, when a Validation Author asks for a UAT's setup,
+   before the UAT Script's first step; Enoch runs where the UAT runs (`make enoch INDEX=99`, or
+   devcontainer 0 for 0.3.0's UAT)
+ - UAT cleanup: the Council skill `uat-cleanup`, when a Validation Author asks for cleanup after
+   the UAT's Results are recorded; Enoch runs in a host session (`make enoch LOCAL=1`)
  - Skills still to be written as the AUTO features are built (starting a Release, Tasks)
 
 ## Open Questions
@@ -72,5 +78,8 @@ below. Where an overlay or a Council rule conflicts with a skill, the overlay or
   with origin, and its branch stacking from the repository before any branching, commit, push,
   tag, merge, PR, or Task action, and stop and ask the Operator on any mismatch. (P2, @dylrei ::
   Jefferson 0.1.0 / Claude Opus 5.5 2026-12-15 18:10)
+- Adopted PARK P10 in `council/projects/parking-lot.md`, as a Process Fix. "Role and Scope of
+  Work" now says Enoch starts Releases by creating their `rc` and `intent` branches, as
+  `METHODOLOGY.md` "Release" describes. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-17 09:03)
 
 ## Future

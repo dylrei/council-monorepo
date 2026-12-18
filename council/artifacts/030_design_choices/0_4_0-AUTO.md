@@ -222,7 +222,8 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   outside Claude Code's sandbox.
 - **Options considered:** One script allowed; no Tasks from host sessions.
 - **Rationale:** Follows 0.3.0 AUTO D14: one command reaches Docker, and no other.
-- **Consequences:** Whoever can change the script can run anything outside the sandbox (Q19).
+- **Consequences:** Whoever can change the script can run anything outside the sandbox, which D24 
+  guards against.
 - **Boundaries:** refines 0.3.0 AUTO D14.
 
 ### D20: A session claims its Task
@@ -258,6 +259,18 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   branch, so the changed rules have to say so. The grants in `council/ROLES.md` that "Workflow 
   Streamlining" names are the Operator's to apply.
 
+### D24: Host sessions cannot change what runs outside their sandbox
+- **Decision:** `.claude/enoch-settings.json` and `.claude/jefferson-settings.json` MUST deny writing 
+  to `scripts/council-task` and the `Makefile`, both for Claude Code's edit tools and for commands 
+  inside its sandbox.
+- **Options considered:** Denying writes to both files; relying on review alone.
+- **Rationale:** D19 and 0.3.0 AUTO D14 let these files run outside the sandbox, so a session that 
+  could edit them could run anything on the host.
+- **Consequences:** Changes to either file are made in a devcontainer, or by the Operator, and reach 
+  the host by review. Any other file these two run on the host needs the same protection, so 
+  Requirements MUST identify them.
+- **Boundaries:** refines 0.3.0 AUTO D14.
+
 ## Hazards and Guardrails
 - *Agents start with nobody watching:* D2 (nothing starts above 95% or on old figures), D13 (one 
   Dispatch, so one session at a time), D18 (a time limit). A Task grants no role or permission.
@@ -272,7 +285,8 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
 - *An approval must be for what is there now:* D3, D15, D17.
 - *A tag cannot be taken back:* D4, D15.
 - *Real and test Tasks must not mix:* D1, D13.
-- *All of 1.0.0's other hazards and guardrails:* unchanged.
+- *All of 1.0.0's other hazards and guardrails:* unchanged. D24 keeps host sessions inside their 
+  sandbox.
 
 ## Terms
 - **Waits for:** what an open Task needs next: its author, its owner, the Operator, or other Tasks 
@@ -287,12 +301,6 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   the Intent already requires a live check of it by the Operator.
 
 ## Open Questions
-- **Q19** [UNEXPECTED] D19 lets a host session run `scripts/council-task` outside the sandbox. A
-  session that can edit the script could make it do anything on the host, and the `Makefile` has
-  the same gap today through `make remove` (0.3.0 AUTO D14). Should host sessions be kept from
-  changing both files? Recommended: yes, Enoch's and Jefferson's host settings deny writing to
-  either, for their edit tools and inside the sandbox; changes to them are made in a devcontainer
-  and reach the host by review. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
 
 ## Proposals
 
@@ -337,5 +345,8 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   5.5 2026-12-18 22:43)
 - Resolved by the Operator in session, as recommended: the skills added and removed. Written into
   D23. (Q18, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: host sessions are kept from changing
+  `scripts/council-task` and the `Makefile`. Written into D24. (Q19, @dylrei :: Rosalind 0.1.0 /
+  Claude Opus 5.5 2026-12-18 22:45)
 
 ## Future

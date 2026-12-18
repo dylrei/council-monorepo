@@ -629,6 +629,17 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P80** "High-Level Sequence" has Enoch begin watching the PR for approval from 0.4.0. Change it to 
+  say that, until GitHub approvals become Events (Release 0.6.0), the Operator tells Enoch, at a 
+  terminal or with a Task, and Enoch checks the approval on GitHub before acting; no session watches 
+  a PR. Also say that Release 0.4.0 closes its own steps this way from Verification on. From 0.4.0's 
+  Intent, Q2 and Q3. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
+- **P81** "Agent Tasking" has an Operator who owns a Task notified by Slack message. Add that in 
+  Release 0.4.0 the Operator instead finds the Tasks waiting for them with `council-task`, and that 
+  Slack messages come in Release 0.5.0. From 0.4.0's Intent, Q4. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
+- **P82** Add to "Listener and Dispatch" that a Task whose session fails, or ends without moving the 
+  Task forward, is not started again until the Operator says so, and that the Operator can stop 
+  Dispatch at any time without stopping the devcontainer. From 0.4.0's Intent, Q5. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

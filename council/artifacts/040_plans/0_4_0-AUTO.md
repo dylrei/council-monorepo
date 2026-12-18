@@ -284,9 +284,11 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 
 ## Dependencies
 - **Changes outside Implementation's grant.** Nearly every ticket changes files Hamilton cannot edit
-  in that step (Q1): the `Makefile`, `.devcontainer/`, `scripts/`, and `.claude/` (`T1`-`T4`, `T7`,
-  `T9`, `T11`, `T12`), and skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md` (`T4`, `T9`, `T12`,
-  `T13`, `T15`-`T20`).
+  in that step:
+  - The Operator applies changes to the `Makefile`, `.devcontainer/`, `scripts/`, and `.claude/`,
+    drafted by Hamilton (`T1`-`T4`, `T7`, `T9`, `T11`, `T12`).
+  - Jefferson writes the changes to skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md`, in
+    sessions on the `implementation` branch (`T4`, `T9`, `T12`, `T13`, `T15`-`T20`).
 - **The firewall's live check (`T3`).** The Operator runs it in devcontainer 99, with no agent
   session there. Devcontainer 0 MUST NOT be started again with `make start` until the check has
   passed, because that rebuilds it with the changed firewall.
@@ -314,19 +316,16 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 - As a canary, each step can find gaps that become AUTO Proposals and change later tickets.
 
 ## Open Questions
-- **Q1** [UPSTREAM] Who makes the changes that fall outside the Implementation step's grant?
-  Recommended: as in 0.3.0, Hamilton drafts the `Makefile`, `.devcontainer/`, `scripts/`, and
-  `.claude/` changes and the Operator applies them. As in 0.2.0, Jefferson, who holds the Author Role
-  on skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md`, writes those in sessions on the
-  `implementation` branch. The alternative is that the Operator applies all of them, as in 0.3.0.
-  (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:32)
-- **Q2** [OTHER] Is the breakdown right: 20 tickets of at most one session each, with the blocking
-  edges above, and the first test case (`T14`) run before Enoch's skills are written? Recommended:
-  yes. One session per ticket is also what D16 has Enoch assume when it creates one Task per ticket.
-  (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:32)
 
 ## Proposals
 
 ## Discussion
+- Resolved by the Operator in session, as recommended: Hamilton drafts the `Makefile`,
+  `.devcontainer/`, `scripts/`, and `.claude/` changes and the Operator applies them; Jefferson writes
+  the skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md` on the `implementation` branch. Written
+  into "Dependencies". (Q1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:37)
+- Resolved by the Operator in session, as recommended: the 20 tickets, their blocking edges, and
+  their order stand, with the first test case (`T14`) before Enoch's skills. (Q2, @dylrei ::
+  Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:37)
 
 ## Future

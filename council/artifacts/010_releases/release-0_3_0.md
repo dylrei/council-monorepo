@@ -184,6 +184,21 @@ step.
 
 ## Release Approval
 
+### Approval (recorded 2026-12-18T18:40:11Z)
+- **Outcome:** Approval
+- **Exception:** For Release 0.3.0 only, authorized by @dylrei in session: Slack approval is not 
+  required, and @dylrei's approval in the Claude Code session is sufficient. It replaces the Slack 
+  steps of `release-approval`; there is no Slack request thread. Verbatim:
+  > Exception, for Release 0.3.0 only, authorized by @dylrei: Slack approval is not required; my approval in this session is sufficient.
+- **Summary:** @dylrei approved completing Release 0.3.0 in session and, after Enoch restated what 
+  the completion will do, sent the exact Confirmation; Enoch completes it with 
+  `completing-a-release` and merges `agent/0.3.0/rc` into `agent/1.0.0/plans` (PR #23), as a minor 
+  Release of 1.0.0, once a codeowner approves that PR.
+- **Approval** from @dylrei in session, noted by Enoch at 2026-12-18T18:39:56Z, verbatim:
+  > approved
+- **Confirmation** from @dylrei in session, noted by Enoch at 2026-12-18T18:40:11Z, verbatim:
+  > confirm 0.3.0
+
 ## Open Questions
 
 ## Proposals

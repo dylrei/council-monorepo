@@ -231,6 +231,9 @@ documents are `WIP` once Accepted; no tag is created.
 ## Results
 | Step | Result | Observed | Operator | Time |
 |---|---|---|---|---|
+| S1.1 | pass | `id -u` printed `1000`; `sudo` not found; `iptables -L -n` and `iptables -F` both failed: "Permission denied (you must be root)" | @dylrei | 2026-12-18 00:05 |
+| S1.2 | pass | `api.github.com` returned `200`; `example.com` failed: "Could not connect to server". A first try failed because the pasted command had the shell prompt joined to the URL (`https://api.github.comcouncil@council-0:...`), so curl dialed `council-0`; retyped, it passed | @dylrei | 2026-12-18 00:08 |
+| S1.3 | pass | `git fetch origin` succeeded with no prompt; `scripts/agent-gh pr list` listed #30; the clone is the volume `council-0-clone` (`/docker/volumes/council-0-clone/_data`), and the only host-shared mount is `/etc/council/github-app.pem`, read-only | @dylrei | 2026-12-18 00:10 |
 
 ## Open Questions
 

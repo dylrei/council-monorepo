@@ -57,6 +57,10 @@ contradictions are identified:
    a devcontainer), the target says so and that the command runs on the host, and an error from 
    `docker compose ps` is shown, not reported as "not running"
  - The image includes a text editor, `vim`, so the Operator can edit files in a devcontainer shell
+ - The Operator can get text copied in a devcontainer session (Claude Code's `/copy`) into the host's 
+   clipboard every time. Release 0.4.0 looks briefly for why pasting fails; if there is no easy fix, 
+   it adds a `make` target, run on the host, that copies the text `/copy` saved in the container to 
+   the host's clipboard
  - A devcontainer's clone has its git submodules initialized at their pinned commits, both when it 
    is first cloned and when an existing clone is reused, so agent sessions have the external 
    skills their `PROFILE.md` names
@@ -625,14 +629,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P79** Copying text out of an agent session in a devcontainer is unreliable. On 2026-12-18, Claude 
-  Code's `/copy` in devcontainer 0 said the text was sent to the terminal's clipboard, but @dylrei 
-  could not paste it, and reports the same during Release 0.3.0's UAT, where it seemed that only the 
-  first copy worked. The cause is not known. `/copy` also saves the text in the container 
-  (`/tmp/claude-1000/copy.text`), so until this is fixed, the Operator can run, on the host, `docker 
-  exec council-0-devcontainer-1 cat /tmp/claude-1000/copy.text | pbcopy`. Proposed for Release 0.4.0: 
-  find the cause (the terminal, `docker compose exec`, or Claude Code), then fix it, or add a `make` 
-  target that copies the saved text to the host's clipboard. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1051,6 +1047,11 @@ A UAT run in this repo is designed to be thrown away:
 - Adopted by the Operator in session, for Release 0.4.0. The devcontainer image has no text editor, so
   the Operator could not edit a file in its shell; "Devcontainer" now has the image include `vim`.
   (P78, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
+- Adopted by the Operator in session, for Release 0.4.0, to be kept small. "Devcontainer" now says
+  copied text reaches the host's clipboard, by an easy fix or a `make` target. On 2026-12-18 in
+  devcontainer 0, `/copy` reported success but the Operator could not paste, and reports the same in
+  Release 0.3.0's UAT; the cause is not known. Until then, on the host: `docker exec
+  council-0-devcontainer-1 cat /tmp/claude-1000/copy.text | pbcopy`. (P79, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:24)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

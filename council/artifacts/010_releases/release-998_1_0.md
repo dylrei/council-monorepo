@@ -1,7 +1,7 @@
 ---
 name: release-998_1_0
 tag: 998.1.0
-status: WIP
+status: TESTING
 description: >-
   The working copy for Release 998.1.0, a minor Release of 999.0.0 in Release 0.3.0's UAT
 ---
@@ -34,6 +34,10 @@ Intent and Design Choices MAY consist of little more than a reference to 999.0.0
 ## Implementation
 
 ## Verification
+Completed. `090_verification/998_1_0-UATX.md` was Accepted on PR #41, approved by @dylrei on
+2026-12-18 on its head commit `5052d6c`. UATX D1 (999.0.0's D1 by reference) conforms, and the
+Completion Criterion is met (`test_r1_greet_returns_hello_from_uatx` passes). No Open Questions
+were raised and no nonconformance was accepted.
 
 ## Release Candidate
 Checked by `make-release` on the approved commit `4b8136d` (head of

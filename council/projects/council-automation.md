@@ -171,7 +171,8 @@ Support interactions via GitHub by:
        directly back
      - When owner is an operator, notification is made by sending operator a message. In the 
        future, we will define multiple ways to notify operators. For now, assume that operator 
-       notification is made by Slack message
+       notification is made by Slack message, from Release 0.5.0. In Release 0.4.0 no message is 
+       sent: the Operator finds the Tasks waiting for them with `council-task`
    - (Session C0[, C1, C2, ...]) Owner (agent or operator) views Open Questions and Proposals 
      and answers them on the Task, which then waits for its Author. Author agent reviews the 
      answers and asks new questions as-needed, notifying owner of new questions/proposals as before.
@@ -250,6 +251,9 @@ GitHub ("GitHub Interaction Support").
    an agent (a new one, or one just answered) and starts that agent through the launcher, one 
    session at a time. The Event queue, the Listener, GitHub Events, ticks, session records, and 
    health checks stay in Release 0.5.0, which extends it
+ - Dispatch MUST NOT start a Task again after its session fails, or ends without moving the Task 
+   forward, until the Operator says so
+ - The Operator can stop Dispatch at any time without stopping the devcontainer
  - Launch Listener and Dispatch when the devcontainers are started (e.g. as services in the same 
    docker-compose file)
  - Nothing in AUTO waits on a Slack reply, so `await` reading Slack Events from the Listener (1.0.0 
@@ -516,11 +520,16 @@ a PR from inside a session. Approval drives the next step without the Operator s
    completed
  - Author runs `council-task export` (>=0.4.0), so the PR carries the records of completed Tasks
  - Author runs commit-and-push
- - Future (>=0.4.0): Enoch processes Task and begins watching PR for approval
  - Codeowner approves PR
+ - Until GitHub approvals become Events (Release 0.6.0), the Operator tells Enoch that the PR is 
+   approved, at a terminal or with a Task. Enoch MUST check the approval on GitHub before acting on 
+   it, and no session watches the PR
  - Enoch creates next branch needed. After Validation, which has no next branch, Enoch instead 
    starts the completion ("Completing a Release")
  - Future (>=0.4.0): Enoch prompts Author of next step to begin work
+
+Release 0.4.0 closes its own steps this way from Verification on, once the changed rules and skills 
+are Accepted with its Implementation step. Its earlier steps close under the rules before it.
 
 #### Changes Required
 `METHODOLOGY.md`:
@@ -629,17 +638,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
-- **P80** "High-Level Sequence" has Enoch begin watching the PR for approval from 0.4.0. Change it to 
-  say that, until GitHub approvals become Events (Release 0.6.0), the Operator tells Enoch, at a 
-  terminal or with a Task, and Enoch checks the approval on GitHub before acting; no session watches 
-  a PR. Also say that Release 0.4.0 closes its own steps this way from Verification on. From 0.4.0's 
-  Intent, Q2 and Q3. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
-- **P81** "Agent Tasking" has an Operator who owns a Task notified by Slack message. Add that in 
-  Release 0.4.0 the Operator instead finds the Tasks waiting for them with `council-task`, and that 
-  Slack messages come in Release 0.5.0. From 0.4.0's Intent, Q4. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
-- **P82** Add to "Listener and Dispatch" that a Task whose session fails, or ends without moving the 
-  Task forward, is not started again until the Operator says so, and that the Operator can stop 
-  Dispatch at any time without stopping the devcontainer. From 0.4.0's Intent, Q5. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:07)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1063,6 +1061,16 @@ A UAT run in this repo is designed to be thrown away:
   devcontainer 0, `/copy` reported success but the Operator could not paste, and reports the same in
   Release 0.3.0's UAT; the cause is not known. Until then, on the host: `docker exec
   council-0-devcontainer-1 cat /tmp/claude-1000/copy.text | pbcopy`. (P79, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:24)
+- Adopted by the Operator in session, for Release 0.4.0. "High-Level Sequence" now has the Operator
+  tell Enoch of an approval until GitHub approvals become Events, with Enoch checking it on GitHub
+  and no session watching the PR, and says 0.4.0 closes its own steps this way from Verification on.
+  (P80, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
+- Adopted by the Operator in session. "Agent Tasking" now says Slack messages to an Operator come in
+  Release 0.5.0, and that in 0.4.0 the Operator finds waiting Tasks with `council-task`.
+  (P81, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
+- Adopted by the Operator in session, for Release 0.4.0. "Listener and Dispatch" now holds a Task
+  whose session fails or makes no progress until the Operator says so, and lets the Operator stop
+  Dispatch without stopping the devcontainer. (P82, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:10)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

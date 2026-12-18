@@ -58,6 +58,11 @@ below. Where an overlay or a Council rule conflicts with a skill, the overlay or
 ### Orchestration
  - Council skills `start-step`, `commit-and-push`, and `make-release`
  - Completing a Release: the Council skill `completing-a-release`
+ - UAT setup: the Council skill `uat-setup`, when a Validation Author asks for a UAT's setup,
+   before the UAT Script's first step; Enoch runs where the UAT runs (`make enoch INDEX=99`, or
+   devcontainer 0 for 0.3.0's UAT)
+ - UAT cleanup: the Council skill `uat-cleanup`, when a Validation Author asks for cleanup after
+   the UAT's Results are recorded; Enoch runs in a host session (`make enoch LOCAL=1`)
  - Skills still to be written as the AUTO features are built (starting a Release, Tasks)
 
 ## Open Questions

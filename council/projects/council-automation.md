@@ -338,7 +338,8 @@ through Implementation):
  - `name: <release-tag-with-underscores>-<project-code>` (matching the file name, e.g. 
    `0_1_0-INFRA`), `project: <project-code>`, and `release: <release-tag>` in the frontmatter 
    (Validation, being one document per Release, without `project`, and named 
-   `<release-tag-with-underscores>`, e.g. `0_1_0`)
+   `<release-tag-with-underscores>-validation`, e.g. `0_3_0-validation`, as "Validation Document 
+   Names" sets)
  - The project and release in the title
  - The sections the `verify-design-choices` and `user-acceptance-testing` skills write, then the 
    Annotation Sections
@@ -546,8 +547,78 @@ A UAT run in this repo is designed to be thrown away:
 ## Features Built
 
 ## Open Questions
+- **Q22** [CLARIFY] Each Release's Requirements document numbers its requirements from R1 (and its 
+  tickets from T1), so 0.2.0 AUTO's R1-R19 and 0.3.0 AUTO's R1-R29 reuse the same numbers, as do 
+  their tests (`test_r1_...`), which 0.3.0 tells apart only by file name 
+  (`test_0_3_0_t<n>_<slug>.py`). Should Requirements, and perhaps every step document's numbered 
+  items (D, T, R, LC), use numbers unique across Releases that are never reused, as Q and P 
+  numbers are within a file? (@dylrei 2026-12-17 11:41)
 
 ## Proposals
+- **P67** Headless (`claude -p`) sessions do not update the usage cache: in Release 0.3.0's LC6 
+  (2026-12-17), a headless session in devcontainer 0 answered, and the cache's `written_at` stayed 
+  at the time of the earlier interactive session. "Usage Check" says to check this; it should now 
+  say that only interactive sessions refresh the cache, and Dispatch (1.0.0 `T21`, Release 0.5.0) 
+  needs another way to keep the cache fresh before it starts headless sessions through the 
+  launcher, e.g. a minimal interactive refresh, or treating a cache older than some age as stale 
+  and asking. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 14:52)
+- **P68** "UAT Isolation" makes the trivial release major 999.0.0, decomposed into minor Releases 
+  998.1.0, 998.2.0, ..., and `uat-setup` starts it as `METHODOLOGY.md` "Release" describes. But a 
+  minor Release's `rc` stacks on its major release's `plans` branch, so no 998.Y.0 can start until 
+  999.0.0's Intent, Design Choices, and Plans are Accepted, and no procedure says who runs those 
+  steps or how. Found writing Release 0.3.0's Validation Test Plan, which runs them as ordinary 
+  step runs on UAT-form branches. "UAT Isolation" and `uat-setup` should say how a UAT reaches 
+  998.1.0: e.g. the UAT runs 999.0.0's first three steps, with minimal documents, before the 
+  first minor Release; or `uat-setup` also creates 999.0.0's Intent, Design Choices, and Plans 
+  documents and branches from the approved Test Plan, as a recorded departure from the step 
+  process for the trivial major release only. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-17 23:58)
+- **P69** Devcontainer clones do not initialize git submodules. In Release 0.3.0's Validation 
+  (S4.2), `git submodule status` in devcontainer 0's clone showed `council/repos/external/
+  mattpocock-skills` and `council/repos/external/superpowers` uninitialized and empty, so every 
+  agent session in a devcontainer runs without the external skills its `PROFILE.md` names 
+  (`grilling`, the `code-review` overlays, `superpowers`). The Operator chose to continue the UAT 
+  without them. "Devcontainer" should say the clone is made with its submodules at their pinned 
+  commits (e.g. `git clone --recurse-submodules`, or `git submodule update --init` when the clone 
+  volume is created), with any hosts that needs on the allowlist. (Rosalind 0.1.0 / Claude Opus 
+  5.5 2026-12-18 18:24)
+- **P70** The devcontainer firewall allows each allowlisted host only at the addresses it resolves 
+  to at container start (`init-firewall.sh`: `dig` once, then `ipset add`). A host whose 
+  addresses change (e.g. behind a CDN) is blocked while still on the allowlist. In Release 
+  0.3.0's Validation (S4.7), `slack.com` was unreachable from devcontainer 0, so 
+  `release-approval` could not reach Slack; a minute after a restart, the firewall's set held 
+  108.139.10.x while `slack.com` resolved to 13.226.38.x, so restarting does not help. S4.7 ran 
+  from the host instead, departing from 0.3.0 AUTO D9. "Devcontainer" and 0.3.0 AUTO D3's 
+  exact-hosts rule should say how allowed addresses stay current: e.g. re-resolve the allowlist 
+  on a schedule or before each connection through a DNS-aware filter (dnsmasq or similar adding 
+  answers to the set), allow a host's published ranges as is done for GitHub, or filter by name 
+  through an allowlisting proxy. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 18:24)
+- **P71** `uat-cleanup` deletes the UAT's local branches with `git branch -D`, which also removes 
+  each branch's upstream entries from `.git/config`. In a host session Enoch's sandbox keeps 
+  `.git/config` read-only, so in Release 0.3.0's Validation (S4.9) `git branch -D` printed 
+  "error: could not lock config file .git/config" for each of the 7 local branches it deleted, 
+  and their `branch.agent/uat/998.1.0/<step>` entries stayed in the host's `.git/config`. The 
+  branches were deleted; only the stale entries remain. `uat-cleanup` should say what happens to 
+  those entries: e.g. the Operator removes them (`git config --remove-section 
+  branch.<name>`), or UAT branches are created without upstream tracking (as `start-step` and 
+  `commit-and-push` already require of agents), so there are none to remove; and it should say 
+  how the error is reported rather than read as a failed deletion. (Rosalind 0.1.0 / Claude Opus 
+  5.5 2026-12-18 18:24)
+- **P72** When `make enoch` (`LOCAL=0`) is refused at the usage prompt, `docker compose exec` 
+  exits non-zero and Docker Desktop appends "What's next: Debug this Compose error with Gordon → 
+  docker ai ...", so an expected refusal reads as a Compose error (Release 0.3.0's Validation, 
+  S2.2). The `make` targets that run `docker compose` should keep Docker Desktop's hints out of 
+  their output (e.g. `DOCKER_CLI_HINTS=false` in the `Makefile`'s Compose commands), so that only 
+  the launcher's own message explains a refusal. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 
+  18:31)
+- **P73** Every interactive session in a devcontainer writes the shared usage cache 
+  (`/home/council/.claude/usage-cache.json`) through its statusline, so a cache written by hand 
+  lasts only until any running session's next update. In Release 0.3.0's Validation (S2), the 
+  Validation Author's own session overwrote the test cache, which had to be rewritten before each 
+  `make enoch`. "Usage Check" should give a way to test the launcher's threshold that a running 
+  session cannot disturb: e.g. a separate cache path given for one command 
+  (`COUNCIL_USAGE_CACHE=<path> make enoch`, as `LOCAL=1` already allows, passed through to the 
+  devcontainer), or a launcher option to read a given file. (Rosalind 0.1.0 / Claude Opus 5.5 
+  2026-12-18 18:31)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -907,6 +978,10 @@ A UAT run in this repo is designed to be thrown away:
   a Release Branch into its parent with a merge commit, retargets PRs to that parent, and, when the
   parent is `main`, merges `main` down every open Release stack. (@dylrei :: Enoch 0.1.0 / Claude
   Opus 5.5 2026-12-16 14:36)
+- Adopted. "Verification and Validation Templates" now names the Validation document
+  `<release-tag-with-underscores>-validation` (e.g. `0_3_0-validation`), as "Validation Document
+  Names" sets, so the feature text matches 0.3.0 AUTO D1. (P66, @dylrei :: Enoch 0.1.0 / Claude
+  Opus 5.5 2026-12-17 12:01)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

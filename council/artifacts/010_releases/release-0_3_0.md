@@ -1,7 +1,7 @@
 ---
 name: release-0_3_0
 tag: 0.3.0
-status: WIP
+status: TESTING
 description: >-
   The working copy for Release 0.3.0, a minor Release of 1.0.0
 ---
@@ -126,6 +126,16 @@ overrides, and two push spellings were not denied; 13 Minors are deferred. `make
 passed, 8 skipped. The step produced AUTO P67 (headless sessions do not update the usage cache).
 
 ## Verification
+Accepted: `090_verification/0_3_0-AUTO.md` (PR #29, approved at `3192bb9`), verifying the 
+Implementation at `661740a` against 0.3.0's Design Choices D1-D14, and the 1.0.0 Design Choices 
+0.3.0 applies in full (D2, D7, D12-D14, D17, D18, D24, D30) or in part (D10, D25, D29). Rosalind 
+assessed every one; Hamilton added no rows before the PR was Accepted. All conform except D13: 
+`uat-cleanup` runs on the host (D14), so the UAT's local `agent/uat/...` branches stay in 
+devcontainer 0's clone. The Operator accepted this (Q1), and the branches are to be noted in the 
+Validation Results. Completion Criteria: the prompt-free session in devcontainer 0 (LC1-LC5), 
+`make enoch` asking above 95% (LC7), and the written UAT procedures are met; the 
+`0_3_0-validation.md` name and the check of `T3`'s tag logging are left to Validation. `make 
+check` passes; `make test`: 272 passed. The step produced no AUTO Proposals.
 
 ## Release Candidate
 `make-release` on the approved Implementation commit `f8c77d2`: every feature is implemented, and 
@@ -147,6 +157,30 @@ none was added or dropped. Tagged `0.3.0-rc.1`.
 Mode: User Acceptance Testing (`user-acceptance-testing`), under UAT Isolation. 0.3.0's Validation 
 is the first run of its own UAT procedures (`T10`), in devcontainer 0, and also checks `T3`'s tag 
 logging on a UAT-form branch.
+
+Release Candidate `0.3.0-rc.1` (`f8c77d2`) passed on 2026-12-18 
+(`council/artifacts/100_validation/0_3_0-validation.md`; PR #30), with @dylrei observing every 
+step.
+ - S1, a prompt-free session in devcontainer 0: not root, no `sudo`, firewall rules unchangeable; 
+   `api.github.com` reachable and `example.com` not; its own clone volume (`council-0-clone`) and 
+   the App's credentials; this Validation's own session ran with no permission prompt.
+ - S2, the usage check: with a 96% test cache, `make enoch` with `LOCAL=0` and `LOCAL=1` asked 
+   before starting; `n` started nothing and exited non-zero, and `y` started Enoch.
+ - S3, the Validation document's name: `0_3_0-validation.md`, `name: 0_3_0-validation` unquoted, 
+   `make check` passes.
+ - S4, the UAT procedures' first run: Enoch's `uat-setup` made `agent/uat/0.3.0/main` at 
+   `f8c77d2` and the trivial Project `UATX` and Releases 999.0.0 and 998.1.0; 999.0.0's Intent, 
+   Design Choices, and Plans and every 998.1.0 step ran on `agent/uat/...` branches, all twelve 
+   PRs titled `UAT:`. `make-release` logged `git tag -a 998.1.0-rc.1 ...` and `make 
+   complete-release` logged `git tag -a 998.1.0 -m "Release 998.1.0"`; no tag was created and 
+   `main` is unchanged. `uat-cleanup`, from a host session, deleted the UAT's 13 branches on 
+   `origin`; the 12 local `agent/uat/...` branches in devcontainer 0's clone remain, as 
+   Verification Q1 accepted. By the Operator's decisions, the UAT continued without the external 
+   skills, which devcontainer clones do not initialize (AUTO P69), and 998.1.0's completion ran 
+   from the host, because the devcontainer's firewall blocked Slack (AUTO P70), departing from D9 
+   for that step.
+ - S5, the canary's gaps: @dylrei agreed that the eleven gaps listed are real and recorded where 
+   they can be acted on, six found during the Validation. The step produced AUTO P68-P73.
 
 ## Release Approval
 

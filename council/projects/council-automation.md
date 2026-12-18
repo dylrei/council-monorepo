@@ -629,6 +629,53 @@ A UAT run in this repo is designed to be thrown away:
   hand them to the Operator, as today, only where it does not. Since P74, a completion needs no 
   Slack, so it can run in devcontainer 0. If adopted, P62 and Q19-Q21 (Future) are closed as 
   obsolete, and Jefferson changes the skill with P74's changes, as a Process Fix. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- **P77** Keep open Tasks in a small database instead of in git, and commit them to the repository 
+  only as records. "Agent Tasking" passes Tasks between agents as files pushed to the Release 
+  Branch and then moved to a step branch, about five commits for a simple Task. Besides the churn, 
+  a Task commit on a step branch or a Release Branch moves its PR's head, and an approval counts 
+  only on the current head ("Workflow Streamlining", P74). @dylrei agreed in session to a small 
+  database as an intermediate step, with Tasks added to the repository at the end of a step or a 
+  Release, so that the repository keeps the records but does not carry messages between agents.
+   - **Store:** one SQLite database on a new Docker volume that every devcontainer mounts; today 
+     each has only its own volumes. A UAT uses its own database, removed at cleanup, so its Tasks 
+     never mix with real ones
+   - **Access:** only through `council-task` (1.0.0 AUTO D19), for agents and Operators: create, 
+     list, show, review, ask, answer, and change status. Nothing else reads or writes the 
+     database, so it can be replaced later (e.g. by Postgres, or with a message broker added) 
+     without changing how agents work. A host session (`LOCAL=1`) runs the command in a 
+     devcontainer
+   - **Unchanged:** a Task's `owner`, `author`, `reviewers`, `branch`, and Release; the DRAFT -> 
+     REVIEW -> WIP -> COMPLETED workflow; that a Task grants no role; and that a `COMPLETED` Task 
+     never changes
+   - **Simpler:** a Task gets its `<agent-code>-T<serial>` name when it is created, so the SHA-256 
+     identifier, the rename, and the move between branches are dropped. Questions and answers are 
+     added to the Task itself, instead of as a new Task for each reply
+   - **Records, at the end of each step:** in the closing work, before `commit-and-push`, the 
+     step's Author runs `council-task export`, which writes each `COMPLETED` Task of the Release 
+     that is not yet exported to `council/artifacts/000_tasks/<author-name>/
+     <release-tag>-<agent-code>-T<serial>.md`, with its questions, answers, and status history. 
+     The PR approval then covers them. Since a `COMPLETED` Task never changes, each file is 
+     committed once. A Task still open is left for a later export
+   - **Records, at the end of the Release:** before `make complete-release`, Enoch exports and 
+     commits the rest, and stops and tells the Operator if any Task of the Release is still open. 
+     No Task is made for the completion itself, whose record is the `rc` PR
+   - **If the database is lost,** only Tasks not yet exported are lost. Decisions still go in the 
+     step documents, as now. A new database continues each agent's serials from the exported files
+   - **Finding work:** in 0.4.0 the Operator still starts each session (`make <agent> 
+     TASK=<id>`). Later, Dispatch's check for work (1.0.0 AUTO D15) queries the database instead of 
+     git branches. This proposal does not decide whether a minimal Dispatch moves to 0.4.0
+   - **Considered:** Tasks as files in git, as now; AMQP, which suits many consumers on several 
+     machines, but holds messages rather than Tasks with status and history, so a database would 
+     be needed as well; and GitHub Issues. Revisit a broker when agents run on several machines or 
+     other systems send work
+   - **Cost:** open Tasks cannot be read or edited in GitHub, and 0.4.0 adds a volume and a 
+     database
+   - **Changes:** "Agent Tasking" here, including its first test case, and 0.4.0's plan; 0.4.0's 
+     Design Choices and Plans record the departures from 1.0.0 AUTO D15 and D19 and from 
+     `T11`-`T14` (P57). Jefferson changes the Task text in `FRAMEWORK.md` and `METHODOLOGY.md`. In 
+     `council/ROLES.md`, the Operator removes the grant to push Task files to a Release Branch 
+     and allows committing exported ones
+  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:13)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

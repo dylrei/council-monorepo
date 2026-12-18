@@ -655,18 +655,24 @@ A UAT run in this repo is designed to be thrown away:
 - **P84** Bring the feature text in line with Release 0.4.0's Design Choices 
   (`council/artifacts/030_design_choices/0_4_0-AUTO.md`), once they are Accepted:
   - "Devcontainer": allowlisted hosts are re-resolved every 30 seconds into the firewall, then 
-    `/etc/hosts` (D6); the clipboard target is `make copy` (D7)
-  - "Agent Tasking": what a Task waits for (D9), Task families (D10), Operator acts (D11), claims 
-    (D20), and `reviewers` as a record only (D22)
-  - "Listener and Dispatch": a clone per Task in place of 1.0.0 AUTO D22's worktrees (D8), the limit 
+    `/etc/hosts` (D6); the clipboard target is `make copy` (D7); `LOCAL=1` with `TASK=` is refused 
+    (D8); `council-task` and Dispatch are installed in the image (D1)
+  - "Agent Tasking": what a Task waits for, with no circles (D9), Task families (D10), Operator acts 
+    (D11), claims (D20), and `reviewers` as a record only (D22)
+  - "Listener and Dispatch": a clone per Task, for terminal sessions on a Task too, in place of 
+    1.0.0 AUTO D22's worktrees (D8), holding a Task after a terminal session as well (D9), the limit 
     of 8 sessions (D10), the switch (D12), one Dispatch per Task database (D13), the 4-hour limit 
     (D18), and session logs (D21)
   - "Workflow Streamlining" and "Enoch": the conditions for Enoch to signal acceptance (D14), the 
-    approval check as code (D15), a step's Tasks (D16), the Operator's answer to the approval Task 
-    (D17), and the skills added and removed (D23)
+    approval check as code (D15), a step's Tasks, including one per ticket in Implementation (D16), 
+    the Operator's answer to the approval Task, for approvals and requested changes (D17), the 
+    release-candidate tag made by Enoch after the approval (D3), and the skills added and removed 
+    (D23)
+  - "Completing a Release": in 0.4.0 the Operator starts Enoch at a terminal, with no Task (D17)
+  - "UAT Isolation": `make remove INDEX=99` also removes the UAT's Task database and logs (D1)
   - "Build Workflow": Enoch starts a Release with `start-release` (D23)
 
-  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+  (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43, extended 2026-12-18 23:21)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

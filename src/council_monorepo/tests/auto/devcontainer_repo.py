@@ -175,6 +175,8 @@ class MakeRepo:
         key.write_text("not a real key\n")
         slack = self.root / "slack.env"
         slack.write_text("SLACK_BOT_TOKEN=xoxb-test\nSLACK_APP_TOKEN=xapp-test\n")
+        pubkey = self.root / "keys" / "pycharm.pub"
+        pubkey.write_text("ssh-ed25519 not-a-real-key test\n")
         values: dict[str, str | None] = {
             "COUNCIL_GITHUB_APP_ID": "12345",
             "COUNCIL_GITHUB_APP_INSTALLATION_ID": "67890",
@@ -182,6 +184,7 @@ class MakeRepo:
             "COUNCIL_SLACK_ENV_FILE": str(slack),
             "COUNCIL_GIT_USER_NAME": "Council Bot",
             "COUNCIL_GIT_USER_EMAIL": "bot@example.invalid",
+            "COUNCIL_PYCHARM_PUBKEY": str(pubkey),
         }
         values.update(overrides)
         return self.env(**{k: v for k, v in values.items() if v is not None})

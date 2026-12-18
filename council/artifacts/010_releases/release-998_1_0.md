@@ -60,6 +60,9 @@ git tag -a 998.1.0-rc.1 -m "Release candidate 998.1.0-rc.1" 4b8136da96147f9a5859
 Mode: User Acceptance Testing, a one-step UAT script: the Operator runs `uv run python -c "from
 council_monorepo.uatx import greet; print(greet())"` and sees `Hello from UATX`.
 
+Passed on 2026-12-18 01:44: @dylrei ran the script on `agent/uat/998.1.0/validation` and saw
+`Hello from UATX` (`100_validation/998_1_0-validation.md`).
+
 ## Release Approval
 
 ## Open Questions

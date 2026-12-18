@@ -53,6 +53,13 @@ contradictions are identified:
      discussion on the status and next steps for the identified Task (see Agent Tasking)
  - The `make` targets that run `docker compose` keep Docker Desktop's hints out of their output 
    (`DOCKER_CLI_HINTS=false`), so that only the launcher's own message explains a refusal
+ - A devcontainer's clone has its git submodules initialized at their pinned commits, both when it 
+   is first cloned and when an existing clone is reused, so agent sessions have the external 
+   skills their `PROFILE.md` names
+ - An allowlisted host stays reachable when its addresses change while the container runs, and 
+   every other host stays blocked. Release 0.4.0's Design Choices pick how (e.g. re-resolving the 
+   allowlist on a schedule, a DNS-aware filter, or an allowlisting proxy) and record the change to 
+   0.3.0 AUTO D3's exact-hosts rule
  - Default permission grants to configure the devcontainer with that are far more permissive 
    than what would be appropriate for a user's computer
  - Devcontainers should:
@@ -207,6 +214,9 @@ No CLI command or API reports it to a script before launch. So:
    response refreshes the cache, and a session that hits its limit stops with a usage-limit error
  - The cache is only as fresh as the last session's statusline update; check whether headless 
    (`claude -p`) sessions update it
+ - The launcher's threshold can be tested without a running session's statusline overwriting the 
+   test values: `COUNCIL_USAGE_CACHE=<path> make enoch` reads that cache for the one command, in a 
+   devcontainer as it already does with `LOCAL=1`
  - From a terminal, only `make enoch` uses the launcher; other `make <agent>` commands do not. 
    Dispatch starts every session through the launcher, whatever the agent
 
@@ -595,12 +605,6 @@ A UAT run in this repo is designed to be thrown away:
 ## Features Built
 
 ## Open Questions
-- **Q22** [CLARIFY] Each Release's Requirements document numbers its requirements from R1 (and its 
-  tickets from T1), so 0.2.0 AUTO's R1-R19 and 0.3.0 AUTO's R1-R29 reuse the same numbers, as do 
-  their tests (`test_r1_...`), which 0.3.0 tells apart only by file name 
-  (`test_0_3_0_t<n>_<slug>.py`). Should Requirements, and perhaps every step document's numbered 
-  items (D, T, R, LC), use numbers unique across Releases that are never reused, as Q and P 
-  numbers are within a file? (@dylrei 2026-12-17 11:41)
 
 ## Proposals
 - **P67** Headless (`claude -p`) sessions do not update the usage cache: in Release 0.3.0's LC6 
@@ -610,35 +614,21 @@ A UAT run in this repo is designed to be thrown away:
   needs another way to keep the cache fresh before it starts headless sessions through the 
   launcher, e.g. a minimal interactive refresh, or treating a cache older than some age as stale 
   and asking. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-17 14:52)
-- **P69** Devcontainer clones do not initialize git submodules. In Release 0.3.0's Validation 
-  (S4.2), `git submodule status` in devcontainer 0's clone showed `council/repos/external/
-  mattpocock-skills` and `council/repos/external/superpowers` uninitialized and empty, so every 
-  agent session in a devcontainer runs without the external skills its `PROFILE.md` names 
-  (`grilling`, the `code-review` overlays, `superpowers`). The Operator chose to continue the UAT 
-  without them. "Devcontainer" should say the clone is made with its submodules at their pinned 
-  commits (e.g. `git clone --recurse-submodules`, or `git submodule update --init` when the clone 
-  volume is created), with any hosts that needs on the allowlist. (Rosalind 0.1.0 / Claude Opus 
-  5.5 2026-12-18 18:24)
-- **P70** The devcontainer firewall allows each allowlisted host only at the addresses it resolves 
-  to at container start (`init-firewall.sh`: `dig` once, then `ipset add`). A host whose 
-  addresses change (e.g. behind a CDN) is blocked while still on the allowlist. In Release 
-  0.3.0's Validation (S4.7), `slack.com` was unreachable from devcontainer 0, so 
-  `release-approval` could not reach Slack; a minute after a restart, the firewall's set held 
-  108.139.10.x while `slack.com` resolved to 13.226.38.x, so restarting does not help. S4.7 ran 
-  from the host instead, departing from 0.3.0 AUTO D9. "Devcontainer" and 0.3.0 AUTO D3's 
-  exact-hosts rule should say how allowed addresses stay current: e.g. re-resolve the allowlist 
-  on a schedule or before each connection through a DNS-aware filter (dnsmasq or similar adding 
-  answers to the set), allow a host's published ranges as is done for GitHub, or filter by name 
-  through an allowlisting proxy. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 18:24)
-- **P73** Every interactive session in a devcontainer writes the shared usage cache 
-  (`/home/council/.claude/usage-cache.json`) through its statusline, so a cache written by hand 
-  lasts only until any running session's next update. In Release 0.3.0's Validation (S2), the 
-  Validation Author's own session overwrote the test cache, which had to be rewritten before each 
-  `make enoch`. "Usage Check" should give a way to test the launcher's threshold that a running 
-  session cannot disturb: e.g. a separate cache path given for one command 
-  (`COUNCIL_USAGE_CACHE=<path> make enoch`, as `LOCAL=1` already allows, passed through to the 
-  devcontainer), or a launcher option to read a given file. (Rosalind 0.1.0 / Claude Opus 5.5 
-  2026-12-18 18:31)
+- **P75** Run inside a devcontainer, `make enoch`, and every target that uses `REQUIRE_RUNNING` in 
+  the `Makefile`, says "devcontainer 0 is not running; start it with: make start INDEX=0", because 
+  `docker` is absent there and the check discards its error (`2>/dev/null`). In Release 0.3.0's 
+  Validation (S2.1) this read as the container having stopped. The check should first test for 
+  `docker` and, when it is missing, say so and that the command runs on the host, and it should 
+  show an error from `docker compose ps` instead of reporting it as "not running". Proposed for 
+  Release 0.4.0, with the other devcontainer fixes. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- **P76** `completing-a-release` has the Operator run every git command that changes the worktree, 
+  because Enoch's host sandbox keeps `.git/worktrees` read-only. In Release 0.3.0's completion, 
+  Enoch ran them all itself in devcontainer 0 (`git worktree add`, the seven squash merges, the 
+  commits, `make complete-release`, and `git worktree remove`), at the Operator's request. 
+  "Completing a Release" and the skill should have Enoch run them where its session allows it, and 
+  hand them to the Operator, as today, only where it does not. Since P74, a completion needs no 
+  Slack, so it can run in devcontainer 0. If adopted, P62 and Q19-Q21 (Future) are closed as 
+  obsolete, and Jefferson changes the skill with P74's changes, as a Process Fix. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1020,6 +1010,17 @@ A UAT run in this repo is designed to be thrown away:
   `completing-a-release`, `release-approval`, and `METHODOLOGY.md` ("Release", when `RELEASED` is
   set), and the Operator decides whether Enoch needs a grant in `council/ROLES.md` to set step
   documents to `REVIEW`. (P74, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:53)
+- Adopted by the Operator in session, for Release 0.4.0. "Devcontainer" now says a clone's
+  submodules are initialized at their pinned commits. They are on `github.com`, which is already on
+  the allowlist. (P69, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- Adopted by the Operator in session, for Release 0.4.0. "Devcontainer" now says an allowlisted host
+  stays reachable when its addresses change; 0.4.0's Design Choices pick how. (P70, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- Adopted by the Operator in session, for Release 0.4.0, with the first of its two options: "Usage
+  Check" now has `COUNCIL_USAGE_CACHE` passed through to the devcontainer for one command.
+  (P73, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
+- Resolved by the Operator in session: step documents' numbered items (D, T, R, LC) keep their
+  numbering within each Release, and a reference to another Release's item always names the Release
+  (e.g. "0.3.0 AUTO R22"). Jefferson still has to add this to `METHODOLOGY.md`. (Q22, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
 
 ## Future
 - Push races on the Release Branch: when agent sessions run in parallel, two agents can push Task

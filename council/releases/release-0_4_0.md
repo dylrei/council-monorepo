@@ -24,6 +24,9 @@ description: >-
  - "Workflow Streamlining"
  - "Completing a Release": `make complete-release` makes only the completion commit, and the release 
    tag is created after the `rc` PR is approved
+ - Fixes from 0.3.0's Validation, built first: "Devcontainer" initializes the clone's submodules 
+   (P69) and keeps allowlisted hosts reachable when their addresses change (P70), and "Usage Check" 
+   takes a test cache for one command (P73)
 
 From Tranche C of `council/artifacts/040_plans/1_0_0-AUTO.md`. 
 Its `agent/0.4.0/rc` stacks on `agent/1.0.0/plans`.
@@ -38,6 +41,11 @@ where it departs from them, starting with replacing 1.0.0 AUTO D9 ("Workflow Str
    and Tasks after an approval
  - A step is closed with the Author setting `WIP`, writing the working-copy summary, and pushing 
    before the PR is approved; after the approval, Enoch creates the next step's branch
+ - A session in a devcontainer has the external skills its `PROFILE.md` names
+ - An allowlisted host whose addresses change after the container starts stays reachable, and a host 
+   not on the allowlist stays blocked
+ - `COUNCIL_USAGE_CACHE=<path> make enoch` reads that cache in a devcontainer, whatever other 
+   sessions are running
  - `make complete-release` creates no tag, and 0.4.0's own tag is created after its `rc` PR is 
    approved
 
@@ -66,5 +74,7 @@ where it departs from them, starting with replacing 1.0.0 AUTO D9 ("Workflow Str
 ## Discussion
 - Decided by the Operator in session, with AUTO P74: "Included Work" adds the `make complete-release`
   change, and "Completion Criteria" a check of it. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:53)
+- Decided by the Operator in session: "Included Work" and "Completion Criteria" add AUTO P69, P70, and
+  P73, built first. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:55)
 
 ## Future

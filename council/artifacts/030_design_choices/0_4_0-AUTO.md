@@ -58,6 +58,8 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
 - **Rationale:** AUTO P67 and P74, and Release 0.4.0's Q1. Nothing waits on a Slack reply.
 - **Consequences:** Only interactive sessions refresh the cache (0.3.0 LC6), so Dispatch can stop 
   with plenty of usage left until someone opens a session.
+- **Boundaries:** AUTO no longer asks the Operator with INTR's `post` and `await` ("AUTO / INTR", 
+  which names 1.0.0 AUTO D11; `BOUNDARIES.md` is updated when this document is Accepted).
 
 ### D3: A step's approval starts only Enoch
 - **Decision:** The step's Author MUST do all closing work (`WIP`, the working-copy summary, the 
@@ -187,14 +189,97 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
 - **Consequences:** The Intent's one exception, for 0.4.0's Verification branch, is checked by Enoch 
   by hand and is not built in.
 
+### D16: Enoch creates a step's Tasks together
+- **Decision:** When a step starts, Enoch MUST create a Task for the Author to write the step's 
+  documents, one for each reviewer, waiting on the Author's, and one for Enoch, waiting on the 
+  reviewers', to check for acceptance (D14). If the conditions hold, Enoch creates the Author's 
+  closing Task; if not, a Task for what is missing. In a step with no Author, Enoch does the 
+  Author's closing work.
+- **Options considered:** All together, waiting on each other; one at a time, as each is completed.
+- **Rationale:** The step moves between agents without an Enoch session at every turn.
+- **Consequences:** Depends on Tasks that wait for Tasks (D9).
+
+### D17: The Operator's word that a PR is approved is an answer to a Task
+- **Decision:** The Author's closing work MUST create a Task for Enoch to act on the approval of the 
+  step's PR, waiting for the Operator. After approving on GitHub, the Operator answers it, and 
+  Dispatch starts Enoch, which MUST run the approval check (D15) before acting.
+- **Options considered:** A prepared Task; the Operator writing a Task or starting Enoch each time.
+- **Rationale:** One command, with the PR already named. `council-task` also shows the Operator 
+  which approvals are awaited.
+- **Consequences:** Telling Enoch at a terminal still works. 0.6.0 replaces the answer with an 
+  Event.
+
+### D18: A Dispatch session runs for at most 4 hours
+- **Decision:** Dispatch MUST end a session after 4 hours (configurable) and hold its Task.
+- **Options considered:** A time limit; none.
+- **Rationale:** With one session at a time, a hung session would block every other Task.
+- **Consequences:** Unpushed work stays in the Task's clone (D8).
+
+### D19: On the host, `scripts/council-task` runs in the devcontainer
+- **Decision:** Where there is no Task database, `scripts/council-task` MUST run the command in 
+  running devcontainer `INDEX` (default 0), and MUST stop, naming `make start`, if it is not running. 
+  `.claude/enoch-settings.json` and `.claude/jefferson-settings.json` MUST let that one script run 
+  outside Claude Code's sandbox.
+- **Options considered:** One script allowed; no Tasks from host sessions.
+- **Rationale:** Follows 0.3.0 AUTO D14: one command reaches Docker, and no other.
+- **Consequences:** Whoever can change the script can run anything outside the sandbox (Q19).
+- **Boundaries:** refines 0.3.0 AUTO D14.
+
+### D20: A session claims its Task
+- **Decision:** A session started on a Task, by Dispatch or by `make <agent> TASK=<id>`, MUST claim 
+  it until the session ends. `make <agent> TASK=<id>` MUST refuse a claimed Task, and Dispatch MUST 
+  skip one. A claim left by a crash or a restart MUST be cleared and its Task held.
+- **Options considered:** Claims; relying on the Operator to avoid overlap.
+- **Rationale:** Two sessions on one Task would do its work twice.
+- **Consequences:** An agent told about a Task in a session started without `TASK=` claims nothing.
+
+### D21: Each Dispatch session leaves one log file
+- **Decision:** Dispatch MUST write each session's output to one file beside the Task database, 
+  delete it after 14 days, and have `council-task show` give its path.
+- **Options considered:** A log file; nothing until 0.5.0's session records (1.0.0 AUTO D21).
+- **Rationale:** The Operator has to see why a Task was held before releasing it.
+- **Consequences:** 0.5.0 replaces or extends it.
+
+### D22: The Task that has waited longest starts first
+- **Decision:** Dispatch MUST start the Task that has waited longest for an agent. A Task's 
+  `reviewers` is a record only and MUST NOT start a session: a reviewer's work is its own Task.
+- **Options considered:** Oldest first; a priority on each Task.
+- **Rationale:** Nothing waits forever, and every session has exactly one Task and one agent.
+- **Consequences:** Urgent work is started at a terminal. A priority can be added later.
+
+### D23: Skills added and removed
+- **Decision:** 0.4.0 MUST add `agent-tasking` (every agent), `closing-a-step` (Authors), and 
+  `start-release`, `advancing-tasks`, and `approving-a-step` (Enoch). It MUST remove `start-step` and 
+  `commit-and-push` "Watching for Approval". The changed rules MUST say that they apply to 0.4.0's 
+  own steps from Verification on.
+- **Options considered:** Replacing `start-step`; keeping it for use without Enoch.
+- **Rationale:** 1.0.0 AUTO D24 (one skill per procedure), and only one way to create a branch.
+- **Consequences:** Implementation closes under the old rules after their text has changed on its 
+  branch, so the changed rules have to say so. The grants in `council/ROLES.md` that "Workflow 
+  Streamlining" names are the Operator's to apply.
+
 ## Hazards and Guardrails
-To be completed when the Open Questions are settled.
+- *Agents start with nobody watching:* D2 (nothing starts above 95% or on old figures), D13 (one 
+  Dispatch, so one session at a time), D18 (a time limit). A Task grants no role or permission.
+- *Some work needs the Operator present:* D9 (waiting for the Operator is moving forward), D20 (the 
+  Operator continues the Task at a terminal without a second session on it).
+- *A failing Task must not use up the plan:* D9 (held until the Operator releases it), D11 (an 
+  unattended session cannot release it), D21 (its log says why).
+- *Agents must not keep each other busy without end:* D10.
+- *The Operator can always stop Dispatch:* D12.
+- *Repairing the allowlist must not open it:* D6 (exact hosts, and rules that stay if the process 
+  fails), with the Intent's live check before any agent session runs behind it.
+- *An approval must be for what is there now:* D3, D15, D17.
+- *A tag cannot be taken back:* D4, D15.
+- *Real and test Tasks must not mix:* D1, D13.
+- *All of 1.0.0's other hazards and guardrails:* unchanged.
 
 ## Terms
 - **Waits for:** what an open Task needs next: its author, its owner, the Operator, or other Tasks 
   (D9).
 - **Held:** a Task Dispatch will not start until the Operator releases it (D9, D10).
 - **Task family:** a Task and every Task created from it, directly or not (D10).
+- **Claimed:** a Task a session is working on, which no other session may start on (D20).
 - **Operator act:** a change to a Task made by, or recorded for, an Operator (D11).
 
 ## Prototypes
@@ -202,38 +287,12 @@ To be completed when the Open Questions are settled.
   the Intent already requires a live check of it by the Operator.
 
 ## Open Questions
-- **Q11** [DOWNSTREAM] How does Enoch lay out a step's Tasks? Recommended: three at once: the
-  Author writes the documents; each reviewer reviews them, waiting on the first; and Enoch checks
-  for acceptance (D14), waiting on the reviews. If the conditions hold, Enoch creates the Author's
-  closing Task; if not, a Task for what is missing. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18
-  22:36)
-- **Q12** [UPSTREAM] How does the Operator tell Enoch that a PR is approved? Recommended: the
-  Author's closing work creates a Task for Enoch, "act on the approval of PR #<n>", that waits for
-  the Operator. After approving on GitHub, the Operator answers it with one command, and Dispatch
-  starts Enoch, which checks the approval (D15). (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18
-  22:36)
-- **Q13** [UNEXPECTED] How long may a Dispatch session run? A hung one would block all the others.
-  Recommended: 4 hours, configurable; then Dispatch ends it and holds its Task. (Rosalind 0.1.0 /
-  Claude Opus 5.5 2026-12-18 22:36)
-- **Q14** [USE-CASE] How is `council-task` used from the host? Recommended: `scripts/council-task`
-  runs it in devcontainer 0 when there is no Task database, and Enoch's and Jefferson's host
-  settings let that one script run outside Claude Code's sandbox, as `make remove` does (0.3.0
-  AUTO D14). (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
-- **Q15** [UNEXPECTED] What stops Dispatch and a terminal session from working on the same Task?
-  Recommended: each session claims its Task until it ends. `make <agent> TASK=<id>` refuses a Task
-  that is already claimed, and Dispatch skips one. A claim left by a crash or a restart is cleared
-  and its Task held. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
-- **Q16** [DOWNSTREAM] What is kept of a Dispatch session's output before 0.5.0's session records?
-  Recommended: one log file per session beside the Task database, whose path `council-task show`
-  gives, deleted after 14 days. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
-- **Q17** [CLARIFY] Which Task does Dispatch start first, and what do a Task's `reviewers` do?
-  Recommended: the one that has waited longest. `reviewers` is a record only; a reviewer's work is
-  always a Task of its own. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
-- **Q18** [DOWNSTREAM] Which skills are added and removed? Recommended: add `agent-tasking` (every
-  agent), `closing-a-step` (Authors), and `start-release`, `advancing-tasks`, and
-  `approving-a-step` (Enoch); remove `start-step` and `commit-and-push` "Watching for Approval".
-  The changed text says it applies from 0.4.0's Verification on, since Implementation closes under
-  the old rules. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
+- **Q19** [UNEXPECTED] D19 lets a host session run `scripts/council-task` outside the sandbox. A
+  session that can edit the script could make it do anything on the host, and the `Makefile` has
+  the same gap today through `make remove` (0.3.0 AUTO D14). Should host sessions be kept from
+  changing both files? Recommended: yes, Enoch's and Jefferson's host settings deny writing to
+  either, for their edit tools and inside the sandbox; changes to them are made in a devcontainer
+  and reach the host by review. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
 
 ## Proposals
 
@@ -260,5 +319,23 @@ To be completed when the Open Questions are settled.
   D14. (Q9, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
 - Resolved by the Operator in session, as recommended: one command checks approvals. Written into
   D15. (Q10, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:36)
+- Resolved by the Operator in session, as recommended: Enoch creates a step's Tasks together.
+  Written into D16. (Q11, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: the Operator answers a prepared Task after
+  approving. Written into D17. (Q12, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: a limit of 4 hours. Written into D18. (Q13,
+  @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: `scripts/council-task` reaches the
+  devcontainer from the host; the risk this carries is Q19. Written into D19. (Q14, @dylrei ::
+  Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: sessions claim their Task. Written into
+  D20. (Q15, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: one log file per session, kept 14 days.
+  Written into D21. (Q16, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: the longest-waiting Task first, and
+  `reviewers` as a record only. Written into D22. (Q17, @dylrei :: Rosalind 0.1.0 / Claude Opus
+  5.5 2026-12-18 22:43)
+- Resolved by the Operator in session, as recommended: the skills added and removed. Written into
+  D23. (Q18, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 22:43)
 
 ## Future

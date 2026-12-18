@@ -56,6 +56,7 @@ contradictions are identified:
  - A `make` target that needs `docker` first checks that it is there. When it is missing (e.g. inside 
    a devcontainer), the target says so and that the command runs on the host, and an error from 
    `docker compose ps` is shown, not reported as "not running"
+ - The image includes a text editor, `vim`, so the Operator can edit files in a devcontainer shell
  - A devcontainer's clone has its git submodules initialized at their pinned commits, both when it 
    is first cloned and when an existing clone is reused, so agent sessions have the external 
    skills their `PROFILE.md` names
@@ -624,6 +625,14 @@ A UAT run in this repo is designed to be thrown away:
 ## Open Questions
 
 ## Proposals
+- **P79** Copying text out of an agent session in a devcontainer is unreliable. On 2026-12-18, Claude 
+  Code's `/copy` in devcontainer 0 said the text was sent to the terminal's clipboard, but @dylrei 
+  could not paste it, and reports the same during Release 0.3.0's UAT, where it seemed that only the 
+  first copy worked. The cause is not known. `/copy` also saves the text in the container 
+  (`/tmp/claude-1000/copy.text`), so until this is fixed, the Operator can run, on the host, `docker 
+  exec council-0-devcontainer-1 cat /tmp/claude-1000/copy.text | pbcopy`. Proposed for Release 0.4.0: 
+  find the cause (the terminal, `docker compose exec`, or Claude Code), then fix it, or add a `make` 
+  target that copies the saved text to the host's clipboard. (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`
@@ -1034,6 +1043,14 @@ A UAT run in this repo is designed to be thrown away:
 - Resolved by the Operator in session, with Release 0.4.0's Q1. "Usage Check" now says that only
   interactive sessions refresh the cache, and that with no terminal nothing starts above 95%, or when
   the cache is missing or more than 5 hours old. (P67, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 19:19)
+- The changes that earlier entries say were still to be applied are applied on `agent/1.0.0/plans`:
+  P68, P71, P74, P76, P77, and Q22 by Jefferson in `31ba7c1` and `d52d779`; the `council/ROLES.md`
+  grants for P74 and P77 by the Operator in `effd063`; and P72's `Makefile` setting by the Operator
+  in `594ebe3`, whose effect on Docker Desktop's hints is still to be checked on the host. Enoch
+  checked Jefferson's changes against this document. (P68, P71, P72, P74, P76, P77, Q22, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
+- Adopted by the Operator in session, for Release 0.4.0. The devcontainer image has no text editor, so
+  the Operator could not edit a file in its shell; "Devcontainer" now has the image include `vim`.
+  (P78, @dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 20:21)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

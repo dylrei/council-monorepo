@@ -301,13 +301,6 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   the Intent already requires a live check of it by the Operator.
 
 ## Open Questions
-- **Q30** [USE-CASE] D11: the Operator also runs `council-task` directly, on the host or in a `make
-  exec` shell, where no agent's name is set. Who is the actor then? Recommended: the Operator, named
-  by `--operator @<handle>`, which must be a handle listed in `council/slack.yaml`. With neither an
-  agent's name nor a handle, `council-task` refuses any change. (Hamilton 0.1.0 / Claude Opus 5.5
-  2026-12-18 22:48)
-  The Operator declined this recommendation in session; what applies instead is not yet settled.
-  (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:17)
 - **Q33** [UNEXPECTED] Follows from Q22: a host session (`LOCAL=1`) cannot run in a Task's clone,
   which is on a devcontainer's volume. What should `make <agent> LOCAL=1 TASK=<id>` do? Recommended:
   refuse, and name the same command without `LOCAL=1`. A host session can still create, read, and
@@ -315,10 +308,11 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   23:17)
 
 ## Proposals
-- **P2** Write the answers to Q20-Q29, Q31, and Q32, and the corrections adopted in P1, all recorded
-  in Discussion, into the decisions they concern, with "Evaluation", "Hazards and Guardrails", and
-  "Terms" brought in line; and extend AUTO P84 to match. (Hamilton 0.1.0 / Claude Opus 5.5
-  2026-12-18 23:17)
+- **P2** Write the answers to Q20-Q32, and the corrections adopted in P1, all recorded in
+  Discussion, into the decisions they concern, with "Evaluation", "Hazards and Guardrails", and
+  "Terms" brought in line; and extend AUTO P84 to match. For Q30, the proposed way to record which
+  Operator acted without the flag: the one Operator in `council/slack.yaml`, while it lists only
+  one. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 23:17)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: the `/etc/hosts` approach. Written into D6.
@@ -413,5 +407,9 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   circle; D1, `make remove INDEX=99` also removes the UAT's database and session logs, which refines
   0.3.0 AUTO D14. Writing it into the text is P2. (P1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
   2026-12-18 23:17)
+- Resolved by the Operator in session, not as recommended: `council-task` does not require
+  `--operator @<handle>` when the Operator runs it directly; with no agent's name in the
+  environment, the actor is the Operator. Writing it into the text is P2. (Q30, @dylrei :: Hamilton
+  0.1.0 / Claude Opus 5.5 2026-12-18 23:17)
 
 ## Future

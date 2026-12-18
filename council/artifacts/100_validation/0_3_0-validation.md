@@ -238,6 +238,21 @@ documents are `WIP` once Accepted; no tag is created.
    - This session's statusline overwrites devcontainer 0's usage cache whenever it runs, so a test
      cache lasts only until the next reply; S2 rewrote it before each `make enoch`.
 
+   Found in S4:
+   - Devcontainer 0's clone does not initialize the submodules `council/repos/external/
+     mattpocock-skills` and `superpowers`, so every session in a devcontainer runs without its
+     external skills (`grilling`, `superpowers`); found by Hamilton in S4.2 (AUTO P69).
+   - The firewall allows each allowlisted host only at the addresses it resolved at container
+     start. `slack.com` is served from addresses that change, so it was blocked while
+     allowlisted, and a restart did not help: a minute after one, the set held 108.139.10.x
+     while `slack.com` resolved to 13.226.38.x. `release-approval` could not reach Slack from
+     devcontainer 0, and S4.7 ran from the host (AUTO P70).
+   - `uat-cleanup` in a host session deletes local branches with `git branch -D`, which also
+     removes their upstream entries from `.git/config`; Enoch's sandbox keeps `.git/config`
+     read-only, so it printed "could not lock config file .git/config" for each of the 7 local
+     branches it deleted, and their `branch.agent/uat/998.1.0/<step>` entries stay in the host's
+     `.git/config` (AUTO P71).
+
 ## Results
 | Step | Result | Observed | Operator | Time |
 |---|---|---|---|---|
@@ -253,6 +268,28 @@ documents are `WIP` once Accepted; no tag is created.
 
 **S1, S2, and S3 pass.**
 
+S4 ran with the shared clone on the UAT's branches, so this session kept its Results and wrote
+them in after S4.9, as "Shared checkout" in Environment says. They were saved on devcontainer 0's
+persistent volume across its restarts. S4.2-S4.6's step runs were checked on `origin` after each
+was reported.
+
+| Step | Result | Observed | Operator | Time |
+|---|---|---|---|---|
+| S4.1 | pass | `uat-setup` (Enoch, devcontainer 0): `agent/uat/0.3.0/main` at `f8c77d2`, no commits of its own; `agent/uat/999.0.0/rc` and `intent` at `2b96a2d` (UATX Project `council/projects/uatx-trivial.md`, 999.0.0 plan and working copy `WIP`, 998.1.0 plan `REVIEW`); PR #31 `UAT: Release 999.0.0 (trivial major release, 0.3.0 UAT)` into `agent/uat/0.3.0/main`; no tag; `main` `aa5b406`. Enoch's choices where the Test Plan was silent: 998.1.0 `REVIEW` until S4.3; 999.0.0's Completion Criterion "998.1.0 is completed"; PR #31 not watched, not meant to merge | @dylrei | 2026-12-18 00:40 |
+| S4.2 | pass | 999.0.0 Intent (#32: written `51e32b1`; Rosalind's review added Q1-Q3 `9c747ea`, resolved with the recommended answers `9928c46`; `WIP` `2fbe3d8`), Design Choices (#33: `e82427f`, `WIP` `97e1f32`; Hamilton's review changed nothing), Plans (#34: `4b365bf`, `WIP` `5974ecc`; one minor Release, 998.1.0, Tranche A "Greeting"). Each on its UAT-form branch from its parent, titled `UAT:`, approved; no tag. Hamilton found the external skills submodules uninitialized; the Operator decided to continue without them (S5, AUTO P69) | @dylrei | 2026-12-18 01:05 |
+| S4.3 | pass | Enoch: `agent/uat/998.1.0/rc` from `agent/uat/999.0.0/plans` (`5974ecc`), one commit `a152bb8` (998.1.0 working copy `WIP`, plan status updated); `agent/uat/998.1.0/intent` from it; PR #35 `UAT: Release 998.1.0 (trivial minor release of 999.0.0, 0.3.0 UAT)` into `agent/uat/999.0.0/plans`; no tag | @dylrei | 2026-12-18 01:10 |
+| S4.4 | pass | 998.1.0 Intent (#36), Design Choices (#37), Plans (#38), Requirements (#39): each `WIP`, stacked rc → intent → design_choices → plans → requirements, titled `UAT:`, approved; the Requirements add `src/council_monorepo/tests/uatx/test_998_1_0_t1_greeting.py` (`greet() == "Hello from UATX"`, `xfail(strict=True)`); no tag | @dylrei | 2026-12-18 01:25 |
+| S4.5 | pass | Implementation (#40): `4b8136d` adds `council_monorepo.uatx.greet()`, R1's test with no `xfail`. On approval Hamilton ran `make-release` (`c8c04df`): Feature Coverage (Greeting, D1/T1/R1, implemented) and, logged in 998.1.0's "Release Candidate" instead of tagging, `git tag -a 998.1.0-rc.1 -m "Release candidate 998.1.0-rc.1" 4b8136da96147f9a5859060f98029374d3a3b35b`; no `998.*`/`999.*` tag locally or on `origin`; Implementation `WIP`; #40 approved again on `c8c04df` | @dylrei | 2026-12-18 01:35 |
+| S4.6 | pass | Verification (#41, `d5fb4e3`) and Validation (#42, `d3e94ca`) stacked and approved, titled `UAT:`; both `WIP`; working copy `TESTING`; Validation document `998_1_0-validation.md`, `name: 998_1_0-validation`; @dylrei ran the one-step script and saw `Hello from UATX` (01:44); no tag | @dylrei | 2026-12-18 01:46 |
+| S4.7 | pass, from the host (Operator's decision) | Blocked at first: `slack.com` unreachable from devcontainer 0 (S5, AUTO P70). Restarting devcontainer 0 (17:48) did not help: its firewall set held 108.139.10.x while `slack.com` resolved to 13.226.38.x. Enoch ran `completing-a-release` from the host (`make enoch LOCAL=1`): squash merges validation → ... → intent → rc (`30430b5`, `2cd2817`, `9c25ae3`, `5b55861`, `704894a`, `64dd6f4`, `282b006`); approval in Slack ("yes" 18:01:54, "confirm 998.1.0" 18:02:10, `U0CKLG30DRR`), recorded in `68f74f4`; `make complete-release TAG=998.1.0 WORKTREE=.worktrees/998.1.0` exited 0, printed `would run: git tag -a 998.1.0 -m "Release 998.1.0"` and `Completed Release 998.1.0: committed; not tagged on the UAT-form branch 'agent/uat/998.1.0/rc'.`; `90101db Complete Release 998.1.0` archived 7 step documents to `council/releases/released/998.1.0/`, each `COMPLETED`, plan and working copy `RELEASED`; Enoch pushed `agent/uat/998.1.0/rc` and no tag; PR #35 approved and merged into `agent/uat/999.0.0/plans` (`8e7f2cf`); PRs #36-#42 closed with comments naming their squash commits; worktree removed | @dylrei | 2026-12-18 18:12 |
+| S4.8 | pass | 12 UAT PRs (#31-#42), each titled `UAT: ...`, and none from an `agent/uat/...` head without it; 13 branches on `origin`, each `agent/uat/<release-tag>/<name>` (`agent/uat/0.3.0/main` still `f8c77d2`); no `998.*`/`999.*` tag on `origin` or locally; `main` `aa5b406`; #31-#34 open (999.0.0 not completed, as planned) | @dylrei | 2026-12-18 18:16 |
+| S4.9 | pass | Clone switched back to `agent/0.3.0/validation` (`6aa6341`). Local branches kept in devcontainer 0's clone (Verification Q1): `agent/uat/998.1.0/` rc, intent, design_choices, plans, requirements, implementation, verification, validation, and `agent/uat/999.0.0/` rc, intent, design_choices, plans (12; `agent/uat/0.3.0/main` was never local). `uat-cleanup` (Enoch, host, `make enoch LOCAL=1`) worked out the branches from `git fetch origin --prune`, `git ls-remote`, and `git branch --list`; deleted the 13 on `origin` and 7 in the host checkout (998.1.0's rc through verification); ran no `make remove`. After it: no `agent/uat/...` branch or remote-tracking ref; #31-#34 and #36-#42 closed, #35 merged; no tag; `main` `aa5b406`. `git branch -D` printed "could not lock config file .git/config" 7 times, leaving those branches' entries in the host's `.git/config` (S5, AUTO P71) | @dylrei | 2026-12-18 18:20 |
+
+**S4 passes**, with S4.7 run from the host by the Operator's decision. Both tag-logging paths were
+checked on UAT-form branches: `make-release` recorded `git tag -a 998.1.0-rc.1 ...` and `make
+complete-release` printed `would run: git tag -a 998.1.0 -m "Release 998.1.0"`, and neither
+created a tag.
+
 ## Open Questions
 
 ## Proposals
@@ -264,5 +301,19 @@ documents are `WIP` once Accepted; no tag is created.
   opening the Validation PR, and the Results are written in once the clone is back on
   `agent/0.3.0/validation`, as "Shared checkout" in Environment says. (@dylrei :: Rosalind 0.1.0
   / Claude Opus 5.5 2026-12-18 00:02)
+- Decided by the Operator in session: the UAT continues without the external skills, which are
+  not initialized in devcontainer 0's clone (AUTO P69); each step's sessions note that the skill
+  was unavailable. Initializing the submodules (a workaround) and stopping the UAT were not
+  chosen. (@dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 00:52)
+- Decided by the Operator in session: with `slack.com` unreachable from devcontainer 0 (AUTO
+  P70), devcontainer 0 is restarted so its firewall re-resolves the allowlist. Completing from the
+  host and stopping the UAT were not chosen then. (@dylrei :: Rosalind 0.1.0 / Claude Opus 5.5
+  2026-12-18 01:48)
+- Decided by the Operator in session: restarting did not restore Slack (the firewall's set held
+  108.139.10.x while `slack.com` resolved to 13.226.38.x), so 998.1.0 is completed from the host
+  with `make enoch LOCAL=1`, where Slack is reachable. This one step departs from D9 (0.3.0's UAT
+  runs in devcontainer 0); the completion still runs the candidate's tooling on UAT-form
+  branches. Stopping S4 at S4.7 was not chosen. (@dylrei :: Rosalind 0.1.0 / Claude Opus 5.5
+  2026-12-18 17:58)
 
 ## Future

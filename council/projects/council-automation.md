@@ -572,6 +572,37 @@ A UAT run in this repo is designed to be thrown away:
   first minor Release; or `uat-setup` also creates 999.0.0's Intent, Design Choices, and Plans 
   documents and branches from the approved Test Plan, as a recorded departure from the step 
   process for the trivial major release only. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-17 23:58)
+- **P69** Devcontainer clones do not initialize git submodules. In Release 0.3.0's Validation 
+  (S4.2), `git submodule status` in devcontainer 0's clone showed `council/repos/external/
+  mattpocock-skills` and `council/repos/external/superpowers` uninitialized and empty, so every 
+  agent session in a devcontainer runs without the external skills its `PROFILE.md` names 
+  (`grilling`, the `code-review` overlays, `superpowers`). The Operator chose to continue the UAT 
+  without them. "Devcontainer" should say the clone is made with its submodules at their pinned 
+  commits (e.g. `git clone --recurse-submodules`, or `git submodule update --init` when the clone 
+  volume is created), with any hosts that needs on the allowlist. (Rosalind 0.1.0 / Claude Opus 
+  5.5 2026-12-18 18:24)
+- **P70** The devcontainer firewall allows each allowlisted host only at the addresses it resolves 
+  to at container start (`init-firewall.sh`: `dig` once, then `ipset add`). A host whose 
+  addresses change (e.g. behind a CDN) is blocked while still on the allowlist. In Release 
+  0.3.0's Validation (S4.7), `slack.com` was unreachable from devcontainer 0, so 
+  `release-approval` could not reach Slack; a minute after a restart, the firewall's set held 
+  108.139.10.x while `slack.com` resolved to 13.226.38.x, so restarting does not help. S4.7 ran 
+  from the host instead, departing from 0.3.0 AUTO D9. "Devcontainer" and 0.3.0 AUTO D3's 
+  exact-hosts rule should say how allowed addresses stay current: e.g. re-resolve the allowlist 
+  on a schedule or before each connection through a DNS-aware filter (dnsmasq or similar adding 
+  answers to the set), allow a host's published ranges as is done for GitHub, or filter by name 
+  through an allowlisting proxy. (Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 18:24)
+- **P71** `uat-cleanup` deletes the UAT's local branches with `git branch -D`, which also removes 
+  each branch's upstream entries from `.git/config`. In a host session Enoch's sandbox keeps 
+  `.git/config` read-only, so in Release 0.3.0's Validation (S4.9) `git branch -D` printed 
+  "error: could not lock config file .git/config" for each of the 7 local branches it deleted, 
+  and their `branch.agent/uat/998.1.0/<step>` entries stayed in the host's `.git/config`. The 
+  branches were deleted; only the stale entries remain. `uat-cleanup` should say what happens to 
+  those entries: e.g. the Operator removes them (`git config --remove-section 
+  branch.<name>`), or UAT branches are created without upstream tracking (as `start-step` and 
+  `commit-and-push` already require of agents), so there are none to remove; and it should say 
+  how the error is reported rather than read as a failed deletion. (Rosalind 0.1.0 / Claude Opus 
+  5.5 2026-12-18 18:24)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

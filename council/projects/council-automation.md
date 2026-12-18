@@ -607,37 +607,62 @@ A UAT run in this repo is designed to be thrown away:
   anyway. Slack is kept for one-way notifications. In Release 0.3.0, Slack was unreachable from 
   devcontainer 0 (P70), and its completion needed a one-time exception. @dylrei agreed in session 
   to one approval on the `rc` PR.
+   - **Fit with "Workflow Streamlining":** this is its "High-Level Sequence" applied to the 
+     Release: closing work, push, one approval on the current head, then Enoch acts. Enoch does 
+     the closing work, as the Author for Releases
+   - **Start:** Validation has no next step branch, so where the sequence says "Enoch creates next 
+     branch needed", the approval of the Validation PR instead has Enoch start the completion. 
+     Nothing permanent happens before the `rc` PR is approved. Until Enoch acts on approvals 
+     itself, the Operator tells Enoch, as for any step
    - **Order:** `main`'s ruleset dismisses approvals when commits are pushed, so for a Release that 
      merges into `main`, an approval given before the completion commit would be lost. The 
      completion therefore runs before the approval:
      1. Enoch squash-merges the step branches up to the Release Branch, as today
-     2. Enoch runs `make complete-release`, which makes the completion commit and the tag 
-        locally, then runs `make check` and `make test` on that commit. It pushes the Release 
-        Branch, but not the tag
+     2. Enoch runs `make complete-release`, which makes the completion commit, then runs `make 
+        check` and `make test` on that commit, and pushes the Release Branch. No tag is pushed
      3. Enoch comments on the `rc` PR, naming the commit and saying what approval authorizes: 
-        pushing the tag `<release-tag>` at that commit, and merging into the named parent
+        tagging that commit `<release-tag>`, and merging into the named parent
      4. The Operator approves the PR
      5. Enoch checks that CI passed, and that an approver's latest review is an approval given 
-        after that comment on the PR's current head, which is the commit the tag points to. It 
-        reads each review's `commit_id`, not `reviewDecision` alone. It then pushes the tag and 
-        merges
+        after that comment on the PR's current head, which is the completion commit. It reads 
+        each review's `commit_id`, not `reviewDecision` alone. It then creates the tag at that 
+        commit, pushes it, and merges
+   - **Tag after approval:** today `make complete-release` makes the commit and the tag together, 
+     and a local tag exists only in the clone that made it, where a later session may not find 
+     it. Release 0.4.0 changes the command to make only the commit, so the tag is created once, 
+     after the approval. Until that is built, the tag made in step 2 stays local, and step 5 
+     checks that it points to the approved commit and pushes it
    - **Approvers:** only an Operator listed as an approver counts (today `approvers` in 
      `council/slack.yaml`), matched by GitHub login. An approval by anyone else, or by an App, 
      does not count
-   - **Refusal or changes requested:** nothing is tagged on `origin` or merged. Agents MUST NOT 
-     move or delete a tag, so the Operator deletes the unpushed local tag before the completion 
-     is redone. Enoch reverts the completion commit with a new commit, the changes are made, and 
-     the procedure starts again from step 1
+   - **Refusal or changes requested:** nothing is tagged on `origin` or merged. Enoch reverts the 
+     completion commit with a new commit, which puts the Release back to `TESTING` and its step 
+     documents back to `WIP` in their step folders. After a refusal, it then stops. When changes 
+     are requested:
+     - If they are only to the Release document or the completion, Enoch makes them and repeats 
+       the procedure from step 2
+     - If they are to a step's work, Enoch merges the Release Branch down the stack, so every 
+       step branch holds the squash merges and the revert, and sets that step's documents and 
+       those of every step after it from `WIP` to `REVIEW`. Those steps run the "High-Level 
+       Sequence" again, each with a new PR if its PR was closed, and the approval of Validation 
+       starts the completion again
+     - Until the tag is created after approval, the Operator deletes the unpushed local tag 
+       before the completion is redone, since agents MUST NOT move or delete a tag
    - **Record:** the GitHub review is the record of the approval. The working copy's "Release 
      Approval" section, written before the completion, names the PR and says the approval is 
      given there, since a later commit would dismiss it
-   - **Departure:** the Release says `RELEASED` on its Release Branch before it is approved, 
-     though not on its parent. `METHODOLOGY.md` has that status set when a release is tagged, 
-     which the local tag satisfies
+   - **Status:** the Release says `RELEASED` on its Release Branch before it is approved, as a 
+     step's documents say `WIP` before theirs is in "Workflow Streamlining"; the approval is what 
+     makes it count. `METHODOLOGY.md` "Release", which has `RELEASED` set when a release is 
+     tagged, changes to say so
    - **UAT form:** the same, except that no tag is made or pushed
-   - **Changes, as a Process Fix before 0.4.0:** "Completing a Release" here, and the 
-     `completing-a-release` and `release-approval` skills (Jefferson). No code under `src/` 
-     changes; INTR's `post`, `await`, and `record` stay, unused by completions
+   - **Changes, as a Process Fix before 0.4.0:** "Completing a Release" and the "High-Level 
+     Sequence" here; and, by Jefferson, the `completing-a-release` and `release-approval` skills, 
+     `METHODOLOGY.md`, and Enoch's grant in `council/ROLES.md` if it needs one to set step 
+     documents to `REVIEW` (the Operator applies grants). 0.4.0 is the first Release completed 
+     this way. INTR's `post`, `await`, and `record` stay, unused by completions
+   - **Change in 0.4.0:** `make complete-release` no longer tags, as "Tag after approval" says, 
+     added to 0.4.0's "Included Work"
    - **Changes to 1.0.0's Release document, which the Operator decides:** its Completion Criteria 
      and the text after them call for Slack approval
    - **Changes in 0.5.0, recorded in its own step documents (P57):** above 95% usage with no 
@@ -647,7 +672,8 @@ A UAT run in this repo is designed to be thrown away:
      failed post MUST NOT stop work
    - **P70** is no longer needed for completions, but still stands for any allowlisted host whose 
      addresses change
-  (Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:48)
+  (Revised at the Operator's request in session, Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:51; first 
+  proposed by Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 18:48)
 
 ## Discussion
 - Resolved by the Operator in session: every Task belongs to a Release, so the `<release-tag>-`

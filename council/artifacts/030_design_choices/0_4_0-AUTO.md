@@ -301,8 +301,83 @@ This document refers to the Accepted Design Choices for AUTO in 1.0.0
   the Intent already requires a live check of it by the Operator.
 
 ## Open Questions
+- **Q20** [UPSTREAM] D1, D12: where does the code of Dispatch and `council-task` come from? If it
+  runs from a clone, each session uses its own branch's version on one shared database, and a new
+  devcontainer (e.g. the staging one) clones `main`, which has neither until 1.0.0 is completed.
+  Recommended: both are installed in the image, so every session uses one version, agents cannot
+  change the running one, and an update is a rebuild. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18
+  22:48)
+- **Q21** [DOWNSTREAM] D8: a new clone has no submodules, and D5 initializes them only in the
+  devcontainer's main clone, so sessions Dispatch starts would lack the external skills their
+  `PROFILE.md` names. Should Dispatch also initialize them in each Task's clone, and keep these
+  clones on a volume, so that unpushed work survives a rebuilt container? Recommended: yes to both.
+  If the submodules cannot be initialized, Dispatch starts nothing and holds the Task. (Hamilton
+  0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q22** [CLARIFY] D8, D18, D20: where does `make <agent> TASK=<id>` run? 1.0.0 AUTO D22 put
+  terminal sessions in the main checkout, but a held Task's unpushed work is in the Task's clone.
+  Recommended: in the Task's clone, made if there is none, for terminal and Dispatch sessions alike.
+  A released Task continues in the clone it left. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18
+  22:48)
+- **Q23** [UNEXPECTED] D6: if the process stops, the firewall's rules stay, but `/etc/hosts` keeps
+  naming old addresses, and the one-hour expiry could close them all. The container would then be
+  worse off than today, with nothing saying why. What should happen? Recommended: it is restarted
+  when it stops; addresses expire only after a successful re-resolve, and never the last known ones
+  of a host; and failures are written to the container's log. (Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-18 22:48)
+- **Q24** [DOWNSTREAM] D14, D16: Enoch's check runs as soon as the reviewers' Tasks are completed,
+  when a review's Open Questions are usually still unanswered. Enoch then creates "a Task for what
+  is missing", but nothing checks again after it. Recommended: Enoch's check Task stays open and
+  waits for the Tasks it created, then checks again, until the conditions hold. (Hamilton 0.1.0 /
+  Claude Opus 5.5 2026-12-18 22:48)
+- **Q25** [CLARIFY] D3: "only Enoch acts" after an approval, but today Implementation's Author then
+  runs `make-release`, which writes the "Feature Coverage" table to the working copy and tags
+  `<release-tag>-rc.<serial>`. Who does this under the new way? Recommended: the Author checks and
+  records the features as closing work, before the approval, and Enoch only creates the tag after
+  it, on the approved commit. `make-release` and `METHODOLOGY.md` change to match. 0.4.0's own
+  Implementation still follows today's rules. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q26** [UNEXPECTED] D17: for Validation, the approval Task would have Enoch run the completion,
+  which stops if any Task of the Release is open, and that Task itself is open. AUTO "Agent Tasking"
+  also says the completion has no Task. Recommended: Validation's closing work creates no approval
+  Task. In 0.4.0 the Operator starts Enoch at a terminal for the completion, and tells it there when
+  the `rc` PR is approved. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q27** [UNEXPECTED] D17 covers only an approval. How does Enoch learn that the Operator requested
+  changes, or what happens when the approval check fails? Recommended: the Operator answers the same
+  Task. If the PR's latest review requests changes, Enoch sets the step's documents to `REVIEW` and
+  creates the step's Tasks again (D16). If the check fails, Enoch says why on the Task, which waits
+  for the Operator again. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q28** [DOWNSTREAM] D9, D10, D16, D18: D16 gives the Author one Task for the step, but an
+  Implementation of many tickets does not fit one session of 4 hours. How is it divided?
+  Recommended: Enoch creates one Author Task per Plans ticket, each waiting for the tickets that
+  block it, then one for the final review, which the reviewers' Tasks wait for. They are one family,
+  so at 8 sessions the Operator looks in and releases it; the limit stays 8. (Hamilton 0.1.0 /
+  Claude Opus 5.5 2026-12-18 22:48)
+- **Q29** [CLARIFY] D9: when the Operator ends a terminal session and its Task still waits for that
+  agent, does Dispatch start it again at once, or is it held? Recommended: held, as after a Dispatch
+  session, so that no unattended session takes over work the Operator just left. The Operator
+  releases it when Dispatch should continue. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q30** [USE-CASE] D11: the Operator also runs `council-task` directly, on the host or in a `make
+  exec` shell, where no agent's name is set. Who is the actor then? Recommended: the Operator, named
+  by `--operator @<handle>`, which must be a handle listed in `council/slack.yaml`. With neither an
+  agent's name nor a handle, `council-task` refuses any change. (Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-18 22:48)
+- **Q31** [CLARIFY] D15: one command checks steps and completions, but their rules differ. A step's
+  approver is in `council/ROLES.md`; a completion's is in `council/slack.yaml`, and
+  `release-approval` also requires that CI passed and that the approval came after Enoch's comment.
+  Should the command check these too? Recommended: yes, it is told which of the two it is checking
+  and applies every condition of that one. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
+- **Q32** [UNEXPECTED] D24: denying writes to the `Makefile` inside the sandbox also stops `git
+  switch`, `git merge`, and `git pull` in a host session whenever that file differs between the two
+  commits. Is that acceptable for Enoch and Jefferson on the host? Recommended: yes. The session
+  stops and gives the Operator the git command to run, as `completing-a-release` already does for
+  worktrees. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
 
 ## Proposals
+- **P1** Small corrections, none of which changes a decision's direction: (1) list 1.0.0 AUTO D7
+  (the firewall and its allowlist) in the evaluation, which omits it, as applying with D6's change;
+  (2) D9: `council-task` MUST refuse a wait that would make Tasks wait for each other in a circle,
+  since none of them would ever start; (3) D1: cleanup removes the UAT's database and session logs
+  through `make remove INDEX=99`, which today removes only the clone volume, so D1 refines 0.3.0
+  AUTO D14. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-18 22:48)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: the `/etc/hosts` approach. Written into D6.

@@ -3,8 +3,9 @@
 Run by `make setup` from the repository root. Fills `.devcontainer/compose.template.yaml` from
 environment variables and writes `.devcontainer/compose.local.yaml`, which git ignores. Each
 required variable that is unset is named, and nothing is written. `COUNCIL_REPO_URL` defaults to
-`git remote get-url origin` and MUST be an `https://` URL. `${COUNCIL_INDEX}` is left in the
-rendered file for `docker compose` to fill in, so one rendered file serves every index (R10).
+`git remote get-url origin` and MUST be an `https://` URL, and Dispatch's limits have defaults.
+`${COUNCIL_INDEX}` and the Task volumes' names are left in the rendered file for `docker compose` to
+fill in, so one rendered file serves every index (R10).
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ REQUIRED = (
     "COUNCIL_GIT_USER_NAME",
     "COUNCIL_GIT_USER_EMAIL",
 )
+# Dispatch's limits (AUTO 0.4.0 R55, R56), with their values when they are unset.
+DEFAULTS = {"COUNCIL_DISPATCH_MAX_HOURS": "4", "COUNCIL_DISPATCH_MAX_SESSIONS": "8"}
 PATHS = ("COUNCIL_GITHUB_APP_KEY", "COUNCIL_SLACK_ENV_FILE")
 
 
@@ -56,6 +59,8 @@ def settings(env: dict[str, str]) -> dict[str, str]:
             "missing environment variable(s) for make setup: " + ", ".join(missing)
         )
     values = {name: env[name] for name in REQUIRED}
+    for name, default in DEFAULTS.items():
+        values[name] = env.get(name) or default
     for name in PATHS:
         values[name] = os.path.abspath(os.path.expanduser(values[name]))
     url = env.get("COUNCIL_REPO_URL") or origin_url()

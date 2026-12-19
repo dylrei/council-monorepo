@@ -33,7 +33,6 @@ def assert_completed(repo, before: str) -> None:
     assert repo.git("tag", "--list") == ""
 
 
-@unbuilt("T15")
 def test_r63_one_commit_and_no_tag(tmp_path):
     repo = release_repo(tmp_path)
     before = repo.git("rev-parse", "HEAD")
@@ -43,7 +42,6 @@ def test_r63_one_commit_and_no_tag(tmp_path):
     assert "tagged" not in result.stdout.replace("not tagged", "")
 
 
-@unbuilt("T15")
 def test_r63_no_tag_from_a_worktree(tmp_path):
     checkout = release_repo(tmp_path)
     checkout.git("switch", "-q", "-c", "agent/1.0.0/rc")
@@ -56,7 +54,6 @@ def test_r63_no_tag_from_a_worktree(tmp_path):
     assert checkout.git("tag", "--list") == ""
 
 
-@unbuilt("T15")
 def test_r63_an_interruption_once_the_commit_is_made_keeps_it(tmp_path, monkeypatch):
     repo = release_repo(tmp_path)
     for role in ("AUTHOR", "COMMITTER"):

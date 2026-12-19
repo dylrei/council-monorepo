@@ -61,7 +61,6 @@ def test_r48_the_entrypoint_runs_dispatch_as_council_in_two_devcontainers():
     assert re.search(r"\b0\b", condition) and re.search(r"\b99\b", condition)
 
 
-@unbuilt("T11")
 def test_r48_only_one_dispatch_uses_a_database(on):
     name = on.create("hamilton")
     script = f"touch '{on.root}/started'; sleep 60"
@@ -78,7 +77,6 @@ def test_r48_only_one_dispatch_uses_a_database(on):
         first.communicate()
 
 
-@unbuilt("T11")
 def test_r49_the_task_that_waited_longest_starts_first(on):
     first, second = on.create("hamilton"), on.create("rosalind")
     on.ok("ask", first, "Which?", agent="hamilton")
@@ -90,7 +88,6 @@ def test_r49_the_task_that_waited_longest_starts_first(on):
     assert on.claude_calls()[1]["env"]["COUNCIL_AGENT"] == "hamilton"
 
 
-@unbuilt("T11")
 def test_r49_it_starts_the_owner_when_the_task_waits_for_it(on):
     name = on.create("hamilton", agent="enoch")
     on.ok("ask", name, "Which?", agent="hamilton")
@@ -101,7 +98,6 @@ def test_r49_it_starts_the_owner_when_the_task_waits_for_it(on):
     assert task["waits_for"] == "author" and task["held"] is None
 
 
-@unbuilt("T11")
 def test_r49_held_waiting_and_unswitched_tasks_are_not_started(repo):
     ready = repo.create("hamilton")
     repo.dispatch()  # the switch starts off
@@ -116,7 +112,6 @@ def test_r49_held_waiting_and_unswitched_tasks_are_not_started(repo):
     assert repo.dispatch_status()["idle_reason"]
 
 
-@unbuilt("T11")
 def test_r49_it_looks_for_work_every_10_seconds(on):
     from council_monorepo import dispatch
 
@@ -140,7 +135,6 @@ def test_r49_it_looks_for_work_every_10_seconds(on):
         process.communicate()
 
 
-@unbuilt("T11")
 def test_r50_a_session_not_started_keeps_its_task_waiting(on):
     name = on.create("hamilton")
     on.write_cache(age_hours=6)
@@ -156,7 +150,6 @@ def test_r50_a_session_not_started_keeps_its_task_waiting(on):
     assert started_on(on) == [name]
 
 
-@unbuilt("T11")
 def test_r50_the_clones_own_launcher_is_not_used(on):
     used = on.root / "used"
     on.write("scripts/launch-agent", f"#!/bin/sh\ntouch '{used}'\n")
@@ -169,7 +162,6 @@ def test_r50_the_clones_own_launcher_is_not_used(on):
     assert not used.exists()
 
 
-@unbuilt("T11")
 def test_r51_a_dispatch_session_is_marked_and_told_to_do_the_work(on):
     name = on.create("hamilton", agent="enoch")
     on.ok("hold", name, "Later")
@@ -187,7 +179,6 @@ def test_r51_a_dispatch_session_is_marked_and_told_to_do_the_work(on):
     assert ".claude/hamilton-settings.json" in arguments
 
 
-@unbuilt("T11")
 def test_r52_a_branch_missing_from_origin_holds_the_task(on):
     name = on.create("hamilton", branch="agent/9.8.7/verification")
     on.dispatch()
@@ -195,7 +186,6 @@ def test_r52_a_branch_missing_from_origin_holds_the_task(on):
     assert "agent/9.8.7/verification" in on.show(name)["held"]
 
 
-@unbuilt("T11")
 def test_r52_submodules_that_cannot_be_prepared_hold_the_task(on):
     name = on.create("hamilton")
     (on.root / "external").rename(on.root / "moved")
@@ -205,7 +195,6 @@ def test_r52_submodules_that_cannot_be_prepared_hold_the_task(on):
     assert "submodule" in held or SUBMODULE in held
 
 
-@unbuilt("T11")
 def test_r53_each_session_has_one_log(on):
     name = on.create("hamilton", agent="enoch")
     on.dispatch(f"echo to-output; echo to-errors >&2; {ask(name)}")
@@ -218,7 +207,6 @@ def test_r53_each_session_has_one_log(on):
     assert str(logs[0]) in on.ok("show", name)
 
 
-@unbuilt("T11")
 def test_r53_the_log_is_written_while_the_session_runs(on):
     name = on.create("hamilton")
     script = f"echo early; while [ ! -e '{on.root}/go' ]; do sleep 0.05; done; {finish(name)}"
@@ -243,14 +231,12 @@ def test_r53_the_log_is_written_while_the_session_runs(on):
     assert option(arguments, "--output-format") == "stream-json"
 
 
-@unbuilt("T11")
 def test_r53_a_failed_session_holds_its_task(on):
     name = on.create("hamilton", agent="enoch")
     on.dispatch(f"{ask(name)}; exit 3")
     assert on.show(name)["held"]
 
 
-@unbuilt("T11")
 def test_r54_the_switch_starts_off_and_is_kept(repo):
     assert repo.dispatch_status()["on"] is False
     repo.ok("dispatch", "on")

@@ -157,14 +157,12 @@ def test_r66_an_approved_step_prints_its_commit(github):
     assert "council_monorepo.check_approval" in wrapper
 
 
-@unbuilt("T16")
 def test_r66_requested_changes_have_a_status_of_their_own(github):
     result = github.check("step", review("APPROVED", 1), review("CHANGES_REQUESTED", 2))
     assert result.returncode == 3
     assert github.check("step").returncode == 1
 
 
-@unbuilt("T16")
 def test_r66_every_failed_condition_is_named(github):
     result = github.completion(
         review("APPROVED", 1, OLD), comments=(), ci=(("completed", "failure"),)
@@ -173,7 +171,6 @@ def test_r66_every_failed_condition_is_named(github):
     assert_mentions(result.stderr.lower(), "head", "ci", "comment")
 
 
-@unbuilt("T16")
 def test_r67_the_latest_counted_review_must_approve_the_head(github):
     assert not approved(github.check("step", review("APPROVED", 1, OLD)))
     assert not approved(
@@ -184,7 +181,6 @@ def test_r67_the_latest_counted_review_must_approve_the_head(github):
     )
 
 
-@unbuilt("T16")
 def test_r67_reviews_that_only_comment_are_ignored(github):
     assert approved(
         github.check("step", review("APPROVED", 1), review("COMMENTED", 2, OLD))
@@ -192,7 +188,6 @@ def test_r67_reviews_that_only_comment_are_ignored(github):
     assert not approved(github.check("step", review("COMMENTED", 1)))
 
 
-@unbuilt("T16")
 def test_r68_the_steps_approver_comes_from_roles(github):
     alices = review("APPROVED", 1, login="alice")
     assert approved(github.check("step", alices, branch="agent/9.8.7/plans"))
@@ -203,7 +198,6 @@ def test_r68_the_steps_approver_comes_from_roles(github):
     assert approved(github.check("step", dylreis, branch="agent/9.8.7/design_choices"))
 
 
-@unbuilt("T16")
 def test_r69_a_completion_needs_an_approver_ci_and_the_comment_first(github):
     good = review("APPROVED", 9)
     assert approved(github.completion(good))
@@ -214,7 +208,6 @@ def test_r69_a_completion_needs_an_approver_ci_and_the_comment_first(github):
     assert not approved(github.completion(good, ci=mixed))
 
 
-@unbuilt("T16")
 def test_r69_only_the_apps_earlier_comment_on_the_commit_counts(github):
     good, body = review("APPROVED", 9), ASKS["body"]
     for found in (

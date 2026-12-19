@@ -73,7 +73,6 @@ def test_r13_devcontainers_share_the_tasks_except_the_staging_one(tmp_path):
         assert f"council-{index}-clone" in volumes.values()
 
 
-@unbuilt("T4")
 def test_r14_create_makes_a_draft_task_owned_by_the_actor(repo):
     name = repo.create("hamilton", "--reviewers", "rosalind", agent="enoch")
     assert name == "HAM-T1"
@@ -91,7 +90,6 @@ def test_r14_create_makes_a_draft_task_owned_by_the_actor(repo):
     assert set(repo.show(second)["family"]) == {name, second}
 
 
-@unbuilt("T4")
 def test_r14_create_reads_the_body_from_a_file(repo, tmp_path):
     body = tmp_path / "body.md"
     body.write_text("From a file.\n")
@@ -99,7 +97,6 @@ def test_r14_create_reads_the_body_from_a_file(repo, tmp_path):
     assert repo.show(name)["body"].strip() == "From a file."
 
 
-@unbuilt("T4")
 def test_r14_create_can_ask_the_operator_in_the_same_change(repo):
     args = ("--ask-operator", "Is the PR approved?")
     name = repo.create("enoch", *args, agent="rosalind")
@@ -113,14 +110,12 @@ def test_r14_create_can_ask_the_operator_in_the_same_change(repo):
     assert repo.show(name)["waits_for"] == "author"
 
 
-@unbuilt("T4")
 def test_r15_the_agent_code_comes_from_the_profile(repo):
     repo.write_profile("rosalind", "agent-code: RSL\n")
     assert repo.create("rosalind") == "RSL-T1"
     assert repo.create("jefferson") == "JEF-T1"
 
 
-@unbuilt("T4")
 def test_r15_colliding_agent_codes_are_refused(repo):
     repo.write_profile("hambone")
     args = ("create", "--branch", BRANCH, "--title", "A Task", "--author")
@@ -129,7 +124,6 @@ def test_r15_colliding_agent_codes_are_refused(repo):
     assert repo.create("hambone") == "HBN-T1"
 
 
-@unbuilt("T4")
 def test_r16_serials_do_not_repeat_when_created_at_the_same_time(repo):
     args = ("create", "--author", "hamilton", "--branch", BRANCH, "--title", "One")
     processes = [repo.start("council_task", *args, env=repo.env()) for _ in range(6)]
@@ -142,7 +136,6 @@ def test_r16_serials_do_not_repeat_when_created_at_the_same_time(repo):
     assert repo.create("rosalind") == "ROS-T1"
 
 
-@unbuilt("T4")
 def test_r16_a_new_database_continues_the_exported_serials(repo):
     folder = "council/artifacts/000_tasks/hamilton"
     repo.write(f"{folder}/9.8.6-HAM-T4.md", "exported\n")
@@ -158,7 +151,6 @@ def test_r16_a_new_database_continues_the_exported_serials(repo):
     assert repo.create("hamilton") == "HAM-T14"
 
 
-@unbuilt("T4")
 def test_r17_list_shows_what_each_open_task_waits_for(repo):
     first = repo.create("hamilton")
     second = repo.create("rosalind", "--waits-for", first)
@@ -197,7 +189,6 @@ def test_r18_make_agent_names_the_agent_on_the_host(tmp_path, agent):
     assert call.env.get("COUNCIL_AGENT") == agent
 
 
-@unbuilt("T4")
 def test_r18_with_no_agent_the_actor_is_the_one_operator(repo):
     name = repo.create("hamilton")
     task = repo.show(name)
@@ -222,7 +213,6 @@ def test_r19_make_remove_removes_the_staging_devcontainers_tasks(tmp_path):
     assert removed <= {"council-99-clone", "council-99-tasks", "council-99-task-clones"}
 
 
-@unbuilt("T4")
 def test_r20_refused_commands_change_nothing(repo):
     name = repo.create("hamilton")
     refused = [

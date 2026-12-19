@@ -52,6 +52,7 @@ COPY .devcontainer/managed-settings.json /etc/claude-code/managed-settings.json
 COPY .devcontainer/allowlist.txt /etc/council/allowlist.txt
 COPY --chmod=0755 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh
 COPY --chmod=0755 .devcontainer/keep-running.sh /usr/local/sbin/keep-running.sh
+COPY .devcontainer/refresh_hosts.py /usr/local/lib/council/refresh_hosts.py
 COPY --chmod=0755 .devcontainer/entrypoint.sh /usr/local/sbin/entrypoint.sh
 
 WORKDIR /workspace/council-monorepo

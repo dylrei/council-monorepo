@@ -27,6 +27,11 @@ if reachable https://example.com; then
 fi
 echo "entrypoint: firewall checks passed"
 
+# Keep every allowlisted host reachable when its addresses change (AUTO 0.4.0 R8). Root's, and its
+# own copy: never the clone's, which `council` can write.
+/usr/local/sbin/keep-running.sh refresh-hosts \
+  python3 -I /usr/local/lib/council/refresh_hosts.py /etc/council/allowlist.txt &
+
 # On first start, clone the repository into the clone volume as `council`, through the App's
 # credential helper (R12); on later starts, reuse it.
 clone=/workspace/council-monorepo

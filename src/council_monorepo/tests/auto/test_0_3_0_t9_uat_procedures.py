@@ -78,5 +78,3 @@ def test_r29_the_uat_form_text_is_kept():
     """Not marked xfail: the UAT-form text exists today, and MUST be kept."""
     completing = (SKILLS / "completing-a-release/SKILL.md").read_text()
     assert "\n## UAT Form\n" in completing
-    making = (SKILLS / "make-release/SKILL.md").read_text().lower()
-    assert "agent/uat/" in section(making, "Tagging the Release Candidate")

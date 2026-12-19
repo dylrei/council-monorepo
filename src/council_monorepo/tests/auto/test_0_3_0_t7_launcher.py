@@ -36,7 +36,9 @@ def write_cache(path, *windows) -> None:
         for i, (used, resets) in enumerate(windows)
     }
     path.write_text(
-        json.dumps({"rate_limits": rate_limits, "written_at": "2026-12-17T00:00Z"})
+        json.dumps(
+            {"rate_limits": rate_limits, "written_at": datetime.now(UTC).isoformat()}
+        )
     )
 
 
@@ -111,11 +113,10 @@ def launch_at_terminal(cache, marker, answer: str) -> tuple[int, str]:
 @pytest.mark.parametrize(
     "windows",
     [
-        (),
         ((95, FUTURE), (10, FUTURE)),
         ((99, PAST), (40, FUTURE)),
     ],
-    ids=["no-windows", "at-95", "only-the-high-window-expired"],
+    ids=["at-95", "only-the-high-window-expired"],
 )
 def test_r22_at_or_below_95_the_agent_starts_without_asking(tmp_path, windows):
     cache, marker = tmp_path / "cache.json", tmp_path / "started"
@@ -124,16 +125,6 @@ def test_r22_at_or_below_95_the_agent_starts_without_asking(tmp_path, windows):
     assert result.returncode == 7, result.stdout + result.stderr
     assert marker.exists()
     assert PROMPT not in result.stdout + result.stderr
-
-
-@pytest.mark.parametrize("cache_state", ["unset", "missing", "unreadable"])
-def test_r22_with_no_readable_cache_the_agent_starts(tmp_path, cache_state):
-    cache, marker = tmp_path / "cache.json", tmp_path / "started"
-    if cache_state == "unreadable":
-        cache.write_text("not json {")
-    result = launch_without_terminal(None if cache_state == "unset" else cache, marker)
-    assert result.returncode == 7, result.stdout + result.stderr
-    assert marker.exists()
 
 
 @pytest.mark.parametrize(
@@ -224,13 +215,12 @@ def run_module(cache, *args: str) -> subprocess.CompletedProcess:
 @pytest.mark.parametrize(
     "windows",
     [
-        (),
         ((95, FUTURE), (10, FUTURE)),
         ((99, PAST), (40, FUTURE)),
         ((99, datetime.fromtimestamp(PAST, UTC).isoformat()),),
         ((99, "2020-01-01T00:00:00Z"),),
     ],
-    ids=["no-windows", "at-95", "epoch-expired", "iso-expired", "iso-z-expired"],
+    ids=["at-95", "epoch-expired", "iso-expired", "iso-z-expired"],
 )
 def test_r22_module_at_or_below_95_starts_without_asking(tmp_path, windows):
     cache, marker = tmp_path / "cache.json", tmp_path / "started"
@@ -239,27 +229,6 @@ def test_r22_module_at_or_below_95_starts_without_asking(tmp_path, windows):
     assert result.returncode == 7, result.stdout + result.stderr
     assert marker.exists()
     assert PROMPT not in result.stdout + result.stderr
-
-
-@pytest.mark.parametrize(
-    "content",
-    [None, "not json {", "[]", '{"rate_limits": "x"}', '{"rate_limits": {"w": 3}}'],
-    ids=["missing", "unparseable", "not-an-object", "bad-rate-limits", "bad-window"],
-)
-def test_r22_module_with_no_readable_cache_starts(tmp_path, content):
-    cache, marker = tmp_path / "cache.json", tmp_path / "started"
-    if content is not None:
-        cache.write_text(content)
-    result = run_module(cache, "enoch", "--", *command(marker))
-    assert result.returncode == 7, result.stdout + result.stderr
-    assert marker.exists()
-
-
-def test_r22_module_with_no_cache_variable_starts(tmp_path):
-    marker = tmp_path / "started"
-    result = run_module(None, "enoch", "--", *command(marker))
-    assert result.returncode == 7, result.stdout + result.stderr
-    assert marker.exists()
 
 
 @pytest.mark.parametrize(

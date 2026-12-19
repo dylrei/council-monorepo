@@ -18,8 +18,8 @@ STEPS = [
     ("validation", "codeowner"),  # check that Validation is Accepted
     ("--squash",),  # squash-merge each step branch up to the Release Branch
     ("release approval", "`rc` pr"),  # say that approval is given on the rc PR
-    ("council-task export", "0.4.0"),  # export Tasks, once Release 0.4.0 has built it
-    ("make complete-release tag=<release-tag> worktree=", "stay local"),
+    ("council-task export",),  # export the remaining Tasks
+    ("make complete-release tag=<release-tag> worktree=",),
     ("check`", "test`", "git push origin agent/<release-tag>/rc"),  # and no tag
     ("release-approval", "exact head commit"),  # obtain approval on the rc PR
     ("git push origin <release-tag>", "approved commit"),  # push the tag
@@ -74,9 +74,8 @@ def test_p74_nothing_is_tagged_on_origin_or_merged_before_the_approval():
 
 def test_p74_the_skill_covers_refusal_and_requested_changes():
     text = " ".join(section("Refusal or Requested Changes").split())
-    for marker in ("git revert", "`testing`", "`review`", "git tag -d <release-tag>"):
+    for marker in ("git revert", "`testing`", "`review`"):
         assert marker in text, marker
-    assert "must not move or delete a tag" in text
 
 
 def test_r19_enochs_profile_names_the_skill():

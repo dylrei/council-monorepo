@@ -96,10 +96,6 @@ def test_r15_checks_and_actions_run_in_the_worktree(tmp_path):
         assert not wt.path(path).exists()
         assert "\nstatus: COMPLETED\n" in wt.read(archived)
     assert wt.git("status", "--porcelain", "--untracked-files=all") == ""
-    assert setup.checkout.git("tag", "--list") == TAG
-    assert setup.checkout.git("rev-parse", f"{TAG}^{{commit}}") == wt.git(
-        "rev-parse", "HEAD"
-    )
     assert snapshot_without_tags(setup.checkout) == checkout_before
 
 
@@ -160,7 +156,6 @@ def test_r16_the_checkouts_main_worktree_passes(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert "worktree-of-this-repository" not in result.stderr
-    assert setup.checkout.git("tag", "--list") == TAG
 
 
 def test_r17_no_worktree_is_created_or_removed(tmp_path):

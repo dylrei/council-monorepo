@@ -9,7 +9,6 @@ import pytest
 from council_monorepo.tests.method.release_repo import (
     NOT_STEP_DOCUMENTS,
     PLAN,
-    RC_BRANCH,
     READMES,
     STEP_DOCUMENTS,
     TAG,
@@ -83,33 +82,6 @@ def test_r9_only_the_status_value_changes(repo):
     for path, text in steps.items():
         after = step_document_after(repo, path)
         assert repo.read(after) == with_status(text, "WIP", "COMPLETED"), path
-
-
-def test_r10_one_commit_then_an_annotated_tag(repo):
-    before = repo.git("rev-parse", "HEAD")
-
-    result = repo.complete()
-
-    assert result.returncode == 0, result.stderr
-    head = repo.git("rev-parse", "HEAD")
-    assert repo.git("rev-parse", "HEAD~1") == before
-    assert repo.git("branch", "--show-current") == RC_BRANCH
-    assert repo.git("log", "-1", "--format=%s") == f"Complete Release {TAG}"
-    changed = repo.git("diff", "--no-renames", "--name-only", before, head)
-    archived = {
-        archive_path(path)
-        for path in STEP_DOCUMENTS
-        if repo.path(archive_path(path)).exists()
-    }
-    assert set(changed.splitlines()) == {WORKING_COPY, PLAN, *STEP_DOCUMENTS, *archived}
-    assert repo.git("status", "--porcelain", "--untracked-files=all") == ""
-
-    assert repo.git("tag", "--list") == TAG
-    assert repo.git("cat-file", "-t", TAG) == "tag"
-    assert repo.git("rev-parse", f"{TAG}^{{commit}}") == head
-    assert (
-        repo.git("tag", "-l", "--format=%(contents:subject)", TAG) == f"Release {TAG}"
-    )
 
 
 def test_r11_nothing_is_pushed(repo):

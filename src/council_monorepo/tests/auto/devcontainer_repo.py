@@ -45,7 +45,11 @@ with open(os.environ["FAKE_LOG"], "a") as log:
         "cwd": os.getcwd(),
         "COUNCIL_INDEX": os.environ.get("COUNCIL_INDEX"),
         "COUNCIL_USAGE_CACHE": os.environ.get("COUNCIL_USAGE_CACHE"),
+        "env": {{k: v for k, v in os.environ.items() if k.startswith("COUNCIL_")}},
+        "stdin": sys.stdin.read() if os.environ.get("FAKE_READ_STDIN") else None,
     }}) + "\\n")
+if os.path.basename(sys.argv[0]) == "docker" and "ps" in argv and "FAKE_PS_ERROR" in os.environ:
+    sys.exit(os.environ["FAKE_PS_ERROR"])
 if os.path.basename(sys.argv[0]) == "docker" and "ps" in argv:
     project = None
     for i, arg in enumerate(argv):
@@ -56,6 +60,10 @@ if os.path.basename(sys.argv[0]) == "docker" and "ps" in argv:
     running = [p for p in os.environ.get("FAKE_RUNNING", "").split(",") if p]
     if project in running:
         print("0123456789ab")
+elif os.path.basename(sys.argv[0]) == "docker" and "exec" in argv:
+    sys.stdout.write(os.environ.get("FAKE_EXEC_OUTPUT", ""))
+    sys.stdout.flush()
+    sys.exit(int(os.environ.get("FAKE_EXEC_EXIT", "0")))
 """
 
 
@@ -66,6 +74,8 @@ class Call:
     cwd: str
     council_index: str | None
     usage_cache: str | None
+    env: dict[str, str]
+    stdin: str | None
 
 
 @dataclass
@@ -158,6 +168,8 @@ class MakeRepo:
                         data["cwd"],
                         data["COUNCIL_INDEX"],
                         data["COUNCIL_USAGE_CACHE"],
+                        data["env"],
+                        data["stdin"],
                     )
                 )
         return Result(completed.returncode, completed.stdout + completed.stderr, calls)
@@ -211,6 +223,26 @@ def _git(root: Path, *args: str) -> None:
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_NOSYSTEM": "1",
         },
+    )
+
+
+def path_without(directory: Path, *missing: str) -> str:
+    """A `PATH` holding every command on this one except `missing`, as links in `directory`."""
+    directory.mkdir()
+    for folder in os.environ["PATH"].split(os.pathsep):
+        if not Path(folder).is_dir():
+            continue
+        for command in Path(folder).iterdir():
+            link = directory / command.name
+            if command.name not in missing and not link.is_symlink():
+                link.symlink_to(command)
+    return str(directory)
+
+
+def sets_variable(call: Call, name: str, value: str) -> bool:
+    """Whether a `docker compose exec` call gives its command `name=value`."""
+    return f"{name}={value}" in call.argv or (
+        option(call.argv, "-e", "--env") == name and call.env.get(name) == value
     )
 
 

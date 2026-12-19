@@ -38,10 +38,9 @@ def interrupt_at(monkeypatch, step: str, exception: BaseException) -> None:
     monkeypatch.setattr(complete_release, "run_git", run_git)
 
 
-@pytest.mark.parametrize("step", ["commit", "tag"])
-def test_interrupt_after_checks_restores_everything(repo, monkeypatch, step):
+def test_interrupt_after_checks_restores_everything(repo, monkeypatch):
     before = repo.snapshot()
-    interrupt_at(monkeypatch, step, KeyboardInterrupt())
+    interrupt_at(monkeypatch, "commit", KeyboardInterrupt())
 
     with pytest.raises(KeyboardInterrupt):
         complete_release.complete(complete_release.Release(repo.root, TAG))

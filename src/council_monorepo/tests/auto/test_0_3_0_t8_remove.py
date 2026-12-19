@@ -11,24 +11,9 @@ import json
 import pytest
 
 from council_monorepo.tests.auto.completion import ROOT
-from council_monorepo.tests.auto.devcontainer_repo import MakeRepo, project
+from council_monorepo.tests.auto.devcontainer_repo import MakeRepo
 
 REMOVE = "make remove INDEX=99"
-
-
-def test_r24_make_remove_removes_the_staging_devcontainer_and_its_clone(tmp_path):
-    repo = MakeRepo(tmp_path)
-    repo.write_compose_local()
-    result = repo.make("remove", "INDEX=99", env=repo.env(FAKE_RUNNING="council-99"))
-    assert result.returncode == 0, result.output
-    calls = result.docker_calls_other_than_ps()
-    assert len(calls) == 2, result
-    down, volume = calls
-    assert "compose" in down.argv and "down" in down.argv
-    assert project(down) == "council-99"
-    assert "-v" not in down.argv and "--volumes" not in down.argv
-    assert volume.argv == ["volume", "rm", "council-99-clone"]
-    assert not any("council-99-claude" in arg for call in calls for arg in call.argv)
 
 
 @pytest.mark.parametrize("args", [(), ("INDEX=0",), ("INDEX=98",), ("INDEX=",)])

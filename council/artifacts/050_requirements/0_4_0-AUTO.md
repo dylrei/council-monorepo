@@ -38,9 +38,9 @@ Fixed here so that the tests can be written first. Everything else is Implementa
    (clones, each named for its Task).
  - **`council-task`:** `ask <id> <text>`, `propose <id> <text>`, `answer <id> <Q-or-P-number> 
    <text>`, `status <id> <status>`, `wait <id> author|owner|operator|<task>...`, `hold <id> 
-   <reason>`, `release <id>`. `create` reads the body from `--body-file` or standard input. `list` 
-   takes `--waiting-for operator`, `--held`, and `--all` (completed Tasks too). `dispatch off` takes 
-   `--now`.
+   <reason>`, `release <id>`. `create` reads the body from `--body-file` or standard input, and 
+   takes `--ask-operator <text>`. `release` takes `--family`. `list` takes `--waiting-for operator`, 
+   `--held`, and `--all` (completed Tasks too). `dispatch off` takes `--now`.
  - **`show --json`:** an object with `name`, `title`, `body`, `owner`, `author`, `reviewers`, 
    `branch`, `status`, `waits_for` (`author`, `owner`, `operator`, a list of Tasks, or null when 
    completed), `held` (the reason, or null), `claimed`, `family` (names, its own included), 
@@ -50,6 +50,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
    for the owner is `operator`.
  - **`dispatch status --json`:** an object with `on`, `running` (a Task or null), `idle_reason`, 
    `max_sessions`, and `max_hours`.
+ - **Dispatch's times:** `council_monorepo.dispatch` has `INTERVAL` (10) and `KILL_AFTER` (30), in 
+   seconds, read when they are used, and `main()`, which reads the command line.
  - **Firewall:** `.devcontainer/keep-running.sh <name> <command...>` restarts the command within 5 
    seconds of its stopping. `.devcontainer/refresh_hosts.py` uses only the standard library and has 
    `INTERVAL`, `EXPIRY` (seconds), and `Refresher(hosts, resolve, open_address, close_address, 
@@ -143,7 +145,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Verified by:** automated test
 - **R14** `council-task create` MUST take `--author`, `--branch`, `--title`, and a body from a file
   or standard input, and MAY take `--reviewers`, `--from <task>`, and `--waits-for <task>...`. It
-  MUST create the Task as `DRAFT`, owned by the actor, and print its name.
+  MUST create the Task as `DRAFT`, owned by the actor, and print its name. With `--ask-operator
+  <text>`, the Task MUST be created with that text as `Q1`, waiting for the Operator, in one change.
   - **Decisions:** `AUTO D1`, `AUTO D9`
   - **Verified by:** automated test
 - **R15** A Task MUST be named `<agent-code>-T<serial>` when it is created. The Agent Code is the
@@ -184,18 +187,22 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   open, and a `COMPLETED` Task MUST NOT change.
   - **Decisions:** `AUTO D9`
   - **Verified by:** automated test
-- **R22** `ask` and `propose` MUST make a Task wait for its owner, or for the Operator with `--of
-  operator`. When its last open question or proposal is answered, it MUST wait for its author.
-  `answer` MUST be refused from anyone but the one the Task waits for or the Operator.
+- **R22** A question or proposal MUST be for the Task's owner, or for the Operator with `--of
+  operator` or when the owner is also the author. A Task MUST wait for the Operator while any open
+  one is for them, then for its owner while any is open, and then for its author. Only the Task's
+  author, its owner, or the Operator MAY `ask` or `propose`. `answer` MUST be refused from anyone but
+  the one the Task waits for or the Operator.
   - **Decisions:** `AUTO D9`
   - **Verified by:** automated test
 - **R23** Every open Task MUST wait for exactly one of its author, its owner, the Operator, or
   named Tasks. When the last named Task is `COMPLETED`, it MUST wait for its author. A wait that
-  would form a circle, directly or through other Tasks, MUST be refused.
+  would form a circle, directly or through other Tasks, MUST be refused. Only the Task's author, its
+  owner, or the Operator MAY use `wait`, and it MUST be refused while a question or proposal is open.
   - **Decisions:** `AUTO D9`
   - **Verified by:** automated test
 - **R24** `hold` MUST keep a Task from being started, with a reason, and only an Operator act MAY
-  release it.
+  release it. `release <id> --family` MUST release every Task of the family that R56's limit held,
+  and MUST leave those held for another reason.
   - **Decisions:** `AUTO D9`, `AUTO D11`
   - **Verified by:** automated test
 - **R25** `--operator @<handle>` MUST record an act as that Operator's, for a handle in
@@ -243,7 +250,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Verified by:** automated test
 - **R34** When the session ends, a clone MUST be removed if it has no uncommitted or untracked
   files (files git ignores do not count), no stashes, and no commit on any branch that `origin`
-  lacks. Any other MUST be kept, its Task held, and its path shown.
+  lacks, including one that only a detached `HEAD` is on. Any other MUST be kept, its Task held, and
+  its path shown.
   - **Decisions:** `AUTO D8`
   - **Verified by:** automated test
 - **R35** `LOCAL=1` with `TASK` MUST be refused, naming the command without `LOCAL=1`. `TASK` with
@@ -283,8 +291,9 @@ Fixed here so that the tests can be written first. Everything else is Implementa
 ### T9: Tasks from a host session
 - **R41** On the host, `scripts/council-task` MUST run the command in running devcontainer `INDEX`
   (default 0), passing its arguments, standard input, exit status, and the session's agent name.
-  When it is not running, it MUST stop and name `make start`. In a devcontainer, it MUST run the
-  installed command.
+  When it is not running, it MUST stop and name `make start`. It MUST refuse `export`, naming a
+  devcontainer session, and `create --body-file`, naming standard input, because both use files the
+  devcontainer does not share with the host. In a devcontainer, it MUST run the installed command.
   - **Decisions:** `AUTO D19`
   - **Verified by:** automated test; live check LC6
 - **R42** `.claude/enoch-settings.json` and `.claude/jefferson-settings.json` MUST let
@@ -292,8 +301,9 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Decisions:** `AUTO D19`
   - **Verified by:** automated test; live check LC6
 - **R43** Both settings files MUST deny writing to `scripts/council-task`, `Makefile`,
-  `GNUmakefile`, `makefile`, `.devcontainer/compose.local.yaml`, and `.devcontainer/.env`, for the
-  edit tools and for sandboxed commands.
+  `GNUmakefile`, `makefile`, `.devcontainer/compose.local.yaml`, `.devcontainer/.env`,
+  `.claude/enoch-settings.json`, `.claude/jefferson-settings.json`, `scripts/usage-cache`, and
+  `src/council_monorepo/usage_cache.py`, for the edit tools and for sandboxed commands.
   - **Decisions:** `AUTO D24`
   - **Verified by:** automated test; live check LC6
 - **R44** The skills a host session uses for git (`commit-and-push`, `completing-a-release`,
@@ -304,7 +314,7 @@ Fixed here so that the tests can be written first. Everything else is Implementa
 
 #### Live checks
 - **LC6** In `make enoch LOCAL=1` and `make jefferson LOCAL=1`: `scripts/council-task list` MUST
-  run with no prompt; writing to each denied file MUST fail, with the edit tools and from the
+  run with no prompt; writing to each file R43 names MUST fail, with the edit tools and from the
   shell, including creating `GNUmakefile`; and a second command joined to `scripts/council-task`
   (e.g. with `&&`) MUST NOT run outside the sandbox.
 
@@ -316,7 +326,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Decisions:** `AUTO D2`
   - **Verified by:** automated test
 - **R46** It MUST then exit 75, with the reason and when that can next change on standard error:
-  the reset time of the window above 95%, or an interactive session refreshing the cache.
+  the reset time of the window above 95% (the latest, when there is more than one), or an
+  interactive session refreshing the cache.
   - **Decisions:** `AUTO D2`
   - **Verified by:** automated test
 - **R47** At a terminal, the launcher MUST behave as 0.3.0 AUTO R22 says.
@@ -347,7 +358,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Decisions:** `AUTO D8`
   - **Verified by:** automated test
 - **R53** Each session's output MUST go to one log file beside the database, whose path
-  `council-task show` gives.
+  `council-task show` gives. The log MUST be written while the session runs, so that a session that
+  is ended leaves one (`--output-format stream-json --verbose` in Claude Code 2.1.352).
   - **Decisions:** `AUTO D21`
   - **Verified by:** automated test
 - **R54** The switch MUST start off and survive restarts. `make dispatch-on` and `make
@@ -362,7 +374,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Decisions:** `AUTO D18`
   - **Verified by:** automated test
 - **R56** Dispatch MUST hold a whole Task family once it has started 8 sessions on it with no
-  Operator act, and any Operator act on one of its Tasks MUST set the count to 0.
+  Operator act, keeping the reason of a Task that is already held, and any Operator act on one of
+  its Tasks MUST set the count to 0.
   `COUNCIL_DISPATCH_MAX_SESSIONS`, set through `make setup`, MUST change the limit.
   - **Decisions:** `AUTO D10`
   - **Verified by:** automated test
@@ -381,13 +394,16 @@ Fixed here so that the tests can be written first. Everything else is Implementa
 
 #### Live checks
 - **LC7** With a session running, the Operator turns Dispatch off both ways and on again. Each MUST
-  do what R57 says, and a restarted devcontainer MUST keep the switch as it was.
+  do what R57 says, and a restarted devcontainer MUST keep the switch as it was. The log of the
+  session that `NOW=1` ended MUST NOT be empty.
 
 ### T13: The `agent-tasking` skill
 - **R60** The `agent-tasking` skill MUST say when to use each `council-task` command, how a Task
   goes from `DRAFT` to `COMPLETED`, that a Task grants no role, and that a session Dispatch started
-  does what it can, records its questions, and leaves the Task waiting for the Operator.
-  `REQUIRED.md` MUST list it.
+  does what it can, records its questions, and leaves the Task waiting for the Operator. For a Task
+  that is no longer needed, it MUST have the author, in a terminal session, record the Operator's
+  decision as a question and its answer, and then move the Task to `COMPLETED`. `REQUIRED.md` MUST
+  list the skill.
   - **Decisions:** `AUTO D9`, `AUTO D23`
   - **Verified by:** text test
 - **R61** `FRAMEWORK.md` and `METHODOLOGY.md` MUST NOT say that Tasks do not exist yet.
@@ -403,7 +419,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
 
 #### Live checks
 - **LC8** The Operator turns Dispatch on in devcontainer 0 and watches the test case run as R62
-  says, answering the question when the Task waits for them.
+  says, answering the question when the Task waits for them. The Task asks for the `xfail` marker of
+  R62's test to be removed in the same commit as the change to `METHODOLOGY.md`.
 
 ### T15: A completion that creates no tag
 - **R63** `make complete-release` MUST make the completion commit and MUST NOT create a tag, on any
@@ -417,7 +434,7 @@ Fixed here so that the tests can be written first. Everything else is Implementa
   - **Verified by:** automated test (0.2.0 AUTO R11's, kept)
 - **R65** `completing-a-release` MUST have Enoch create and push the tag only after the `rc` PR is
   approved on the completion commit, and MUST NOT describe the completion making a tag or a local
-  tag being deleted. It MUST export with `--final`, and stop when that fails.
+  tag being deleted. It MUST export with `--final`, in a devcontainer, and stop when that fails.
   - **Decisions:** `AUTO D4`
   - **Verified by:** text test
 
@@ -454,7 +471,8 @@ Fixed here so that the tests can be written first. Everything else is Implementa
 ### T17: The `closing-a-step` skill
 - **R71** The `closing-a-step` skill MUST have a step's Author, before the approval, set `WIP`,
   write the working-copy summary, export Tasks, finalize the PR description, create the Task for
-  Enoch to act on the approval (except in Validation), and commit and push. In Implementation it
+  Enoch to act on the approval (except in Validation) with `--ask-operator`, so that it waits for
+  the Operator from the start, and commit and push. In Implementation it
   MUST include the check that every feature is built.
   - **Decisions:** `AUTO D3`, `AUTO D17`
   - **Verified by:** text test
@@ -522,11 +540,6 @@ Running).
 ## Open Questions
 
 ## Proposals
-- **P2** Write the Operator's answers to Q19-Q26 and the adopted P1 ("Discussion") into the text and
-  the tests, which is Rosalind's to do as Author: Q19 in "Interfaces", R14, and R71; Q20 in R41 and
-  R65; Q21 in "Interfaces", R24, and R56; Q22 in R53 and LC7; Q23 in R22 and R23; Q24 in R60; Q25 in
-  R43 and LC6; Q26 in LC8; P1 in R34, R46, R49, and R57. (Hamilton 0.1.0 / Claude Opus 5.5
-  2026-12-19 00:46)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: 0.3.0's testing rules apply, and older tests
@@ -616,5 +629,12 @@ Running).
   that `origin` lacks; R46 gives the latest reset when more than one window is above 95%; and tests
   check R49's 10-second interval and R57's kill after 30 seconds. Writing it into the text is P2.
   (P1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Adopted P2: the answers to Q19-Q26 and P1 are written into "Interfaces", R14, R22-R24, R34, R41,
+  R43, R46, R49, R53, R56, R57, R60, R65, R71, LC6, LC7, and LC8, and into their tests. Three details
+  follow from them: `wait` is refused while a question or proposal is open (Q23), since the Task
+  already waits for whoever answers it; the log's arguments include `--verbose`, which Claude Code
+  requires with `stream-json` in a session with no terminal (Q22); and "Interfaces" pins Dispatch's
+  `INTERVAL` and `KILL_AFTER`, so that their tests need not wait 10 and 30 seconds (P1). (@dylrei ::
+  Rosalind 0.1.0 / Claude Opus 5.5 2026-12-19 00:49)
 
 ## Future

@@ -131,8 +131,16 @@ def test_r34_a_clean_and_pushed_clone_is_removed(repo, script):
         "echo more >> .gitignore",
         "echo more >> .gitignore && git stash -q",
         f"git switch -q -c side && {COMMIT} && git switch -q {BRANCH}",
+        f"git switch -q --detach && {COMMIT}",
     ],
-    ids=["commit", "untracked", "changed", "stash", "commit-on-another-branch"],
+    ids=[
+        "commit",
+        "untracked",
+        "changed",
+        "stash",
+        "commit-on-another-branch",
+        "commit-on-a-detached-head",
+    ],
 )
 def test_r34_any_other_clone_is_kept_and_its_task_held(repo, script):
     name = repo.create("hamilton")

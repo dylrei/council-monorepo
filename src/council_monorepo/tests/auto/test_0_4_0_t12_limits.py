@@ -94,7 +94,28 @@ def test_r56_an_operator_act_starts_the_count_again(repo):
     assert repo.show(name)["held"] is None
 
 
-def running_dispatch(repo: TaskRepo, name: str, then: str):
+@unbuilt("T12")
+def test_r24_r56_release_family_releases_what_the_limit_held(repo):
+    repo.ok("dispatch", "on")
+    parent = repo.create("hamilton", agent="enoch")
+    child = repo.create("rosalind", "--from", parent, agent="hamilton")
+    other = repo.create("jefferson", "--from", child, agent="rosalind")
+    repo.ok("hold", other, "Not yet")
+    repo.dispatch(ask(parent), **TWO)
+    repo.dispatch(ask(child), **TWO)
+    repo.dispatch(**TWO)
+    assert repo.show(parent)["held"] and repo.show(child)["held"]
+    assert repo.show(other)["held"] == "Not yet"
+
+    repo.refused("release", child, "--family", agent="rosalind")
+    repo.ok("release", child, "--family")
+    assert repo.show(parent)["held"] is None and repo.show(child)["held"] is None
+    assert repo.show(other)["held"] == "Not yet"
+    repo.dispatch(f"council-task answer {parent} Q1 Yes", **TWO)
+    assert len(repo.claude_calls()) == 3
+
+
+def running_dispatch(repo: TaskRepo, name: str, then: str, **times: float):
     """Dispatch with a session running, which has started a process of its own."""
     repo.ok("dispatch", "on")
     script = (
@@ -102,7 +123,7 @@ def running_dispatch(repo: TaskRepo, name: str, then: str):
         f" mv '{repo.root}/pid.new' '{repo.root}/pid'; {then}"
     )
     env = repo.env(FAKE_CLAUDE_SCRIPT=script)
-    process = repo.start("dispatch", "--once", env=env)
+    process = repo.start_dispatch("--once", env=env, **times)
     wait_until(lambda: (repo.root / "pid").exists() or process.poll() is not None)
     assert process.poll() is None, process.communicate()
     assert repo.dispatch_status()["running"] == name
@@ -129,6 +150,33 @@ def test_r57_off_now_ends_the_session_and_every_process_it_started(repo):
         stop(process, pid)
     assert repo.show(name)["held"]
     assert repo.dispatch_status()["on"] is False
+
+
+@unbuilt("T12")
+def test_r57_off_now_kills_what_has_not_stopped_after_30_seconds(repo):
+    from council_monorepo import dispatch
+
+    assert dispatch.KILL_AFTER == 30
+    name = repo.create("hamilton")
+    # `trap ''` makes the session, and what it starts from here on, ignore SIGTERM.
+    stubborn = (
+        "kill %1; trap '' TERM; sleep 120 & "
+        f"echo $! > '{repo.root}/new'; mv '{repo.root}/new' '{repo.root}/stubborn';"
+        " while :; do sleep 0.1; done"
+    )
+    process, first = running_dispatch(repo, name, stubborn, KILL_AFTER=1)
+    pid = first
+    try:
+        wait_until((repo.root / "stubborn").exists)
+        pid = int((repo.root / "stubborn").read_text())
+        started = time.monotonic()
+        repo.ok("dispatch", "off", "--now")
+        process.communicate(timeout=50)
+        assert time.monotonic() - started >= 1
+        assert not alive(pid)
+    finally:
+        stop(process, pid)
+    assert repo.show(name)["held"]
 
 
 @unbuilt("T12")

@@ -31,6 +31,10 @@ DENIED = {
     "makefile",
     ".devcontainer/compose.local.yaml",
     ".devcontainer/.env",
+    ".claude/enoch-settings.json",
+    ".claude/jefferson-settings.json",
+    "scripts/usage-cache",
+    "src/council_monorepo/usage_cache.py",
 }
 
 
@@ -98,6 +102,25 @@ def test_r41_it_does_not_start_a_stopped_devcontainer(tmp_path):
     assert completed.returncode != 0
     assert "make start" in completed.stderr
     assert all("ps" in call["argv"] for call in calls)
+
+
+@unbuilt("T9")
+@pytest.mark.parametrize(
+    ("args", "instead"),
+    [
+        (("export", "--release", "9.8.7"), "devcontainer session"),
+        (("create", "--author", "enoch", "--body-file", "b.md"), "standard input"),
+        (("create", "--author", "enoch", "--body-file=b.md"), "standard input"),
+    ],
+    ids=["export", "body-file", "body-file-with-equals"],
+)
+def test_r41_on_the_host_it_refuses_what_needs_shared_files(tmp_path, args, instead):
+    repo = MakeRepo(tmp_path)
+    repo.write_compose_local()
+    completed, calls = run_script(repo, *args, FAKE_RUNNING="council-0")
+    assert completed.returncode != 0
+    assert instead in completed.stderr
+    assert all("exec" not in call["argv"] for call in calls)
 
 
 @unbuilt("T9")

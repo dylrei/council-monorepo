@@ -42,6 +42,7 @@ def test_r71_closing_a_step_does_everything_before_the_approval():
     assert_mentions(
         text,
         *("pr description", "before the operator approves", "except in validation"),
+        "--ask-operator",
         *("make-release", "make check", "make test", "enoch"),
     )
 

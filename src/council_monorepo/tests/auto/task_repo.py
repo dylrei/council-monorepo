@@ -169,6 +169,26 @@ class TaskRepo:
             start_new_session=True,
         )
 
+    def start_dispatch(
+        self, *args: str, env: dict[str, str], **times: float
+    ) -> subprocess.Popen:
+        """Start `council-dispatch` with `INTERVAL` or `KILL_AFTER` changed."""
+        changes = "".join(f"dispatch.{k} = {v}; " for k, v in times.items())
+        code = (
+            f"import sys; from council_monorepo import dispatch; {changes}"
+            "sys.exit(dispatch.main())"
+        )
+        return subprocess.Popen(
+            [sys.executable, "-c", code, *args],
+            cwd=self.clone,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+
     def run(
         self, module: str, *args: str, env: dict[str, str], stdin: str = ""
     ) -> subprocess.CompletedProcess:

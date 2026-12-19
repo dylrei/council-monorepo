@@ -100,6 +100,20 @@ def test_r14_create_reads_the_body_from_a_file(repo, tmp_path):
 
 
 @unbuilt("T4")
+def test_r14_create_can_ask_the_operator_in_the_same_change(repo):
+    args = ("--ask-operator", "Is the PR approved?")
+    name = repo.create("enoch", *args, agent="rosalind")
+    task = repo.show(name)
+    assert task["status"] == "DRAFT" and task["waits_for"] == "operator"
+    (question,) = task["questions"]
+    assert question["id"] == "Q1" and question["text"] == "Is the PR approved?"
+    assert question["answer"] is None
+    repo.refused("answer", name, "Q1", "Yes", agent="rosalind")
+    repo.ok("answer", name, "Q1", "Yes")
+    assert repo.show(name)["waits_for"] == "author"
+
+
+@unbuilt("T4")
 def test_r15_the_agent_code_comes_from_the_profile(repo):
     repo.write_profile("rosalind", "agent-code: RSL\n")
     assert repo.create("rosalind") == "RSL-T1"

@@ -28,6 +28,7 @@ def test_r60_the_skill_covers_every_command_and_the_workflow():
         text,
         *("`draft`", "`review`", "`wip`", "`completed`", "--operator", "grants no"),
         *("dispatch started", "--of operator", "make <agent> task="),
+        *("no longer needed", "terminal session"),
     )
 
 

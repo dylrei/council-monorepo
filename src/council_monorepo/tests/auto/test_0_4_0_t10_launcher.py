@@ -97,6 +97,24 @@ def test_r46_above_95_it_says_when_that_can_change(tmp_path):
     assert soon.strftime("%Y-%m-%dT%H:%M") not in result.stderr
 
 
+@unbuilt("T10")
+def test_r46_with_several_windows_above_95_it_gives_the_latest_reset(tmp_path):
+    marker = tmp_path / "started"
+    soon = datetime.now(UTC).replace(microsecond=0) + timedelta(hours=2)
+    late = soon + timedelta(days=3)
+    windows = {
+        "five_hour": {"used_percentage": 99, "resets_at": soon.isoformat()},
+        "seven_day": {"used_percentage": 96, "resets_at": late.isoformat()},
+        "other": {"used_percentage": 98, "resets_at": soon.timestamp()},
+    }
+    data = {"rate_limits": windows, "written_at": written()}
+    cache = cache_with(tmp_path, json.dumps(data))
+    result = run_module(cache, "enoch", "--", *command(marker))
+    assert result.returncode == NOT_STARTED, result.stderr
+    assert late.strftime("%Y-%m-%dT%H:%M") in result.stderr
+    assert soon.strftime("%Y-%m-%dT%H:%M") not in result.stderr
+
+
 @pytest.mark.parametrize("state", UNUSABLE)
 def test_r47_at_a_terminal_it_still_starts_without_asking(tmp_path, state):
     """Not marked xfail: 0.3.0 AUTO R22's behaviour, which MUST be kept."""

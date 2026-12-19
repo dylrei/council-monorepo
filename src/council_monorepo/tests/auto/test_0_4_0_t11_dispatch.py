@@ -14,6 +14,7 @@ from council_monorepo.tests.auto.devcontainer_repo import (
     MakeRepo,
     after_service,
     exec_call,
+    option,
     project,
 )
 from council_monorepo.tests.auto.task_repo import (
@@ -116,6 +117,30 @@ def test_r49_held_waiting_and_unswitched_tasks_are_not_started(repo):
 
 
 @unbuilt("T11")
+def test_r49_it_looks_for_work_every_10_seconds(on):
+    from council_monorepo import dispatch
+
+    assert dispatch.INTERVAL == 10
+    env = on.env(FAKE_CLAUDE_SCRIPT="council-task status $(basename $PWD) REVIEW")
+    process = on.start_dispatch(env=env, INTERVAL=0.2)
+    try:
+        for number, author in enumerate(("hamilton", "rosalind"), start=1):
+            name = on.create(author)  # while Dispatch is already running
+            wait_until(
+                lambda n=number: (
+                    len(on.claude_calls()) == n or process.poll() is not None
+                )
+            )
+            assert process.poll() is None, process.communicate()
+            assert started_on(on)[-1] == name
+            wait_until(lambda n=name: on.show(n)["held"])  # its session has ended
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+
+
+@unbuilt("T11")
 def test_r50_a_session_not_started_keeps_its_task_waiting(on):
     name = on.create("hamilton")
     on.write_cache(age_hours=6)
@@ -191,6 +216,31 @@ def test_r53_each_session_has_one_log(on):
     assert all(path.is_relative_to(on.tasks) for path in logs)
     assert "to-output" in logs[0].read_text() and "to-errors" in logs[0].read_text()
     assert str(logs[0]) in on.ok("show", name)
+
+
+@unbuilt("T11")
+def test_r53_the_log_is_written_while_the_session_runs(on):
+    name = on.create("hamilton")
+    script = f"echo early; while [ ! -e '{on.root}/go' ]; do sleep 0.05; done; {finish(name)}"
+    process = on.start("dispatch", "--once", env=on.env(FAKE_CLAUDE_SCRIPT=script))
+    logs = on.tasks / "logs"
+    try:
+        wait_until(
+            lambda: (
+                any("early" in p.read_text() for p in logs.rglob("*") if p.is_file())
+                or process.poll() is not None
+            )
+        )
+        assert process.poll() is None, process.communicate()
+        (on.root / "go").touch()
+        process.communicate(timeout=50)
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+    arguments = on.claude_calls()[0]["argv"]
+    assert "--verbose" in arguments  # Claude Code requires it with `stream-json`
+    assert option(arguments, "--output-format") == "stream-json"
 
 
 @unbuilt("T11")

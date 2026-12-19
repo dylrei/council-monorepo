@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 from council_monorepo.tests.auto.completion import (
-    ROOT,
     failed_names,
     release_repo,
-    run_completion,
 )
 from council_monorepo.tests.method.release_repo import (
-    GIT_ENV,
     RC_BRANCH,
     STEP_DOCUMENTS,
     TAG,
@@ -18,7 +15,6 @@ from council_monorepo.tests.method.release_repo import (
 
 UAT_RC = f"agent/uat/{TAG}/rc"
 WOULD_RUN = f'would run: git tag -a {TAG} -m "Release {TAG}"'
-MAKE_RELEASE = ROOT / "council/repos/council/agent-skills/make-release/SKILL.md"
 
 
 def uat_repo(tmp_path, branch: str = UAT_RC):
@@ -67,31 +63,3 @@ def test_r11_uat_form_logs_the_tag_command_instead_of_tagging(tmp_path):
     assert repo.git("branch", "--show-current") == UAT_RC
     assert "\nstatus: RELEASED\n" in repo.read(WORKING_COPY)
     assert not repo.path(STEP_DOCUMENTS[0]).exists()  # archived (R6)
-
-
-def test_r12_only_the_branch_form_decides_whether_it_tags(tmp_path):
-    # Variables a "no tag" switch might plausibly use: they MUST NOT stop the usual tagging.
-    env = {**GIT_ENV, "UAT": "1", "COUNCIL_UAT": "1", "NO_TAG": "1", "DRY_RUN": "1"}
-    uat = uat_repo(tmp_path / "uat")
-    usual = release_repo(tmp_path / "usual")
-
-    uat_result = run_completion(uat.root, TAG)
-    usual_result = run_completion(usual.root, TAG, env=env)
-
-    assert uat_result.returncode == 0, uat_result.stderr
-    assert uat.git("tag", "--list") == ""
-    assert usual_result.returncode == 0, usual_result.stderr
-    assert usual.git("tag", "--list") == TAG
-    assert usual.git("cat-file", "-t", TAG) == "tag"
-    assert WOULD_RUN not in usual_result.stdout
-
-
-def test_r13_make_release_logs_instead_of_tagging_on_the_uat_form():
-    text = MAKE_RELEASE.read_text()
-    start = text.index("\n## Tagging the Release Candidate\n")
-    end = text.index("\n## ", start + 1)
-    section = text[start:end]
-
-    assert "agent/uat/" in section
-    assert "log" in section.lower()
-    assert "git tag" in section

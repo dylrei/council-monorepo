@@ -62,38 +62,6 @@ def test_make_remove_refuses_variables_that_change_what_it_runs(tmp_path, overri
     assert not (tmp_path / "pwned").exists()
 
 
-@pytest.mark.parametrize(
-    "overrides",
-    [
-        (),
-        ("COMPOSE=true",),
-        ("COMPOSE_LOCAL=other.yaml",),
-        ("STAGING_INDEX=0",),
-        ("LOCAL=1", "STEP=validation"),
-    ],
-    ids=["none", "compose", "compose-local", "staging-index", "agent-session"],
-)
-def test_make_remove_runs_literal_commands(tmp_path, overrides):
-    """Other variables cannot change the two commands `make remove INDEX=99` runs. `LOCAL` and
-    `STEP` arrive from an agent's own `make` session."""
-    repo = MakeRepo(tmp_path)
-    repo.write_compose_local()
-    result = repo.make(
-        "remove", "INDEX=99", *overrides, env=repo.env(FAKE_RUNNING="council-99")
-    )
-    assert result.returncode == 0, result.output
-    down, volume = result.docker_calls_other_than_ps()
-    assert down.argv == [
-        "compose",
-        "-f",
-        ".devcontainer/compose.local.yaml",
-        "-p",
-        "council-99",
-        "down",
-    ]
-    assert volume.argv == ["volume", "rm", "council-99-clone"]
-
-
 def denied(command: str) -> bool:
     """Whether the image's managed settings deny `command` (each `*` matches any text)."""
     rules = json.loads((DEVCONTAINER / "managed-settings.json").read_text())

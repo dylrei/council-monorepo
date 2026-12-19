@@ -67,7 +67,8 @@ act on them.
   after an hour, only after a successful re-resolve and never a host's last known ones. The process
   is restarted when it stops, with the firewall's rules in place, and logs every failure. The
   entrypoint gains a way to keep a process running beside the container's main one, which `T11` uses
-  for Dispatch.
+  for Dispatch. Built as two commits, first the way to keep a process running, then the firewall
+  change, so that the second can be reverted alone.
 - **Decisions:** `AUTO D6`
 - **Blocked by:** `T1`, `T2` (their live checks run sessions, so they come before the firewall
   changes)
@@ -110,7 +111,7 @@ act on them.
   with its submodules, and kept on a volume. When the session ends, the clone is removed if it is
   clean and fully pushed. Otherwise it is kept, the Task is held, and its path is shown. A released
   Task continues in the clone it left. `LOCAL=1` with `TASK` is refused, naming the command without
-  it.
+  it. `make remove INDEX=99` also removes the staging devcontainer's volume of Task clones.
 - **Decisions:** `AUTO D8`, `AUTO D25` (1.0.0)
 - **Blocked by:** `T5`
 - **Estimate:** 1 session; Operator starts a session on a Task
@@ -146,14 +147,17 @@ act on them.
 ### T11: Dispatch starts a Task's agent
 - **Delivers:** Dispatch, installed in the image, runs whenever devcontainer 0 or the staging
   devcontainer does, one per Task database. While its switch is on, it starts the Task that has
-  waited longest for an agent, one session at a time, through the launcher and in the Task's clone,
-  and writes the session's output to a log that `council-task show` names. If the clone's submodules
-  cannot be initialized, it starts nothing and holds the Task. `make dispatch-on` and `make
-  dispatch-off` work the switch, which starts off and survives restarts. `council-task` shows why
-  Dispatch is starting nothing. Tested with a stand-in for `claude`: no real agent session starts
-  until `T12` is complete.
-- **Decisions:** `AUTO D8`, `AUTO D12`, `AUTO D13`, `AUTO D21`, `AUTO D22`, `AUTO D10` (1.0.0)
-- **Blocked by:** `T3`, `T8`, `T10`
+  waited longest for an agent, one session at a time, in the Task's clone, and writes the session's
+  output to a log that `council-task show` names. It uses a launcher installed in the image, not the
+  clone's. When the launcher starts nothing, the Task keeps waiting, is not held, and does not count
+  toward the 8 sessions (`T12`). When a session fails, or ends with the Task still waiting for that
+  agent, the Task is held. If the clone's submodules cannot be initialized, it starts nothing and
+  holds the Task. `make dispatch-on` and `make dispatch-off` work the switch, which starts off and
+  survives restarts. `council-task` shows why Dispatch is starting nothing. Tested with a stand-in
+  for `claude`: no real agent session starts until `T12` is complete.
+- **Decisions:** `AUTO D1`, `AUTO D2`, `AUTO D8`, `AUTO D9`, `AUTO D12`, `AUTO D13`, `AUTO D21`,
+  `AUTO D22`, `AUTO D10` (1.0.0)
+- **Blocked by:** `T3` (only its first commit, if the firewall change is reverted), `T8`, `T10`
 - **Estimate:** 1 session
 
 ### T12: Dispatch's limits
@@ -161,7 +165,7 @@ act on them.
   family after 8 sessions without an Operator act, and any Operator act on the family sets the count
   to 0. Both numbers are configurable. `make dispatch-off NOW=1` ends the running session and holds
   its Task. Logs older than 14 days are deleted. `uat-setup` has the Operator turn the real Dispatch
-  off before a UAT.
+  off before a UAT, and `uat-cleanup` reminds them to turn it on again if it was on before.
 - **Decisions:** `AUTO D10`, `AUTO D12`, `AUTO D13`, `AUTO D18`, `AUTO D21`
 - **Blocked by:** `T11`
 - **Estimate:** 1 session; Operator turns Dispatch on and off, both ways, with a session running
@@ -170,8 +174,8 @@ act on them.
 - **Delivers:** a skill, used by every agent, that says when to use each `council-task` command, how
   a Task moves from `DRAFT` to `COMPLETED`, and what a session Dispatch started does when it needs
   the Operator: what it can alone, then its questions on the Task, which waits for the Operator.
-  Every agent's `PROFILE.md` names it. `FRAMEWORK.md` and `METHODOLOGY.md` no longer say that Tasks
-  do not exist yet.
+  `REQUIRED.md` lists it, and the profiles do not change. `FRAMEWORK.md` and `METHODOLOGY.md` no
+  longer say that Tasks do not exist yet.
 - **Decisions:** `AUTO D9`, `AUTO D23`
 - **Blocked by:** `T6`, `T8`
 - **Estimate:** less than 1 session
@@ -209,7 +213,8 @@ act on them.
   the approval (except in Validation), and commit and push. In Implementation, it includes
   `make-release`'s check that every feature is built. `commit-and-push` loses "Watching for
   Approval", and `METHODOLOGY.md` says who closes a step and when. Every changed rule says that it
-  applies to 0.4.0's own steps from Verification on.
+  applies to 0.4.0's own steps from Verification on, and that 0.4.0's Implementation closes under the
+  versions on `agent/0.4.0/requirements`.
 - **Decisions:** `AUTO D3`, `AUTO D17`, `AUTO D23`
 - **Blocked by:** `T13`
 - **Estimate:** 1 session
@@ -231,8 +236,11 @@ act on them.
   Implementation, it first creates the release-candidate tag on that commit. If changes were
   requested, it sets the step's documents to `REVIEW` and creates the step's Tasks again. If the
   check fails, it says why on the Task, which waits for the Operator again. In a step with no Author,
-  Enoch does the closing work. `start-step` is removed, `make-release` keeps only the Author's part,
-  and `METHODOLOGY.md` and Enoch's `PROFILE.md` match.
+  Enoch does the closing work. Two approvals have no next step branch: for a major Release's Plans,
+  the skill hands over to `start-release` (`T20`), and for Validation, it names
+  `completing-a-release`. `start-step` is removed, `make-release` keeps only the Author's part, and
+  `METHODOLOGY.md` and Enoch's `PROFILE.md` match. The changed rules say which of 0.4.0's steps they
+  apply to, as in `T17`.
 - **Decisions:** `AUTO D3`, `AUTO D16`, `AUTO D17`, `AUTO D23`
 - **Blocked by:** `T16`, `T18`
 - **Estimate:** 1 session
@@ -289,27 +297,32 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
     drafted by Hamilton (`T1`-`T4`, `T7`, `T9`, `T11`, `T12`).
   - Jefferson writes the changes to skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md`, in
     sessions on the `implementation` branch (`T4`, `T9`, `T12`, `T13`, `T15`-`T20`).
+  - The Operator adds `agent-tasking`'s line to `REQUIRED.md`, on which Jefferson has only the Review
+    Role (`T13`).
 - **The firewall's live check (`T3`).** The Operator runs it in devcontainer 99, with no agent
   session there. Devcontainer 0 MUST NOT be started again with `make start` until the check has
-  passed, because that rebuilds it with the changed firewall.
+  passed, or the firewall change is reverted, because that rebuilds it with the changed firewall.
 - **Image rebuilds.** `council-task` and Dispatch run from the image (D1), so the Operator rebuilds
   a devcontainer before each live check that uses them.
-- **`council/ROLES.md`.** The Operator applies the grants "Workflow Streamlining" names before
-  0.4.0's Verification closes: the Author's section of the working copy, Enoch as Author in a step
-  with no Author, Enoch setting `WIP` to `REVIEW` when changes are requested on a step's PR, and
-  only Enoch creating step branches.
+- **`council/ROLES.md`.** The Operator applies the grants "Workflow Streamlining" names after the
+  `implementation` branch exists, since Rosalind and Hamilton create the branches up to it, and
+  before Enoch creates Verification's: the Author's section of the working copy, Enoch as Author in
+  a step with no Author, Enoch setting `WIP` to `REVIEW` when changes are requested on a step's PR,
+  and only Enoch creating step branches.
 - **External services:** the Council GitHub App and a Claude login per devcontainer. Slack is not
   needed.
 
 ## Risks
-- If the changed firewall fails its live check, D6 needs another design. `T11` and `T14` wait for it,
-  since their rebuilt image would contain it, as do the live checks of Tranche B that run a session
-  in a rebuilt devcontainer.
+- If the changed firewall fails its live check, D6 needs another design. `T3`'s second commit is then
+  reverted, and the other tickets go on behind the current firewall while D6 is redesigned. `T3` and
+  Tranche A stay open until a new design passes the check.
 - `T11` is the least certain estimate: it is the first long-running process that starts agents.
 - `T14` runs a real agent unattended on 0.4.0's own `implementation` branch. A push Hamilton makes
   meanwhile causes the second push to be rejected, so Hamilton pushes nothing while it runs.
 - Devcontainers built at different times can run different versions of `council-task` on one
   database, so a change to its schema needs every devcontainer that shares it to be rebuilt.
+- `T17` and `T19` change the rules on the branch Hamilton closes Implementation from, so Hamilton has
+  to read the old ones on `agent/0.4.0/requirements`.
 - Enoch's skills (`T17`-`T20`) are text, so tests show little about them. Their first full use is
   0.4.0's own Verification and Validation, where a flaw costs the most time.
 - Where `/copy` saves its text is Claude Code's choice (`T2`), and can change with its version.
@@ -318,10 +331,6 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 ## Open Questions
 
 ## Proposals
-- **P1** Write the Operator's answers to Q3-Q8 ("Discussion") into the text, which is Hamilton's to
-  do as Author: Q3 in `T17`, `T19`, and "Dependencies"; Q4 in `T3` and "Risks"; Q5 in `T11`; Q6 in
-  `T7` and `T12`; Q7 in `T19` and `T20`; Q8 in `T13` and "Dependencies". (Rosalind 0.1.0 / Claude
-  Opus 5.5 2026-12-18 23:58)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: Hamilton drafts the `Makefile`,
@@ -355,5 +364,9 @@ Tickets are built one at a time, in number order. In all, about 20 agent session
 - Resolved by the Operator in session, as recommended: `agent-tasking` gets one line in
   `REQUIRED.md`, which the Operator applies, and the profiles do not change. "Dependencies" says so.
   Writing it into the text is P1. (Q8, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:58)
+- Adopted. The Operator's answers to Q3-Q8 are now in the text: Q3 in `T17`, `T19`, "Dependencies",
+  and "Risks"; Q4 in `T3`, `T11`'s blockers, "Dependencies", and "Risks"; Q5 in `T11`; Q6 in `T7` and
+  `T12`; Q7 in `T19`; Q8 in `T13` and "Dependencies". `T20` already covers what `T19` hands over to
+  it. (P1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:03)
 
 ## Future

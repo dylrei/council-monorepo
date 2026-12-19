@@ -60,10 +60,21 @@ The Plans' "Dependencies" say who changes the rest:
 - T12: Ruling: a family at its limit is held when Dispatch would next start one of its Tasks, not as soon as the last session ends — an Operator act in between sets the count to 0 (R56), and nothing then needs releasing — cost if wrong: `list` shows the hold up to 10 seconds later.
 - T15: Ruling: an interruption after the completion commit keeps the commit — R63 restores only "before the commit is finished" — cost if wrong: none.
 - T16: Ruling: a completion's approver is one listed under `approvers` in `council/slack.yaml`; skipped and neutral CI runs count as passed if at least one run succeeded; and an edited comment counts from its last edit — R69 says only "listed", "passed", and "after a comment" — cost if wrong: an approval is refused, or a skipped job goes unnoticed.
-- `T1`, `T2`, `T3`, `T4`, `T7`, `T9`, `T11`, `T12`, `T16`: Hamilton drafted every change outside the grant as ten patches, one per ticket and two for `T3`, and ran the full suite on a scratch copy that has them: every test passes except the 27 that read documents Jefferson writes. Not applied yet.
-- `T5`, `T6`, `T8`, `T10`: every automated test passes. Not complete: each waits for its blocking ticket, or its place in the Plans' order, and for the commit that records it.
-- `T15`, `T16`: the modules are done. Not complete: `completing-a-release` (R65) and `release-approval` (R70) are Jefferson's, and LC9 waits on Q1.
-- `T13`, `T14`, `T17`-`T20`: not started; Jefferson writes them, and `T14` needs `T12` and `T13`.
+- The Operator applied Hamilton's ten patches on 2026-12-19, unchanged. Each is one commit, and `make check` and `make test` passed on each: at the last, 452 passed, 27 xfailed, all of which read documents Jefferson writes. Where submodules are initialized, `make test` also collects 28 tests of Superpowers' own (480 passed).
+- T10: complete (commit 29767fe; no live check).
+- T1: commit 2bf4a8d. Not complete: waits on LC1.
+- T2: commit 9e51ef5. Not complete: waits on LC2.
+- T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3.
+- T4: commits 29767fe, bce8353. Not complete: waits on LC4.
+- T5, T6, T8: commit 29767fe. Every test passes. Not complete: T5 and T6 wait on T4, and T8 on T7.
+- T7: commits 29767fe, 7ea2c38. Not complete: waits on T5 and LC5.
+- T9: commit 8ef6699. Not complete: waits on T4, LC6, and Jefferson's skills (R44).
+- T11: commits 29767fe, f4055ed. Every test passes. Not complete: waits on T3 and T8.
+- T12: commits 29767fe, b820661. Not complete: waits on T11, LC7, and Jefferson's UAT skills (R59).
+- T15: commit 29767fe. Not complete: waits on Jefferson's skill (R65).
+- T16: commits 29767fe, 81c192d. Not complete: waits on LC9 (Q1) and Jefferson's skill (R70).
+- T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 needs T12 and T13.
+- Order of the live checks: LC1 and LC2 run agent sessions, so they come before the firewall change (Plans, `T3`), in a devcontainer built at 9e51ef5. LC3 follows on the branch's head, in devcontainer 99 with no agent session. LC4-LC7 follow once the Operator decides LC3 passed, and LC8 is `T14`'s.
 - LC9: second half seen on 2026-12-19 with the module: PRs #44-#47, and every earlier step PR, are refused, each naming the older commit that was approved. No PR was available for the first half (Q1).
 
 ## Requirements Coverage
@@ -72,25 +83,25 @@ after the code; for six of them, the code they cover was removed to see them fai
 
 | Requirement | Tests | xfail removed | Live check |
 |---|---|---|---|
-| R1 | `test_r1_the_entrypoint_initializes_submodules_without_stopping_on_failure` | no | LC1 |
-| R2 | `test_r2_the_image_includes_vim` | no | LC1 |
-| R3 | `test_r3_a_missing_docker_is_explained` | no | — |
-| R4 | `test_r4_an_error_from_compose_ps_is_shown` | no | — |
-| R5 | `test_r5_a_test_cache_reaches_the_devcontainer_for_one_command` | no | LC2 |
-| R6 | `test_r6_make_copy_puts_the_text_on_the_clipboard`, `test_r6_make_copy_with_nothing_saved_leaves_the_clipboard_alone`, `test_r6_make_copy_supports_macos_only` | no | LC2 |
-| R7 | `test_r7_a_process_that_stops_is_started_again` | no | — |
-| R8 | `test_r8_the_entrypoint_keeps_the_refresh_running_after_its_checks`, `test_r8_root_runs_the_images_copy_of_each_script`, `test_r8_new_addresses_are_opened_before_they_are_written`, `test_r8_the_hosts_file_is_written_in_place` | no | LC3 |
-| R9 | `test_r9_an_unused_address_is_closed_after_an_hour`, `test_r9_nothing_is_closed_while_a_host_does_not_resolve`, `test_r9_an_address_another_host_still_uses_stays_open`, `test_r9_the_set_has_no_timeouts_of_its_own` | no | — |
-| R10 | `test_r10_one_hosts_failure_is_logged_and_the_others_are_refreshed`, `test_r10_the_refresh_never_resets_the_firewalls_rules` | no | LC3 |
+| R1 | `test_r1_the_entrypoint_initializes_submodules_without_stopping_on_failure` | yes | LC1 |
+| R2 | `test_r2_the_image_includes_vim` | yes | LC1 |
+| R3 | `test_r3_a_missing_docker_is_explained` | yes | — |
+| R4 | `test_r4_an_error_from_compose_ps_is_shown` | yes | — |
+| R5 | `test_r5_a_test_cache_reaches_the_devcontainer_for_one_command` | yes | LC2 |
+| R6 | `test_r6_make_copy_puts_the_text_on_the_clipboard`, `test_r6_make_copy_with_nothing_saved_leaves_the_clipboard_alone`, `test_r6_make_copy_supports_macos_only` | yes | LC2 |
+| R7 | `test_r7_a_process_that_stops_is_started_again` | yes | — |
+| R8 | `test_r8_the_entrypoint_keeps_the_refresh_running_after_its_checks`, `test_r8_root_runs_the_images_copy_of_each_script`, `test_r8_new_addresses_are_opened_before_they_are_written`, `test_r8_the_hosts_file_is_written_in_place` | yes | LC3 |
+| R9 | `test_r9_an_unused_address_is_closed_after_an_hour`, `test_r9_nothing_is_closed_while_a_host_does_not_resolve`, `test_r9_an_address_another_host_still_uses_stays_open`, `test_r9_the_set_has_no_timeouts_of_its_own` | yes | — |
+| R10 | `test_r10_one_hosts_failure_is_logged_and_the_others_are_refreshed`, `test_r10_the_refresh_never_resets_the_firewalls_rules` | yes | LC3 |
 | R11 | `test_r11_the_start_time_checks_are_kept` | not marked | — |
-| R12 | `test_r12_the_image_installs_council_task_and_only_it_uses_the_database` | no | — |
-| R13 | `test_r13_devcontainers_share_the_tasks_except_the_staging_one` | no | — |
+| R12 | `test_r12_the_image_installs_council_task_and_only_it_uses_the_database` | yes | — |
+| R13 | `test_r13_devcontainers_share_the_tasks_except_the_staging_one` | yes | — |
 | R14 | `test_r14_create_makes_a_draft_task_owned_by_the_actor`, `test_r14_create_reads_the_body_from_a_file`, `test_r14_create_can_ask_the_operator_in_the_same_change` | yes | — |
 | R15 | `test_r15_the_agent_code_comes_from_the_profile`, `test_r15_colliding_agent_codes_are_refused` | yes | — |
 | R16 | `test_r16_serials_do_not_repeat_when_created_at_the_same_time`, `test_r16_a_new_database_continues_the_exported_serials` | yes | — |
 | R17 | `test_r17_list_shows_what_each_open_task_waits_for` | yes | — |
-| R18 | `test_r18_make_agent_names_the_agent_in_the_devcontainer`, `test_r18_make_agent_names_the_agent_on_the_host`, `test_r18_with_no_agent_the_actor_is_the_one_operator` | in part | — |
-| R19 | `test_r19_make_remove_removes_the_staging_devcontainers_tasks` | no | — |
+| R18 | `test_r18_make_agent_names_the_agent_in_the_devcontainer`, `test_r18_make_agent_names_the_agent_on_the_host`, `test_r18_with_no_agent_the_actor_is_the_one_operator` | yes | — |
+| R19 | `test_r19_make_remove_removes_the_staging_devcontainers_tasks` | yes | — |
 | R20 | `test_r20_refused_commands_change_nothing` | yes | — |
 | R21 | `test_r21_only_the_author_moves_a_task_one_status_at_a_time`, `test_r21_an_open_question_or_proposal_blocks_completion` | yes | — |
 | R22 | `test_r22_a_question_waits_for_the_owner_then_the_author`, `test_r22_a_question_can_wait_for_the_operator`, `test_r22_a_task_waits_for_the_operator_first`, `test_r22_an_owner_who_is_the_author_asks_the_operator`, `test_r22_r23_other_agents_cannot_change_what_a_task_waits_for` | yes | — |
@@ -103,32 +114,32 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R29 | `test_r29_completed_tasks_are_exported_once` | yes | — |
 | R30 | `test_r30_open_tasks_are_named_and_final_refuses_them` | yes | — |
 | R31 | `test_r31_exported_files_pass_the_frontmatter_validation` | yes | — |
-| R32 | `test_r32_make_agent_starts_a_session_on_the_task`, `test_r32_the_session_reports_on_the_task_and_waits`, `test_r32_enoch_still_goes_through_the_launcher` | in part | LC5 |
+| R32 | `test_r32_make_agent_starts_a_session_on_the_task`, `test_r32_the_session_reports_on_the_task_and_waits`, `test_r32_enoch_still_goes_through_the_launcher` | yes | LC5 |
 | R33 | `test_r33_the_clone_is_on_the_tasks_branch_with_its_submodules`, `test_r33_a_released_task_continues_in_its_kept_clone` | yes | — |
 | R34 | `test_r34_a_clean_and_pushed_clone_is_removed`, `test_r34_any_other_clone_is_kept_and_its_task_held` | yes | — |
-| R35 | `test_r35_local_is_refused_with_a_task`, `test_r35_a_step_is_refused_with_a_task` | no | — |
+| R35 | `test_r35_local_is_refused_with_a_task`, `test_r35_a_step_is_refused_with_a_task` | yes | — |
 | R36 | `test_r36_sessions_that_cannot_run_are_refused`, `test_r36_a_terminal_session_releases_a_held_task` | yes | — |
-| R37 | `test_r37_make_remove_removes_the_staging_devcontainers_clones` | no | — |
+| R37 | `test_r37_make_remove_removes_the_staging_devcontainers_clones` | yes | — |
 | R38 | `test_r38_a_claimed_task_refuses_a_second_session` | yes | — |
 | R39 | `test_r39_a_claim_left_by_a_crash_is_cleared_and_its_task_held` | yes | — |
 | R40 | `test_r40_a_session_that_moves_nothing_forward_holds_its_task`, `test_r40_a_session_that_moves_its_task_forward_does_not_hold_it`, `test_r40_the_owners_session_is_judged_by_what_the_owner_left` | yes | — |
-| R41 | `test_r41_on_the_host_it_runs_in_the_devcontainer`, `test_r41_it_does_not_start_a_stopped_devcontainer`, `test_r41_on_the_host_it_refuses_what_needs_shared_files`, `test_r41_in_a_devcontainer_it_runs_the_installed_command` | no | LC6 |
-| R42 | `test_r42_only_that_script_gains_a_way_out_of_the_sandbox` | no | LC6 |
-| R43 | `test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written` | no | LC6 |
+| R41 | `test_r41_on_the_host_it_runs_in_the_devcontainer`, `test_r41_it_does_not_start_a_stopped_devcontainer`, `test_r41_on_the_host_it_refuses_what_needs_shared_files`, `test_r41_in_a_devcontainer_it_runs_the_installed_command` | yes | LC6 |
+| R42 | `test_r42_only_that_script_gains_a_way_out_of_the_sandbox` | yes | LC6 |
+| R43 | `test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written` | yes | LC6 |
 | R44 | `test_r44_the_skills_hand_over_git_commands_a_denied_file_blocks` | no | — |
 | R45 | `test_r45_with_no_terminal_an_unusable_cache_starts_nothing`, `test_r45_with_no_terminal_an_unset_cache_starts_nothing`, `test_r45_with_no_terminal_a_cache_under_5_hours_old_starts` | yes | — |
 | R46 | `test_r46_above_95_it_says_when_that_can_change`, `test_r46_with_several_windows_above_95_it_gives_the_latest_reset` | yes | — |
 | R47 | `test_r47_at_a_terminal_it_still_starts_without_asking` | not marked | — |
-| R48 | `test_r48_the_entrypoint_runs_dispatch_as_council_in_two_devcontainers`, `test_r48_only_one_dispatch_uses_a_database` | in part | — |
+| R48 | `test_r48_the_entrypoint_runs_dispatch_as_council_in_two_devcontainers`, `test_r48_only_one_dispatch_uses_a_database` | yes | — |
 | R49 | `test_r49_the_task_that_waited_longest_starts_first`, `test_r49_it_starts_the_owner_when_the_task_waits_for_it`, `test_r49_held_waiting_and_unswitched_tasks_are_not_started`, `test_r49_it_looks_for_work_every_10_seconds` | yes | — |
 | R50 | `test_r50_a_session_not_started_keeps_its_task_waiting`, `test_r50_the_clones_own_launcher_is_not_used` | yes | — |
 | R51 | `test_r51_a_dispatch_session_is_marked_and_told_to_do_the_work` | yes | — |
 | R52 | `test_r52_a_branch_missing_from_origin_holds_the_task`, `test_r52_submodules_that_cannot_be_prepared_hold_the_task` | yes | — |
 | R53 | `test_r53_each_session_has_one_log`, `test_r53_the_log_is_written_while_the_session_runs`, `test_r53_a_failed_session_holds_its_task` | yes | — |
-| R54 | `test_r54_the_switch_starts_off_and_is_kept`, `test_r54_make_works_the_switch` | in part | — |
-| R55 | `test_r55_a_session_past_its_time_is_ended_and_its_task_held`, `test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set` | in part | — |
-| R56 | `test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set`, `test_r56_a_family_is_held_after_its_sessions_without_the_operator`, `test_r56_an_operator_act_starts_the_count_again`, `test_r24_r56_release_family_releases_what_the_limit_held` | in part | — |
-| R57 | `test_r57_off_now_ends_the_session_and_every_process_it_started`, `test_r57_off_now_kills_what_has_not_stopped_after_30_seconds`, `test_r57_off_lets_the_session_finish`, `test_r57_make_dispatch_off_now` | in part | LC7 |
+| R54 | `test_r54_the_switch_starts_off_and_is_kept`, `test_r54_make_works_the_switch` | yes | — |
+| R55 | `test_r55_a_session_past_its_time_is_ended_and_its_task_held`, `test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set` | yes | — |
+| R56 | `test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set`, `test_r56_a_family_is_held_after_its_sessions_without_the_operator`, `test_r56_an_operator_act_starts_the_count_again`, `test_r24_r56_release_family_releases_what_the_limit_held` | yes | — |
+| R57 | `test_r57_off_now_ends_the_session_and_every_process_it_started`, `test_r57_off_now_kills_what_has_not_stopped_after_30_seconds`, `test_r57_off_lets_the_session_finish`, `test_r57_make_dispatch_off_now` | yes | LC7 |
 | R58 | `test_r58_logs_are_deleted_after_14_days` | yes | — |
 | R59 | `test_r59_the_uat_skills_turn_the_real_dispatch_off_and_on_again` | no | — |
 | R60 | `test_r60_the_skill_covers_every_command_and_the_workflow`, `test_r60_every_agent_is_required_to_use_it` | no | — |
@@ -137,7 +148,7 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R63 | `test_r63_one_commit_and_no_tag`, `test_r63_no_tag_from_a_worktree`, `test_r63_an_interruption_once_the_commit_is_made_keeps_it` | yes | — |
 | R64 | `test_t4_uat.py (0.2.0 AUTO R11's)` | not marked | — |
 | R65 | `test_r65_the_tag_is_created_only_after_the_approval` | no | — |
-| R66 | `test_r66_an_approved_step_prints_its_commit`, `test_r66_requested_changes_have_a_status_of_their_own`, `test_r66_every_failed_condition_is_named` | in part | LC9 |
+| R66 | `test_r66_an_approved_step_prints_its_commit`, `test_r66_requested_changes_have_a_status_of_their_own`, `test_r66_every_failed_condition_is_named` | yes | LC9 |
 | R67 | `test_r67_the_latest_counted_review_must_approve_the_head`, `test_r67_reviews_that_only_comment_are_ignored` | yes | — |
 | R68 | `test_r68_the_steps_approver_comes_from_roles` | yes | — |
 | R69 | `test_r69_a_completion_needs_an_approver_ci_and_the_comment_first`, `test_r69_only_the_apps_earlier_comment_on_the_commit_counts` | yes | — |
@@ -161,7 +172,7 @@ Not run yet: it runs when every ticket has a `complete` line.
 In the Ledger, until the final review.
 
 ### Deferred minors
-None yet.
+- `make test` collects the tests of `council/repos/external/superpowers` wherever submodules are initialized, which T1 makes every devcontainer do. They pass at the pinned commit. Limiting pytest to this repository's tests is a change to `pyproject.toml`, outside this step's grant.
 
 ## Open Questions
 - **Q1** [UPSTREAM] LC9 needs a PR approved at its current head, and there is none: every step PR got 

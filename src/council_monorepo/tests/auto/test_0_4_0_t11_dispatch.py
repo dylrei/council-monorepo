@@ -24,7 +24,6 @@ from council_monorepo.tests.auto.task_repo import (
     finish,
     wait_until,
 )
-from council_monorepo.tests.auto.texts import unbuilt
 
 
 @pytest.fixture
@@ -43,7 +42,6 @@ def started_on(repo: TaskRepo) -> list[str]:
     return [Path(call["cwd"]).name for call in repo.claude_calls()]
 
 
-@unbuilt("T11")
 def test_r48_the_entrypoint_runs_dispatch_as_council_in_two_devcontainers():
     assert "council-dispatch" in (ROOT / ".devcontainer/Dockerfile").read_text()
     text = (ROOT / ".devcontainer/entrypoint.sh").read_text().replace("\\\n", " ")
@@ -247,7 +245,6 @@ def test_r54_the_switch_starts_off_and_is_kept(repo):
     assert repo.dispatch_status()["idle_reason"]
 
 
-@unbuilt("T11")
 @pytest.mark.parametrize("state", ["on", "off"])
 def test_r54_make_works_the_switch(tmp_path, state):
     repo = MakeRepo(tmp_path)

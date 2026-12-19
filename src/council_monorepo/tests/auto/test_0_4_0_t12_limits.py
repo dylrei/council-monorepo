@@ -186,7 +186,6 @@ def test_r57_off_lets_the_session_finish(repo):
     assert repo.show(name)["status"] == "COMPLETED"
 
 
-@unbuilt("T12")
 def test_r57_make_dispatch_off_now(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()

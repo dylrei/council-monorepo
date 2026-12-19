@@ -53,4 +53,11 @@ fi
 runuser -u council -- git -C "$clone" submodule --quiet update --init \
   || echo "entrypoint: the clone's submodules were not initialized, so external skills are missing" >&2
 
+# Dispatch runs in devcontainer 0 and the staging one, 99, each on its own Task database, and starts
+# sessions only while its switch is on (AUTO 0.4.0 R48). Sessions need council's own HOME and PATH.
+if [ "${COUNCIL_INDEX:-}" = 0 ] || [ "${COUNCIL_INDEX:-}" = 99 ]; then
+  runuser -u council -- env --chdir="$clone" HOME=/home/council USER=council LOGNAME=council \
+    PATH="/home/council/.local/bin:$PATH" /usr/local/sbin/keep-running.sh dispatch council-dispatch &
+fi
+
 exec setpriv --reuid=council --regid=council --init-groups sleep infinity

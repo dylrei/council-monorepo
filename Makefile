@@ -1,4 +1,4 @@
-.PHONY: check test test-gha complete-release setup start exec copy remove hamilton rosalind jefferson enoch
+.PHONY: check test test-gha complete-release setup start exec copy dispatch-on dispatch-off remove hamilton rosalind jefferson enoch
 
 # `make remove` (AUTO R24) is guarded before anything else is read: INDEX must be exactly 99, read
 # without expanding it, and no command-line SHELL or `$` in a value make expands while reading
@@ -88,6 +88,15 @@ copy:
 		sh -c 'cat "/tmp/claude-$$(id -u)/response.md"' > "$$saved" \
 	|| { echo "nothing to copy: use /copy in a session in devcontainer $(INDEX) first" >&2; exit 1; }; } && \
 	LC_CTYPE=UTF-8 pbcopy < "$$saved"
+
+## dispatch-on, dispatch-off: turn Dispatch on or off in devcontainer INDEX, 0 (default) or 99. With
+## off, its running session finishes, unless NOW=1 ends it and holds its Task (AUTO 0.4.0 R54, R57)
+dispatch-on dispatch-off:
+	@case '$(INDEX)' in 0|99) ;; \
+	*) echo "Dispatch runs only in devcontainers 0 and 99, not in $(INDEX)" >&2; exit 1 ;; esac
+	@$(REQUIRE_RUNNING)
+	$(COMPOSE) exec -u council -w $(CLONE) devcontainer \
+		council-task dispatch $(@:dispatch-%=%) $(if $(filter 1,$(NOW)),--now)
 
 ## remove: remove the staging devcontainer (INDEX=99, and no other), its clone volume, and its Tasks
 ## with their logs and clones, keeping its Claude login volume (AUTO R24, 0.4.0 R19, R37)

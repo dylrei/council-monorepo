@@ -47,7 +47,6 @@ def test_r55_a_session_past_its_time_is_ended_and_its_task_held(repo):
     assert repo.show(name)["held"]
 
 
-@unbuilt("T12")
 def test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set(repo, tmp_path):
     status = repo.dispatch_status()
     assert status["max_hours"] == 4 and status["max_sessions"] == 8

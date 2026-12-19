@@ -35,7 +35,8 @@ echo "entrypoint: firewall checks passed"
 # On first start, clone the repository into the clone volume as `council`, through the App's
 # credential helper (R12); on later starts, reuse it.
 clone=/workspace/council-monorepo
-chown council:council "$clone" /home/council/.claude
+chown council:council "$clone" /home/council/.claude \
+  /var/lib/council/tasks /var/lib/council/task-clones
 if [ -d "$clone/.git" ]; then
   echo "entrypoint: reusing the clone in $clone"
 else

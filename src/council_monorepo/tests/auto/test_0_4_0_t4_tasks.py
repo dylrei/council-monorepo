@@ -18,7 +18,6 @@ from council_monorepo.tests.auto.devcontainer_repo import (
     sets_variable,
 )
 from council_monorepo.tests.auto.task_repo import BRANCH, OPERATOR, TaskRepo
-from council_monorepo.tests.auto.texts import unbuilt
 
 SOURCE = ROOT / "src/council_monorepo"
 
@@ -28,7 +27,6 @@ def repo(tmp_path):
     return TaskRepo(tmp_path)
 
 
-@unbuilt("T4")
 def test_r12_the_image_installs_council_task_and_only_it_uses_the_database():
     assert "council-task" in (ROOT / ".devcontainer/Dockerfile").read_text()
     users = [
@@ -56,7 +54,6 @@ def shared_volumes(repo: MakeRepo, index: str) -> dict[str, str]:
     return {m.target: fill(m.source) for m in found if m.type == "volume"}
 
 
-@unbuilt("T4")
 def test_r13_devcontainers_share_the_tasks_except_the_staging_one(tmp_path):
     repo = MakeRepo(tmp_path)
     assert repo.make("setup", env=repo.setup_env()).returncode == 0
@@ -169,7 +166,6 @@ def test_r17_list_shows_what_each_open_task_waits_for(repo):
     assert "A Task" in repo.ok("show", second)
 
 
-@unbuilt("T4")
 @pytest.mark.parametrize("agent", AGENTS)
 def test_r18_make_agent_names_the_agent_in_the_devcontainer(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -179,7 +175,6 @@ def test_r18_make_agent_names_the_agent_in_the_devcontainer(tmp_path, agent):
     assert sets_variable(exec_call(result), "COUNCIL_AGENT", agent)
 
 
-@unbuilt("T4")
 @pytest.mark.parametrize("agent", ["jefferson", "enoch"])
 def test_r18_make_agent_names_the_agent_on_the_host(tmp_path, agent):
     repo = MakeRepo(tmp_path, fake_launcher=True)
@@ -199,7 +194,6 @@ def test_r18_with_no_agent_the_actor_is_the_one_operator(repo):
     repo.refused("hold", name, "Wait")
 
 
-@unbuilt("T4")
 def test_r19_make_remove_removes_the_staging_devcontainers_tasks(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()

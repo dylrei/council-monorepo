@@ -52,7 +52,10 @@ INDEX ?= 0
 COMPOSE_LOCAL := .devcontainer/compose.local.yaml
 # Keep Docker Desktop hints out of every target (AUTO P72).
 export DOCKER_CLI_HINTS := false
-COMPOSE = COUNCIL_INDEX=$(INDEX) docker compose -f $(COMPOSE_LOCAL) -p council-$(INDEX)
+# The Task volumes every devcontainer shares, except the staging one, 99 (AUTO 0.4.0 R13).
+TASK_VOLUMES = $(if $(filter 99,$(INDEX)),council-99-task,council-task)
+COMPOSE = COUNCIL_INDEX=$(INDEX) COUNCIL_TASKS_VOLUME=$(TASK_VOLUMES)s \
+	COUNCIL_TASK_CLONES_VOLUME=$(TASK_VOLUMES)-clones docker compose -f $(COMPOSE_LOCAL) -p council-$(INDEX)
 REQUIRE_DOCKER = command -v docker >/dev/null 2>&1 \
 	|| { echo "docker was not found: run make $@ on the host, with Docker installed" >&2; exit 1; }
 # Fails, naming `make start`, unless devcontainer $(INDEX) is running (Requirements, "Terms"), and
@@ -86,17 +89,18 @@ copy:
 	|| { echo "nothing to copy: use /copy in a session in devcontainer $(INDEX) first" >&2; exit 1; }; } && \
 	LC_CTYPE=UTF-8 pbcopy < "$$saved"
 
-## remove: remove the staging devcontainer (INDEX=99, and no other) and its clone volume,
-## keeping its Claude login volume (AUTO R24)
+## remove: remove the staging devcontainer (INDEX=99, and no other), its clone volume, and its Tasks
+## with their logs, keeping its Claude login volume (AUTO R24, 0.4.0 R19)
 remove:
 	@command -v docker >/dev/null 2>&1 \
 	|| { echo "docker was not found: run make remove on the host, with Docker installed" >&2; exit 1; }
 	COUNCIL_INDEX=99 docker compose -f .devcontainer/compose.local.yaml -p council-99 down
-	docker volume rm council-99-clone
+	docker volume rm council-99-clone council-99-tasks
 
 # Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
 # devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only
-# Jefferson and Enoch may use it. Enoch always starts through the launcher (scripts/launch-agent).
+# Jefferson and Enoch may use it. COUNCIL_AGENT tells council-task who acts (AUTO 0.4.0 R18).
+# Enoch always starts through the launcher (scripts/launch-agent).
 LOCAL ?= 0
 CLONE := /workspace/council-monorepo
 AGENT_NAME_hamilton := Hamilton
@@ -106,7 +110,8 @@ AGENT_NAME_enoch := Enoch
 # $(call session,<agent>,<step>): the agent's claude command line, the same on the host and in a
 # devcontainer.
 session = claude --name $(1) --settings .claude/$(1)-settings.json --append-system-prompt "You are $(AGENT_NAME_$(1)), a Council Agent. Before doing anything else, read council/repos/council/agents/$(1)/PROFILE.md: it defines your identity, roles, and skills.$(if $(2), This session is working on the $(2) step.)" $(if $(2),"Proceed with the $(2) step")
-IN_DEVCONTAINER = $(COMPOSE) exec -u council -w $(CLONE) $(EXEC_ENV) devcontainer
+IN_DEVCONTAINER = $(COMPOSE) exec -u council -w $(CLONE) $(EXEC_ENV) -e COUNCIL_AGENT=$@ \
+	devcontainer
 LOCAL_ONLY_FOR = echo "LOCAL=1 is only for Jefferson and Enoch; make $@ runs in a devcontainer (make start INDEX=<n>)" >&2; exit 1
 
 hamilton rosalind:
@@ -116,7 +121,7 @@ hamilton rosalind:
 
 jefferson:
 ifeq ($(LOCAL),1)
-	$(call session,jefferson,)
+	COUNCIL_AGENT=jefferson $(call session,jefferson,)
 else
 	@$(REQUIRE_RUNNING)
 	$(IN_DEVCONTAINER) $(call session,jefferson,)
@@ -128,7 +133,8 @@ enoch: EXEC_ENV = $(if $(value COUNCIL_USAGE_CACHE),-e COUNCIL_USAGE_CACHE)
 enoch:
 ifeq ($(LOCAL),1)
 	@mkdir -p .usage-cache
-	COUNCIL_USAGE_CACHE="$${COUNCIL_USAGE_CACHE:-.usage-cache/usage.json}" scripts/launch-agent enoch -- $(call session,enoch,)
+	COUNCIL_USAGE_CACHE="$${COUNCIL_USAGE_CACHE:-.usage-cache/usage.json}" COUNCIL_AGENT=enoch \
+	scripts/launch-agent enoch -- $(call session,enoch,)
 else
 	@$(REQUIRE_RUNNING)
 	$(IN_DEVCONTAINER) $(CLONE)/scripts/launch-agent enoch -- $(call session,enoch,)

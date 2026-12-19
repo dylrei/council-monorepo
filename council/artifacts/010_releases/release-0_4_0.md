@@ -106,6 +106,33 @@ D22, and D29, and parts of 1.0.0 AUTO D7 and 0.3.0 AUTO D3 and D14. New decision
 No prototypes were run. The step produced AUTO P84, which is adopted.
 
 ## Plans
+Accepted: `040_plans/0_4_0-AUTO.md` (PR #46), which evaluates Tranche C of the 1.0.0 Plans (1.0.0 
+AUTO T11-T17) and the parts of 1.0.0 AUTO T21 and T23 brought forward. 1.0.0 AUTO T12 is dropped, 
+since a Task has its name from the start and no file moves. Twenty tickets in four Tranches, built 
+one at a time in number order, about 20 agent sessions:
+ - A, fixes from 0.3.0's Validation: `T1` submodules and `vim`, `T2` clearer `make` targets, a test 
+   usage cache, and `make copy`, `T3` allowlisted hosts stay reachable. Done when the Operator has 
+   checked these live and decided that the changed firewall works.
+ - B, Tasks: `T4`-`T6` `council-task`, from creating a Task to exporting it, `T7` a clone per Task, 
+   `T8` claims, `T9` Tasks from a host session. Done when a Task goes from creation to its exported 
+   file at a terminal, with no commit while it was open.
+ - C, Dispatch: `T10` the launcher with no terminal, `T11` Dispatch, `T12` its limits, `T13` the 
+   `agent-tasking` skill, `T14` the first test case. Every limit is built before the first session 
+   starts with nobody at a terminal.
+ - D, Enoch and "Workflow Streamlining": `T15` a completion that creates no tag, `T16` the approval 
+   check, `T17`-`T20` the closing, advancing, approving, and starting skills. Done when they are in 
+   place for 0.4.0's Verification.
+
+Much of the work is outside Implementation's grant: the Operator applies the `Makefile`, 
+`.devcontainer/`, `scripts/`, and `.claude/` changes Hamilton drafts, the `REQUIRED.md` line, and the 
+`council/ROLES.md` grants (between the `implementation` and `verification` branches), and Jefferson 
+writes the skills, profiles, `METHODOLOGY.md`, and `FRAMEWORK.md`. Implementation closes under the 
+rules on `agent/0.4.0/requirements`.
+
+Main risks: the changed firewall may fail its live check (its commit can be reverted without holding 
+up the other tickets), `T11` is the least certain estimate, `T14` runs an agent unattended on the 
+`implementation` branch, and Enoch's skills get their first full use in 0.4.0's own Verification and 
+Validation. The step produced no AUTO Proposals.
 
 ## Requirements
 

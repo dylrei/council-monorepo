@@ -51,6 +51,7 @@ COPY .devcontainer/managed-settings.json /etc/claude-code/managed-settings.json
 # The firewall and its allowlist are root's; `council` can read but not change them (R6, R7).
 COPY .devcontainer/allowlist.txt /etc/council/allowlist.txt
 COPY --chmod=0755 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh
+COPY --chmod=0755 .devcontainer/keep-running.sh /usr/local/sbin/keep-running.sh
 COPY --chmod=0755 .devcontainer/entrypoint.sh /usr/local/sbin/entrypoint.sh
 
 WORKDIR /workspace/council-monorepo

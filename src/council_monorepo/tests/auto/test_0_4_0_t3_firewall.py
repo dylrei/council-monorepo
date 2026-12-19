@@ -68,7 +68,6 @@ class Network:
         return {line[0] for line in lines if host in line[1:]}
 
 
-@unbuilt("T3")
 def test_r7_a_process_that_stops_is_started_again(tmp_path):
     runs = tmp_path / "runs"
     log = tmp_path / "log"

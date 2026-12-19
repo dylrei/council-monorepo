@@ -66,7 +66,8 @@ class Refresher:
         if not addresses:
             raise OSError("it has no addresses")
         before = self.known.get(host, set())
-        for address in sorted(addresses - before):
+        # Every one, every time: an address removed from the set since then is opened again.
+        for address in sorted(addresses):
             self.open_address(address)
         self.known[host] = addresses
         if addresses != before:

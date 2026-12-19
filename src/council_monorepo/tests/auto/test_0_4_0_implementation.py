@@ -19,6 +19,7 @@ from council_monorepo.tests.auto.task_repo import (
     finish,
     wait_until,
 )
+from council_monorepo.tests.auto.test_0_4_0_t3_firewall import Network
 from council_monorepo.tests.auto.test_0_4_0_t7_task_clone import COMMIT
 
 
@@ -184,3 +185,12 @@ def test_a_comment_edited_after_the_approval_does_not_count(tmp_path):
     github = Answers(tmp_path, comment)
     assert not asked_before(github, "7", "abc", "2026-12-19T10:05:00Z")
     assert asked_before(github, "7", "abc", "2026-12-19T10:10:00Z")
+
+
+def test_an_address_removed_from_the_firewall_is_opened_again(tmp_path):
+    """LC3 removes a host's addresses; DNS may well give the same ones again."""
+    net = Network(tmp_path, slack=["192.0.2.1", "192.0.2.2"])
+    net.refresh()
+    net.open.clear()
+    net.refresh(30)
+    assert net.open == {"192.0.2.1", "192.0.2.2"}

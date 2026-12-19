@@ -64,7 +64,7 @@ The Plans' "Dependencies" say who changes the rest:
 - T10: complete (commit 29767fe; no live check).
 - T1: complete (commit 2bf4a8d; LC1 passed, run by @dylrei on 2026-12-19).
 - T2: complete (commit 9e51ef5; LC2 passed, run by @dylrei on 2026-12-19).
-- T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3, and before it on a fix Hamilton drafted: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
+- T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3. Fixed before it, in a commit of its own that the Operator applied: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
 - T4: commits 29767fe, bce8353. Not complete: waits on LC4.
 - T5, T6, T8: commit 29767fe. Every test passes. Not complete: T5 and T6 wait on T4, and T8 on T7.
 - T7: commits 29767fe, 7ea2c38. Not complete: waits on T5 and LC5.

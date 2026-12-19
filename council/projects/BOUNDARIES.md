@@ -61,7 +61,7 @@ When working on a Project, a Council Agent:
     and `await`.
   - AUTO owns replies posted to GitHub PR threads, the Operator Handle to GitHub login map (e.g. 
     `council/github.yaml`), and the rule that only mapped Operators' comments are acted on.
-  - AUTO uses INTR's `post` and `await` (e.g. for the Usage Check and Operator notification).
+  - AUTO uses INTR's `post` and `await` (e.g. for Operator notification).
   - Any overlap or conflict between AUTO and INTR is resolved in favor of AUTO: AUTO owns the 
     contested responsibility, and MAY change the INTR pieces it covers as AUTO work, without 
     bringing INTR into the Release.
@@ -70,6 +70,9 @@ When working on a Project, a Council Agent:
     approval rules), D11 (the launcher asks the Operator with INTR's `post` and `await`), D20 
     (headless sessions notify with INTR's `post`), and D27 (the Operator Handle to GitHub login 
     map is `council/github.yaml`).
+  - Refined by Design Choices for 0.4.0: AUTO D2 (with no terminal, the launcher starts nothing 
+    and says why; it no longer asks the Operator with INTR's `post` and `await`, replacing 1.0.0 
+    AUTO D11).
 
 ## Open Questions
 
@@ -100,5 +103,8 @@ When working on a Project, a Council Agent:
   "Refined by Design Choices for 1.0.0" line recording the Accepted AUTO Design Choices that 
   refine them, as "How to Use This File" requires. (P2, @dylrei :: Jefferson 0.1.0 / Claude Opus 
   5.5 2026-12-15 23:40)
+- Recorded AUTO D2 of the Accepted Design Choices for 0.4.0 (PR #45) under "AUTO / INTR", as "How to 
+  Use This File" requires, and removed the Usage Check as an example of AUTO using INTR's `post` and 
+  `await`. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 23:34)
 
 ## Future

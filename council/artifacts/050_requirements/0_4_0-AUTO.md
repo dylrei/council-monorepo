@@ -520,67 +520,13 @@ archived at `council/releases/released/0.3.0/050_requirements-0_3_0-AUTO.md` (De
 Running).
 
 ## Open Questions
-- **Q19** [DOWNSTREAM] How does the Task for Enoch to act on an approval start out waiting for the
-  Operator (R14, R71; D17)? `create` makes a Task that waits for its author or for named Tasks, so
-  Dispatch can start Enoch within 10 seconds, before the closing Author makes it wait for the
-  Operator. `answer` also needs a question to answer, and a new Task has none. Recommended: `create`
-  takes `--ask-operator <text>`, which creates the Task with that text as `Q1`, waiting for the
-  Operator, in one change. R71 has the closing Author use it, and R14 gets a test. (Hamilton 0.1.0 /
-  Claude Opus 5.5 2026-12-19 00:44)
-- **Q20** [DOWNSTREAM] What do `export` and `create --body-file` do from the host (R41)?
-  `scripts/council-task` runs in the devcontainer, whose clone is a volume of its own. `export`
-  would write the files there and not in the host's checkout or worktree, so a completion Enoch runs
-  on the host (R65) would commit none of them. `--body-file` would look for a host path inside the
-  container. Recommended: on the host, the script refuses both, naming a devcontainer session for
-  `export` and standard input for the body. `completing-a-release` says that Enoch exports in a
-  devcontainer. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q21** [USE-CASE] How does the Operator release a whole family that Dispatch held (R24, R56)? A
-  step's Tasks are one family (D16), so an Implementation with 20 tickets has more than 20, and all
-  the open ones are held after every 8 sessions. `release <id>` releases one. Recommended: `release
-  <id> --family` releases every Task of the family that the family limit held, and leaves those held
-  for another reason. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q22** [DOWNSTREAM] Does a log show what a session did when Dispatch ends it early (R53, R55,
-  R57; D21)? `claude -p` prints only its final response by default, so a session ended at 4 hours or
-  by `NOW=1` would leave an empty log, and those are Tasks the Operator has to judge before
-  releasing. The tests use a stand-in that prints as it goes, so they would not show this.
-  Recommended: R53 requires the log to be written while the session runs (in Claude Code 2.1.352,
-  `--output-format stream-json`), a test checks the arguments, and LC7 checks that the log of the
-  session ended by `NOW=1` is not empty. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q23** [UNEXPECTED] Who may `ask`, `propose`, and `wait`, and whom does a Task wait for with
-  questions open to both its owner and the Operator (R22, R23)? As written, any agent could change
-  what another's Task waits for. If `Q1` is for the owner and `Q2` for the Operator, nothing says
-  who comes first, or that the Task turns to the other after one answer. If owner and author are the
-  same agent, as for Enoch's own Tasks (D16), a question to the owner is one to itself, and the Task
-  is held. Recommended: only the Task's author, its owner, or the Operator may use the three
-  commands; a Task waits for the Operator while any question is for them, then for its owner, then
-  for its author; and when owner and author are the same, questions go to the Operator. (Hamilton
-  0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q24** [UNEXPECTED] How is a Task that is no longer needed closed (R21, R30)? Only its author can
-  complete it, and one left open makes `export --final` fail, which stops the completion.
-  Recommended: no new command. `agent-tasking` (R60) says that the author, in a terminal session,
-  records the Operator's decision on the Task as a question and its answer, and then moves it to
-  `COMPLETED`. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q25** [UNEXPECTED] Should R43 also deny the other files that decide or run what is outside the
-  sandbox? The host settings' `statusLine` runs `scripts/usage-cache`, and through it
-  `src/council_monorepo/usage_cache.py`, as a command of Claude Code itself and not of its sandboxed
-  shell. The two settings files hold the denials, and a session that edits them changes the next
-  session's. D24 names only what `scripts/council-task` and the `Makefile` run, but its purpose
-  covers these. Recommended: add `.claude/enoch-settings.json`, `.claude/jefferson-settings.json`,
-  `scripts/usage-cache`, and `src/council_monorepo/usage_cache.py` to R43, its test, and LC6.
-  (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
-- **Q26** [DOWNSTREAM] How does Jefferson get past `make test` in the first test case (R62, LC8)?
-  `test_r62` is marked `xfail(strict=True)`, so it fails once `METHODOLOGY.md` is right, and
-  `commit-and-push` forbids committing then. Nobody is at a terminal to explain it. Jefferson holds
-  the Author Role on the tests. Recommended: LC8 says that the Task's body asks for the marker to be
-  removed in the same commit. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:44)
 
 ## Proposals
-- **P1** Three smaller changes. (1) R34: a clone is also kept when `HEAD` is detached on a commit
-  that `origin` lacks; "any branch" misses it, and removing the clone would lose the work. (2) R46:
-  with more than one window above 95%, the time given is the latest of their resets. (3) Tests for
-  two numbers that R49 and R57 set and no test checks: the 10-second interval, and killing a process
-  that ignores the request to stop for 30 seconds. (Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19
-  00:44)
+- **P2** Write the Operator's answers to Q19-Q26 and the adopted P1 ("Discussion") into the text and
+  the tests, which is Rosalind's to do as Author: Q19 in "Interfaces", R14, and R71; Q20 in R41 and
+  R65; Q21 in "Interfaces", R24, and R56; Q22 in R53 and LC7; Q23 in R22 and R23; Q24 in R60; Q25 in
+  R43 and LC6; Q26 in LC8; P1 in R34, R46, R49, and R57. (Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-19 00:46)
 
 ## Discussion
 - Resolved by the Operator in session, as recommended: 0.3.0's testing rules apply, and older tests
@@ -634,5 +580,41 @@ Running).
   5.5 2026-12-19 00:27)
 - Resolved by the Operator in session, as recommended: `make copy` supports macOS only. Written
   into R6. (Q18, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-19 00:27)
+- Resolved by the Operator in session, as recommended: `create` takes `--ask-operator <text>`, which
+  creates the Task with that text as `Q1`, waiting for the Operator, in one change. The closing
+  Author uses it for the approval Task (R71), and R14 gets a test. Writing it into the text is P2.
+  (Q19, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: on the host, `scripts/council-task` refuses
+  `export`, naming a devcontainer session, and `create --body-file`, naming standard input.
+  `completing-a-release` says that Enoch exports in a devcontainer. Writing it into the text is P2.
+  (Q20, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: `release <id> --family` releases every Task
+  of the family that the family limit held, and leaves those held for another reason. Writing it
+  into the text is P2. (Q21, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: a session's log is written while the session
+  runs (in Claude Code 2.1.352, `--output-format stream-json`). A test checks the arguments, and LC7
+  checks that the log of the session ended by `NOW=1` is not empty. Writing it into the text is P2.
+  (Q22, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: only a Task's author, its owner, or the
+  Operator may `ask`, `propose`, or `wait`. A Task waits for the Operator while any question is for
+  them, then for its owner, then for its author. When owner and author are the same, questions go to
+  the Operator. Writing it into the text is P2. (Q23, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5
+  2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: no new command closes a Task that is no
+  longer needed. `agent-tasking` says that the author, in a terminal session, records the Operator's
+  decision on the Task as a question and its answer, and then moves it to `COMPLETED`. Writing it
+  into the text is P2. (Q24, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: R43, its test, and LC6 add
+  `.claude/enoch-settings.json`, `.claude/jefferson-settings.json`, `scripts/usage-cache`, and
+  `src/council_monorepo/usage_cache.py`. Writing it into the text is P2. (Q25, @dylrei :: Hamilton
+  0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
+- Resolved by the Operator in session, as recommended: LC8 says that the first test case's Task asks
+  for `test_r62`'s `xfail` marker to be removed in the same commit as the change to
+  `METHODOLOGY.md`. Writing it into the text is P2. (Q26, @dylrei :: Hamilton 0.1.0 / Claude Opus
+  5.5 2026-12-19 00:46)
+- Adopted by the Operator in session: R34 also keeps a clone whose `HEAD` is detached on a commit
+  that `origin` lacks; R46 gives the latest reset when more than one window is above 95%; and tests
+  check R49's 10-second interval and R57's kill after 30 seconds. Writing it into the text is P2.
+  (P1, @dylrei :: Hamilton 0.1.0 / Claude Opus 5.5 2026-12-19 00:46)
 
 ## Future

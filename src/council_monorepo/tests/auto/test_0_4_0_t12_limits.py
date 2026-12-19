@@ -37,7 +37,6 @@ def repo(tmp_path):
     return repo
 
 
-@unbuilt("T12")
 def test_r55_a_session_past_its_time_is_ended_and_its_task_held(repo):
     repo.ok("dispatch", "on")
     name = repo.create("hamilton")
@@ -48,7 +47,6 @@ def test_r55_a_session_past_its_time_is_ended_and_its_task_held(repo):
     assert repo.show(name)["held"]
 
 
-@unbuilt("T12")
 def test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set(repo, tmp_path):
     status = repo.dispatch_status()
     assert status["max_hours"] == 4 and status["max_sessions"] == 8
@@ -63,7 +61,6 @@ def test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set(repo, tmp_path
         assert tuple(found[name] for name in limits) == expected
 
 
-@unbuilt("T12")
 def test_r56_a_family_is_held_after_its_sessions_without_the_operator(repo):
     repo.ok("dispatch", "on")
     parent = repo.create("hamilton", agent="enoch")
@@ -83,7 +80,6 @@ def test_r56_a_family_is_held_after_its_sessions_without_the_operator(repo):
     assert len(repo.claude_calls()) == 3
 
 
-@unbuilt("T12")
 def test_r56_an_operator_act_starts_the_count_again(repo):
     repo.ok("dispatch", "on")
     name = repo.create("hamilton")
@@ -94,7 +90,6 @@ def test_r56_an_operator_act_starts_the_count_again(repo):
     assert repo.show(name)["held"] is None
 
 
-@unbuilt("T12")
 def test_r24_r56_release_family_releases_what_the_limit_held(repo):
     repo.ok("dispatch", "on")
     parent = repo.create("hamilton", agent="enoch")
@@ -138,7 +133,6 @@ def stop(process, pid: int) -> None:
         os.kill(pid, signal.SIGKILL)
 
 
-@unbuilt("T12")
 def test_r57_off_now_ends_the_session_and_every_process_it_started(repo):
     name = repo.create("hamilton")
     process, pid = running_dispatch(repo, name, "wait")
@@ -152,7 +146,6 @@ def test_r57_off_now_ends_the_session_and_every_process_it_started(repo):
     assert repo.dispatch_status()["on"] is False
 
 
-@unbuilt("T12")
 def test_r57_off_now_kills_what_has_not_stopped_after_30_seconds(repo):
     from council_monorepo import dispatch
 
@@ -179,7 +172,6 @@ def test_r57_off_now_kills_what_has_not_stopped_after_30_seconds(repo):
     assert repo.show(name)["held"]
 
 
-@unbuilt("T12")
 def test_r57_off_lets_the_session_finish(repo):
     name = repo.create("hamilton")
     waiting = f"while [ ! -e '{repo.root}/go' ]; do sleep 0.05; done"
@@ -193,7 +185,6 @@ def test_r57_off_lets_the_session_finish(repo):
     assert repo.show(name)["status"] == "COMPLETED"
 
 
-@unbuilt("T12")
 def test_r57_make_dispatch_off_now(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -204,7 +195,6 @@ def test_r57_make_dispatch_off_now(tmp_path):
     assert command == ["council-task", "dispatch", "off", "--now"]
 
 
-@unbuilt("T12")
 def test_r58_logs_are_deleted_after_14_days(repo):
     repo.ok("dispatch", "on")
     old, recent = repo.create("hamilton"), repo.create("rosalind")

@@ -1,7 +1,39 @@
 {
   "permissions": {
     "deny": [
-      "Bash(scripts/agent-gh pr merge:*)"
+      "Bash(scripts/agent-gh pr merge:*)",
+      "Edit(./scripts/council-task)",
+      "Edit(./Makefile)",
+      "Edit(./GNUmakefile)",
+      "Edit(./makefile)",
+      "Edit(./.devcontainer/compose.local.yaml)",
+      "Edit(./.devcontainer/.env)",
+      "Edit(./.claude/enoch-settings.json)",
+      "Edit(./.claude/jefferson-settings.json)",
+      "Edit(./scripts/usage-cache)",
+      "Edit(./src/council_monorepo/usage_cache.py)"
+    ],
+    "allow": [
+      "Bash(scripts/council-task *)"
     ]
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "scripts/council-task *"
+    ],
+    "filesystem": {
+      "denyWrite": [
+        "./scripts/council-task",
+        "./Makefile",
+        "./GNUmakefile",
+        "./makefile",
+        "./.devcontainer/compose.local.yaml",
+        "./.devcontainer/.env",
+        "./.claude/enoch-settings.json",
+        "./.claude/jefferson-settings.json",
+        "./scripts/usage-cache",
+        "./src/council_monorepo/usage_cache.py"
+      ]
+    }
   }
 }

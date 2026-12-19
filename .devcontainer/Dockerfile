@@ -10,7 +10,7 @@ ARG GH_VERSION=2.108.0
 # No sudo is installed (R6).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl dnsutils git iproute2 ipset iptables make procps \
+      ca-certificates curl dnsutils git iproute2 ipset iptables make procps vim \
  && rm -rf /var/lib/apt/lists/*
 
 RUN arch="$(dpkg --print-architecture)" \
@@ -39,7 +39,7 @@ ENV CLAUDE_CONFIG_DIR=/home/council/.claude \
     UV_PYTHON_DOWNLOADS=never
 
 # The App's credential helper, in the image's system git config (R12).
-RUN pip install --no-cache-dir "pyjwt[crypto]==2.15.1"
+RUN pip install --no-cache-dir "pyjwt[crypto]==2.15.1" "pyyaml==6.0.4"
 COPY --chmod=0755 scripts/github_app_token.py /usr/local/lib/council/scripts/github_app_token.py
 COPY .devcontainer/gitconfig /etc/gitconfig
 
@@ -51,7 +51,22 @@ COPY .devcontainer/managed-settings.json /etc/claude-code/managed-settings.json
 # The firewall and its allowlist are root's; `council` can read but not change them (R6, R7).
 COPY .devcontainer/allowlist.txt /etc/council/allowlist.txt
 COPY --chmod=0755 .devcontainer/init-firewall.sh /usr/local/sbin/init-firewall.sh
+COPY --chmod=0755 .devcontainer/keep-running.sh /usr/local/sbin/keep-running.sh
+COPY .devcontainer/refresh_hosts.py /usr/local/lib/council/refresh_hosts.py
 COPY --chmod=0755 .devcontainer/entrypoint.sh /usr/local/sbin/entrypoint.sh
+
+# The Task commands run from the image, never from a clone (AUTO 0.4.0 R12): clones are on different
+# branches, and several versions of the code on one database would conflict. The Task database and
+# the Task clones are on volumes, which start out owned by `council` as these folders are.
+COPY src/council_monorepo/*.py /usr/local/lib/python3.14/site-packages/council_monorepo/
+RUN for command in council-task:council_task council-task-session:task_session \
+      council-dispatch:dispatch; do \
+      printf '#!/bin/sh\nexec /usr/local/bin/python3 -I -m council_monorepo.%s "$@"\n' \
+        "${command#*:}" > "/usr/local/bin/${command%%:*}" \
+      && chmod 0755 "/usr/local/bin/${command%%:*}" || exit 1; \
+    done \
+ && mkdir -p /var/lib/council/tasks /var/lib/council/task-clones \
+ && chown -R council:council /var/lib/council
 
 WORKDIR /workspace/council-monorepo
 ENTRYPOINT ["/usr/local/sbin/entrypoint.sh"]

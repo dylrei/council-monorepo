@@ -25,6 +25,10 @@ services:
       COUNCIL_GITHUB_APP_TOKEN_CACHE: /home/council/.cache/council/github-app-token.json
       COUNCIL_REPO_URL: ${COUNCIL_REPO_URL}
       COUNCIL_USAGE_CACHE: /home/council/.claude/usage-cache.json
+      COUNCIL_TASKS_DIR: /var/lib/council/tasks
+      COUNCIL_TASK_CLONES_DIR: /var/lib/council/task-clones
+      COUNCIL_DISPATCH_MAX_HOURS: ${COUNCIL_DISPATCH_MAX_HOURS}
+      COUNCIL_DISPATCH_MAX_SESSIONS: ${COUNCIL_DISPATCH_MAX_SESSIONS}
       GIT_AUTHOR_NAME: ${COUNCIL_GIT_USER_NAME}
       GIT_AUTHOR_EMAIL: ${COUNCIL_GIT_USER_EMAIL}
       GIT_COMMITTER_NAME: ${COUNCIL_GIT_USER_NAME}
@@ -40,9 +44,21 @@ services:
       - type: volume
         source: claude
         target: /home/council/.claude
+      - type: volume
+        source: tasks
+        target: /var/lib/council/tasks
+      - type: volume
+        source: task-clones
+        target: /var/lib/council/task-clones
 
+# Every devcontainer shares the Task volumes, except the staging one, 99, for which the Makefile
+# names its own (AUTO 0.4.0 R13).
 volumes:
   clone:
     name: council-${COUNCIL_INDEX}-clone
   claude:
     name: council-${COUNCIL_INDEX}-claude
+  tasks:
+    name: ${COUNCIL_TASKS_VOLUME:-council-tasks}
+  task-clones:
+    name: ${COUNCIL_TASK_CLONES_VOLUME:-council-task-clones}

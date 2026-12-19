@@ -98,8 +98,8 @@ class Release:
         return UAT_FORM.fullmatch(self.current_branch()) is not None
 
     @property
-    def tag_command(self) -> list[str]:
-        return ["tag", "-a", self.tag, "-m", f"Release {self.tag}"]
+    def commit_message(self) -> str:
+        return f"Complete Release {self.tag}"
 
     @property
     def archive(self) -> Path:
@@ -282,14 +282,13 @@ def run_git(root: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def complete(release: Release) -> bool:
-    """Set the statuses, archive, write back the plan, commit once, and tag; or restore and raise.
+def complete(release: Release) -> None:
+    """Set the statuses, archive, write back the plan, and commit once; or restore and raise.
 
-    On a UAT-form branch the tag is not created (AUTO R11). Returns whether it tagged. Nothing is
-    pushed and no remote is contacted (METHOD R11).
+    No tag is created, on any branch (AUTO 0.4.0 R63): Enoch tags once the Release Branch's PR is
+    approved on this commit. Nothing is pushed and no remote is contacted (METHOD R11).
     """
     root = release.root
-    tagging = not release.on_uat_branch()
     working_copy_text = (root / release.working_copy).read_text()
     released = with_status(working_copy_text, "RELEASED")
     changes: dict[Path, str] = {release.working_copy: released, release.plan: released}
@@ -316,16 +315,13 @@ def complete(release: Release) -> bool:
             archived = release.archive_path(path)
             run_git(root, "mv", "--", str(path), str(archived))
             moved.append(archived)
-        run_git(root, "commit", "-q", "-m", f"Complete Release {release.tag}")
-        if tagging:
-            run_git(root, *release.tag_command)
+        run_git(root, "commit", "-q", "-m", release.commit_message)
     except (
         BaseException
     ) as error:  # including Ctrl-C: never leave the repository half-changed
-        if tagging and tag_written(release, original_head):
-            # The last action finished before the interruption: the Release is complete, and
-            # resetting the branch would strand a tag that is never moved or deleted.
-            return True
+        if committed(release, original_head):
+            # The commit finished before the interruption: the completion is done.
+            return
         problems = restore(root, original_head, originals, moved, created_dirs)
         if problems:
             raise CompletionError(
@@ -334,21 +330,13 @@ def complete(release: Release) -> bool:
         if isinstance(error, CompletionError) or not isinstance(error, Exception):
             raise
         raise CompletionError(f"{type(error).__name__}: {error}") from error
-    return tagging
 
 
-def tag_written(release: Release, original_head: str) -> bool:
-    """Whether the Release's tag exists and points at a completion commit made after
-    `original_head` (so the commit and the tag are both done)."""
-    head = git(release.root, "rev-parse", "HEAD").stdout.strip()
-    tagged = git(
-        release.root, "rev-parse", "-q", "--verify", f"{release.tag}^{{commit}}"
-    )
-    return (
-        tagged.returncode == 0
-        and head != original_head
-        and tagged.stdout.strip() == head
-    )
+def committed(release: Release, original_head: str) -> bool:
+    """Whether the completion commit was made, on top of `original_head`."""
+    parent = git(release.root, "rev-parse", "-q", "--verify", "HEAD~1")
+    subject = git(release.root, "log", "-1", "--format=%s").stdout.strip()
+    return parent.stdout.strip() == original_head and subject == release.commit_message
 
 
 def restore(
@@ -420,18 +408,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        tagged = complete(release)
+        complete(release)
     except CompletionError as error:
         print(f"completion failed: {error}", file=sys.stderr)
         return 2
-    if tagged:
-        print(f"Completed Release {release.tag}: committed and tagged {release.tag}.")
-    else:
+    done = f"Completed Release {release.tag}: committed; not tagged"
+    if release.on_uat_branch():
         print(f'would run: git tag -a {release.tag} -m "Release {release.tag}"')
-        print(
-            f"Completed Release {release.tag}: committed; not tagged on the UAT-form "
-            f"branch {release.current_branch()!r}."
-        )
+        print(f"{done} on the UAT-form branch {release.current_branch()!r}.")
+    else:
+        print(f"{done}. Enoch tags it once the Release Branch's PR is approved.")
     return 0
 
 

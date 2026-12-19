@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from council_monorepo.tests.auto.task_repo import TaskRepo
-from council_monorepo.tests.auto.texts import unbuilt
 from council_monorepo.tests.scripts import frontmatter
 
 TASKS = "council/artifacts/000_tasks"
@@ -22,7 +21,6 @@ def exported(repo: TaskRepo) -> list[str]:
     return sorted(str(p.relative_to(folder)) for p in folder.rglob("*.md"))
 
 
-@unbuilt("T6")
 def test_r29_completed_tasks_are_exported_once(repo):
     name = repo.create("hamilton", agent="enoch")
     repo.ok("ask", name, "Which color?", agent="hamilton")
@@ -43,7 +41,6 @@ def test_r29_completed_tasks_are_exported_once(repo):
     assert path.read_text() == "kept as it is\n"
 
 
-@unbuilt("T6")
 def test_r30_open_tasks_are_named_and_final_refuses_them(repo):
     done, still_open = repo.create("hamilton"), repo.create("rosalind")
     repo.complete(done, "hamilton")
@@ -59,7 +56,6 @@ def test_r30_open_tasks_are_named_and_final_refuses_them(repo):
     repo.ok(*EXPORT, "--final")
 
 
-@unbuilt("T6")
 def test_r31_exported_files_pass_the_frontmatter_validation(repo):
     uat = "agent/uat/9.8.7/intent"
     for name, agent in [

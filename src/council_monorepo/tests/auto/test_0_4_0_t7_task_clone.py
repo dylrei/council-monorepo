@@ -26,7 +26,6 @@ from council_monorepo.tests.auto.task_repo import (
     TaskRepo,
     ask,
 )
-from council_monorepo.tests.auto.texts import unbuilt
 
 COMMIT = "echo work > work.txt && git add -A && git commit -q -m Work"
 
@@ -36,7 +35,6 @@ def repo(tmp_path):
     return TaskRepo(tmp_path)
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize("agent", AGENTS)
 def test_r32_make_agent_starts_a_session_on_the_task(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -53,7 +51,6 @@ def test_r32_make_agent_starts_a_session_on_the_task(tmp_path, agent):
     assert command[1:] == [agent, "HAM-T1"]
 
 
-@unbuilt("T7")
 def test_r32_the_session_reports_on_the_task_and_waits(repo):
     name = repo.create("hamilton")
     result = repo.session("hamilton", name, ask(name))
@@ -72,7 +69,6 @@ def test_r32_the_session_reports_on_the_task_and_waits(repo):
     assert "COUNCIL_DISPATCH" not in call["env"]
 
 
-@unbuilt("T7")
 def test_r32_enoch_still_goes_through_the_launcher(repo):
     """With no terminal and an old cache, only the launcher stops the session (R45)."""
     repo.write_cache(age_hours=6)
@@ -83,7 +79,6 @@ def test_r32_enoch_still_goes_through_the_launcher(repo):
     assert len(repo.claude_calls()) == 1
 
 
-@unbuilt("T7")
 def test_r33_the_clone_is_on_the_tasks_branch_with_its_submodules(repo):
     name = repo.create("hamilton")
     script = (
@@ -103,7 +98,6 @@ def test_r33_the_clone_is_on_the_tasks_branch_with_its_submodules(repo):
     assert Path(call["cwd"]).resolve() == (repo.clones / name).resolve()
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize(
     "script",
     [
@@ -122,7 +116,6 @@ def test_r34_a_clean_and_pushed_clone_is_removed(repo, script):
     assert task["held"] is None and task["clone"] is None
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize(
     "script",
     [
@@ -152,7 +145,6 @@ def test_r34_any_other_clone_is_kept_and_its_task_held(repo, script):
     assert task["held"] and task["clone"] == str(path)
 
 
-@unbuilt("T7")
 def test_r33_a_released_task_continues_in_its_kept_clone(repo):
     name = repo.create("hamilton")
     repo.session("hamilton", name, f"{COMMIT} && {ask(name)}")
@@ -164,7 +156,6 @@ def test_r33_a_released_task_continues_in_its_kept_clone(repo):
     assert not (repo.clones / name).exists()
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize("agent", ["jefferson", "enoch"])
 def test_r35_local_is_refused_with_a_task(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -174,7 +165,6 @@ def test_r35_local_is_refused_with_a_task(tmp_path, agent):
     assert result.calls == []
 
 
-@unbuilt("T7")
 def test_r35_a_step_is_refused_with_a_task(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -185,7 +175,6 @@ def test_r35_a_step_is_refused_with_a_task(tmp_path):
     assert result.docker_calls_other_than_ps() == []
 
 
-@unbuilt("T7")
 def test_r36_sessions_that_cannot_run_are_refused(repo):
     completed = repo.create("hamilton", agent="enoch")
     repo.complete(completed, "hamilton")
@@ -202,7 +191,6 @@ def test_r36_sessions_that_cannot_run_are_refused(repo):
     assert repo.claude_calls() == []
 
 
-@unbuilt("T7")
 def test_r36_a_terminal_session_releases_a_held_task(repo):
     name = repo.create("hamilton", agent="enoch")
     repo.ok("hold", name, "Later", agent="enoch")
@@ -214,7 +202,6 @@ def test_r36_a_terminal_session_releases_a_held_task(repo):
     assert OPERATOR in [entry["actor"] for entry in task["history"]]
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize(
     "overrides",
     [

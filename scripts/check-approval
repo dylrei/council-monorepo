@@ -1,0 +1,3 @@
+#!/bin/sh
+# Check an approval (AUTO 0.4.0 R66): council_monorepo.check_approval, from this checkout.
+exec uv run --quiet --project "$(dirname "$0")/.." python -m council_monorepo.check_approval "$@"

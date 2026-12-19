@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from council_monorepo.council_task_store import BRANCH as BRANCH_RE
+
 SKILLS_DIR = Path("council/repos/council/agent-skills")
 AGENTS_DIR = Path("council/repos/council/agents")
 # `.worktrees/` holds other branches' worktrees (AUTO D2), which are validated on their own branch.
@@ -24,11 +26,6 @@ EXTERNAL_DIR = Path("council/repos/external")
 FRONTMATTER_RE = re.compile(r"---\n(.*?)\n---(?:\n|$)", re.DOTALL)
 NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 HANDLE_RE = re.compile(r"@[A-Za-z0-9_]+")
-STEPS = (
-    "rc|intent|design_choices|plans|requirements|implementation|verification|validation"
-    "|prototype-[a-z0-9-]+"
-)
-BRANCH_RE = re.compile(rf"agent/[^/\s]+/(?:{STEPS})")
 PROFILE_KEYS = ("name", "display-name", "version")
 STATUSES = ("DRAFT", "REVIEW", "ACTIVE", "AGENT-IGNORE")
 RELEASE_STATUSES = ("DRAFT", "REVIEW", "WIP", "TESTING", "RELEASED", "AGENT-IGNORE")

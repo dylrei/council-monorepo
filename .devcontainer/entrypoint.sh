@@ -42,4 +42,9 @@ else
   fi
 fi
 
+# The clone's submodules hold the external skills agents' profiles name. Without them the container
+# still starts, since the gap is visible and repairable in it (AUTO 0.4.0 R1).
+runuser -u council -- git -C "$clone" submodule --quiet update --init \
+  || echo "entrypoint: the clone's submodules were not initialized, so external skills are missing" >&2
+
 exec setpriv --reuid=council --regid=council --init-groups sleep infinity

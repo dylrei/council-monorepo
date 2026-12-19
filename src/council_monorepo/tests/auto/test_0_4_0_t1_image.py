@@ -8,12 +8,10 @@ from __future__ import annotations
 import re
 
 from council_monorepo.tests.auto.completion import ROOT
-from council_monorepo.tests.auto.texts import unbuilt
 
 DEVCONTAINER = ROOT / ".devcontainer"
 
 
-@unbuilt("T1")
 def test_r1_the_entrypoint_initializes_submodules_without_stopping_on_failure():
     text = (DEVCONTAINER / "entrypoint.sh").read_text().replace("\\\n", " ")
     lines = [
@@ -33,7 +31,6 @@ def test_r1_the_entrypoint_initializes_submodules_without_stopping_on_failure():
     assert position < text.rindex("exec setpriv")
 
 
-@unbuilt("T1")
 def test_r2_the_image_includes_vim():
     text = (DEVCONTAINER / "Dockerfile").read_text().replace("\\\n", " ")
     installs = re.findall(r"apt-get install[^&\n]*", text)

@@ -10,7 +10,7 @@ ARG GH_VERSION=2.108.0
 # No sudo is installed (R6).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl dnsutils git iproute2 ipset iptables make procps \
+      ca-certificates curl dnsutils git iproute2 ipset iptables make procps vim \
  && rm -rf /var/lib/apt/lists/*
 
 RUN arch="$(dpkg --print-architecture)" \

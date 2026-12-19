@@ -150,7 +150,6 @@ def approved(result: subprocess.CompletedProcess) -> bool:
     return False
 
 
-@unbuilt("T16")
 def test_r66_an_approved_step_prints_its_commit(github):
     assert approved(github.check("step", review("APPROVED", 1)))
     wrapper = (ROOT / "scripts/check-approval").read_text()

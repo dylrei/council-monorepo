@@ -135,6 +135,27 @@ up the other tickets), `T11` is the least certain estimate, `T14` runs an agent 
 Validation. The step produced no AUTO Proposals.
 
 ## Requirements
+Accepted: `050_requirements/0_4_0-AUTO.md` (PR #47), responding to the 0.4.0 Plans (`T1`-`T20`) and 
+Design Choices (AUTO D1-D24). Eighty-one requirements (R1-R81), grouped by ticket, and ten live 
+checks (LC1-LC10). "Interfaces" fixes the commands, environment variables, and JSON that the tests 
+use; everything else is Implementation's choice. Main decisions:
+ - R13: devcontainers share one volume of Tasks and one of Task clones, except 99, which has its own.
+ - R14, R71: a step's closing Author creates the approval Task already waiting for the Operator.
+ - R22, R23: only a Task's author, its owner, or the Operator can change what it waits for.
+ - R38, R39: a claim is a file lock that ends with its session; no timeout decides it.
+ - R41, R43: on the host, `scripts/council-task` refuses `export` and `create --body-file`, and 
+   Enoch's and Jefferson's sessions cannot write ten files that run, or set what runs, outside the 
+   sandbox.
+ - R46, R50: the launcher exits 75 for "not started", and the Task keeps waiting.
+ - R66: `scripts/check-approval` checks an approval, for a step or a completion.
+
+Tests are in `src/council_monorepo/tests/auto/test_0_4_0_t<n>_*.py`, run under `make test` with no 
+network, Docker, or Claude login. Older tests of behaviour 0.4.0 changes were moved there and 
+rewritten. Requirements on skills, profiles, and `METHODOLOGY.md` are checked by their text only; 
+0.4.0's Validation shows whether the procedures work. The Operator performs the live checks during 
+Implementation, except LC9 (Hamilton) and LC10 (Enoch, before creating the Verification branch). A 
+failed live check blocks its ticket, except as the Plans' "Risks" say for `T3`. `make test`: 264 
+passed, 196 xfailed. The step produced no AUTO Proposals.
 
 ## Implementation
 

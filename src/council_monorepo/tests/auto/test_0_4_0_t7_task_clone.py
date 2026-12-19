@@ -26,7 +26,6 @@ from council_monorepo.tests.auto.task_repo import (
     TaskRepo,
     ask,
 )
-from council_monorepo.tests.auto.texts import unbuilt
 
 COMMIT = "echo work > work.txt && git add -A && git commit -q -m Work"
 
@@ -36,7 +35,6 @@ def repo(tmp_path):
     return TaskRepo(tmp_path)
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize("agent", AGENTS)
 def test_r32_make_agent_starts_a_session_on_the_task(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -158,7 +156,6 @@ def test_r33_a_released_task_continues_in_its_kept_clone(repo):
     assert not (repo.clones / name).exists()
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize("agent", ["jefferson", "enoch"])
 def test_r35_local_is_refused_with_a_task(tmp_path, agent):
     repo = MakeRepo(tmp_path)
@@ -168,7 +165,6 @@ def test_r35_local_is_refused_with_a_task(tmp_path, agent):
     assert result.calls == []
 
 
-@unbuilt("T7")
 def test_r35_a_step_is_refused_with_a_task(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -206,7 +202,6 @@ def test_r36_a_terminal_session_releases_a_held_task(repo):
     assert OPERATOR in [entry["actor"] for entry in task["history"]]
 
 
-@unbuilt("T7")
 @pytest.mark.parametrize(
     "overrides",
     [

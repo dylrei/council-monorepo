@@ -10,8 +10,8 @@ endif
 ifeq ($(origin SHELL),command line)
 $(error make remove: SHELL cannot be set; only `make remove INDEX=99` removes the staging devcontainer, 99)
 endif
-ifneq ($(findstring $$,$(value LOCAL)$(value STEP)$(value GITHUB_BASE_REF)),)
-$(error make remove: LOCAL, STEP, and GITHUB_BASE_REF cannot contain `$$`; only `make remove INDEX=99` removes the staging devcontainer, 99)
+ifneq ($(findstring $$,$(value LOCAL)$(value STEP)$(value TASK)$(value GITHUB_BASE_REF)),)
+$(error make remove: LOCAL, STEP, TASK, and GITHUB_BASE_REF cannot contain `$$`; only `make remove INDEX=99` removes the staging devcontainer, 99)
 endif
 endif
 
@@ -90,12 +90,12 @@ copy:
 	LC_CTYPE=UTF-8 pbcopy < "$$saved"
 
 ## remove: remove the staging devcontainer (INDEX=99, and no other), its clone volume, and its Tasks
-## with their logs, keeping its Claude login volume (AUTO R24, 0.4.0 R19)
+## with their logs and clones, keeping its Claude login volume (AUTO R24, 0.4.0 R19, R37)
 remove:
 	@command -v docker >/dev/null 2>&1 \
 	|| { echo "docker was not found: run make remove on the host, with Docker installed" >&2; exit 1; }
 	COUNCIL_INDEX=99 docker compose -f .devcontainer/compose.local.yaml -p council-99 down
-	docker volume rm council-99-clone council-99-tasks
+	docker volume rm council-99-clone council-99-tasks council-99-task-clones
 
 # Agent sessions (AUTO R17-R19, R23). With LOCAL=0 (the default) a session runs in running
 # devcontainer INDEX, in its clone, as council; LOCAL=1 runs it in this directory, and only
@@ -112,30 +112,41 @@ AGENT_NAME_enoch := Enoch
 session = claude --name $(1) --settings .claude/$(1)-settings.json --append-system-prompt "You are $(AGENT_NAME_$(1)), a Council Agent. Before doing anything else, read council/repos/council/agents/$(1)/PROFILE.md: it defines your identity, roles, and skills.$(if $(2), This session is working on the $(2) step.)" $(if $(2),"Proceed with the $(2) step")
 IN_DEVCONTAINER = $(COMPOSE) exec -u council -w $(CLONE) $(EXEC_ENV) -e COUNCIL_AGENT=$@ \
 	devcontainer
+# With TASK=<id>, the session works on that Task, in the Task's clone (AUTO 0.4.0 R32, R35).
+CHECK_TASK = test -z '$(TASK)' || { \
+	test '$(LOCAL)' != 1 \
+	|| { echo "a session on a Task runs in a devcontainer, so without LOCAL=1: make $@ TASK=$(TASK)" >&2; exit 1; }; \
+	test -z '$(STEP)' \
+	|| { echo "use STEP or TASK, not both: a Task names its own branch" >&2; exit 1; }; }
+# $(call in_devcontainer,<command line>): the session on TASK or, without one, <command line>.
+in_devcontainer = $(IN_DEVCONTAINER) $(if $(TASK),council-task-session $@ '$(TASK)',$(1))
 LOCAL_ONLY_FOR = echo "LOCAL=1 is only for Jefferson and Enoch; make $@ runs in a devcontainer (make start INDEX=<n>)" >&2; exit 1
 
 hamilton rosalind:
+	@$(CHECK_TASK)
 	@test "$(LOCAL)" != 1 || { $(LOCAL_ONLY_FOR); }
 	@$(REQUIRE_RUNNING)
-	$(IN_DEVCONTAINER) $(call session,$@,$(STEP))
+	$(call in_devcontainer,$(call session,$@,$(STEP)))
 
 jefferson:
+	@$(CHECK_TASK)
 ifeq ($(LOCAL),1)
 	COUNCIL_AGENT=jefferson $(call session,jefferson,)
 else
 	@$(REQUIRE_RUNNING)
-	$(IN_DEVCONTAINER) $(call session,jefferson,)
+	$(call in_devcontainer,$(call session,jefferson,))
 endif
 
 # Enoch's usage cache on the host (AUTO R21), unless COUNCIL_USAGE_CACHE is already set. In a
 # devcontainer, COUNCIL_USAGE_CACHE=<path> names a cache there for this one command (AUTO 0.4.0 R5).
 enoch: EXEC_ENV = $(if $(value COUNCIL_USAGE_CACHE),-e COUNCIL_USAGE_CACHE)
 enoch:
+	@$(CHECK_TASK)
 ifeq ($(LOCAL),1)
 	@mkdir -p .usage-cache
 	COUNCIL_USAGE_CACHE="$${COUNCIL_USAGE_CACHE:-.usage-cache/usage.json}" COUNCIL_AGENT=enoch \
 	scripts/launch-agent enoch -- $(call session,enoch,)
 else
 	@$(REQUIRE_RUNNING)
-	$(IN_DEVCONTAINER) $(CLONE)/scripts/launch-agent enoch -- $(call session,enoch,)
+	$(call in_devcontainer,$(CLONE)/scripts/launch-agent enoch -- $(call session,enoch,))
 endif

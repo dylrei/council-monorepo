@@ -59,7 +59,7 @@ COPY --chmod=0755 .devcontainer/entrypoint.sh /usr/local/sbin/entrypoint.sh
 # branches, and several versions of the code on one database would conflict. The Task database and
 # the Task clones are on volumes, which start out owned by `council` as these folders are.
 COPY src/council_monorepo/*.py /usr/local/lib/python3.14/site-packages/council_monorepo/
-RUN for command in council-task:council_task; do \
+RUN for command in council-task:council_task council-task-session:task_session; do \
       printf '#!/bin/sh\nexec /usr/local/bin/python3 -I -m council_monorepo.%s "$@"\n' \
         "${command#*:}" > "/usr/local/bin/${command%%:*}" \
       && chmod 0755 "/usr/local/bin/${command%%:*}" || exit 1; \

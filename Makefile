@@ -78,14 +78,16 @@ exec:
 	$(COMPOSE) exec -u council devcontainer bash
 
 ## copy: put the text `/copy` last saved in running devcontainer INDEX (default 0) on this host's
-## clipboard (AUTO 0.4.0 R6). Claude Code 2.1.352 saves it in /tmp/claude-<uid>/response.md.
+## clipboard (AUTO 0.4.0 R6). Claude Code 2.1.352 saves a whole response in
+## /tmp/claude-<uid>/response.md and a code block in copy.<type> beside it; the newest is copied.
 copy:
 	@$(REQUIRE_RUNNING)
 	@command -v pbcopy >/dev/null 2>&1 \
 	|| { echo "make copy supports only macOS: pbcopy was not found" >&2; exit 1; }
 	@saved="$$(mktemp)" && trap 'rm -f "$$saved"' EXIT && \
 	{ $(COMPOSE) exec -T -u council devcontainer \
-		sh -c 'cat "/tmp/claude-$$(id -u)/response.md"' > "$$saved" \
+		sh -c 'cd "/tmp/claude-$$(id -u)" && cat "$$(ls -td copy.* response.md 2>/dev/null | head -n 1)"' \
+		> "$$saved" \
 	|| { echo "nothing to copy: use /copy in a session in devcontainer $(INDEX) first" >&2; exit 1; }; } && \
 	LC_CTYPE=UTF-8 pbcopy < "$$saved"
 

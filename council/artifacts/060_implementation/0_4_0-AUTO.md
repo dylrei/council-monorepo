@@ -63,7 +63,7 @@ The Plans' "Dependencies" say who changes the rest:
 - The Operator applied Hamilton's ten patches on 2026-12-19, unchanged. Each is one commit, and `make check` and `make test` passed on each: at the last, 452 passed, 27 xfailed, all of which read documents Jefferson writes. Where submodules are initialized, `make test` also collects 28 tests of Superpowers' own (480 passed).
 - T10: complete (commit 29767fe; no live check).
 - T1: complete (commit 2bf4a8d; LC1 passed, run by @dylrei on 2026-12-19).
-- T2: commit 9e51ef5. LC2 passed on 2026-12-19, run by @dylrei. Reopened by the Operator on 2026-12-21: `/copy` saves a code block in `/tmp/claude-<uid>/copy.<type>`, not in `response.md`, so `make copy` copied older text (R6). Not complete: waits on a `Makefile` patch, which the Operator applies, and on LC2's `make copy` part again, once with a whole response and once with a code block. LC2's usage-cache part (R5) is not affected and stands.
+- T2: commit 9e51ef5. LC2 passed on 2026-12-19, run by @dylrei. Reopened by the Operator on 2026-12-21: `/copy` saves a code block in `/tmp/claude-<uid>/copy.<type>`, not in `response.md`, so `make copy` copied older text (R6). Fixed in the commit that adds `test_r6_make_copy_reads_what_copy_saved_last`, from a patch the Operator applied. Not complete: waits on LC2's `make copy` part again, once with a whole response and once with a code block. LC2's usage-cache part (R5) is not affected and stands.
 - T2: Ruling: `make copy` copies the newest of `copy.*` and `response.md` by modification time — R6 says what `/copy` "last saved" — cost if wrong: another file that Claude Code names `copy.*` in that folder would be copied.
 - T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3. Fixed before it, in a commit of its own that the Operator applied: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
 - T4: commits 29767fe, bce8353. Not complete: waits on LC4.
@@ -89,7 +89,7 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R3 | `test_r3_a_missing_docker_is_explained` | yes | — |
 | R4 | `test_r4_an_error_from_compose_ps_is_shown` | yes | — |
 | R5 | `test_r5_a_test_cache_reaches_the_devcontainer_for_one_command` | yes | LC2 |
-| R6 | `test_r6_make_copy_puts_the_text_on_the_clipboard`, `test_r6_make_copy_with_nothing_saved_leaves_the_clipboard_alone`, `test_r6_make_copy_supports_macos_only` | yes | LC2 |
+| R6 | `test_r6_make_copy_puts_the_text_on_the_clipboard`, `test_r6_make_copy_reads_what_copy_saved_last`, `test_r6_make_copy_fails_when_copy_saved_nothing`, `test_r6_make_copy_with_nothing_saved_leaves_the_clipboard_alone`, `test_r6_make_copy_supports_macos_only` | yes | LC2 |
 | R7 | `test_r7_a_process_that_stops_is_started_again` | yes | — |
 | R8 | `test_r8_the_entrypoint_keeps_the_refresh_running_after_its_checks`, `test_r8_root_runs_the_images_copy_of_each_script`, `test_r8_new_addresses_are_opened_before_they_are_written`, `test_r8_the_hosts_file_is_written_in_place` | yes | LC3 |
 | R9 | `test_r9_an_unused_address_is_closed_after_an_hour`, `test_r9_nothing_is_closed_while_a_host_does_not_resolve`, `test_r9_an_address_another_host_still_uses_stays_open`, `test_r9_the_set_has_no_timeouts_of_its_own` | yes | — |

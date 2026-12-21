@@ -6,10 +6,14 @@ Copying twice in a row and the test cache are also verified by live check LC2
 
 from __future__ import annotations
 
+import os
+import subprocess
+
 import pytest
 
 from council_monorepo.tests.auto.devcontainer_repo import (
     MakeRepo,
+    after_service,
     exec_call,
     path_without,
     sets_variable,
@@ -74,6 +78,47 @@ def test_r6_make_copy_puts_the_text_on_the_clipboard(tmp_path, text):
     result = repo.make("copy", "INDEX=2", env=env)
     assert result.returncode == 0, result.output
     assert pasted.read_bytes() == text.encode()
+
+
+def read_saved(tmp_path, saved: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run the command `make copy` gives the devcontainer, with `/tmp` moved into `tmp_path` and
+    each file in `saved`, oldest first, holding its own name."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    repo = copy_repo(root)
+    env = repo.env(FAKE_RUNNING="council-0", PASTED=str(tmp_path / "pasted"))
+    command = after_service(exec_call(repo.make("copy", env=env)))
+    folder = tmp_path / f"claude-{os.getuid()}"
+    folder.mkdir()
+    for age, name in enumerate(reversed(saved)):
+        (folder / name).write_text(name)
+        os.utime(folder / name, (1_000_000 - age, 1_000_000 - age))
+    command = [arg.replace("/tmp/claude-", f"{tmp_path}/claude-") for arg in command]
+    return subprocess.run(command, check=False, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize(
+    "saved",
+    [
+        ["response.md"],
+        ["copy.bash"],
+        ["copy.bash", "response.md"],
+        ["response.md", "copy.bash"],
+        ["copy.txt", "response.md", "copy.bash"],
+        ["copy.bash", "copy.txt"],
+    ],
+    ids=" then ".join,
+)
+def test_r6_make_copy_reads_what_copy_saved_last(tmp_path, saved):
+    result = read_saved(tmp_path, saved)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == saved[-1]
+
+
+def test_r6_make_copy_fails_when_copy_saved_nothing(tmp_path):
+    result = read_saved(tmp_path, [])
+    assert result.returncode != 0
+    assert result.stdout == ""
 
 
 def test_r6_make_copy_with_nothing_saved_leaves_the_clipboard_alone(tmp_path):

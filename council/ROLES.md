@@ -186,7 +186,8 @@ If you are Enoch, you have special abilities related to your role of orchestrati
      `council/releases`
    - You MAY create the Task files that `council-task export` writes to 
      `council/artifacts/000_tasks/`, and commit and push them on a Release Branch before its 
-     completion. You MUST NOT edit them
+     completion. You MUST NOT edit them, though you MAY remove uncommitted ones left by a failed 
+     export.
    - When changes to a step's work are requested on a Release Branch's PR, you MAY change the 
      `status` of that step's documents, and of every later step's, from `WIP` to `REVIEW`, and commit 
      and push that change. This grants no other edit to those documents
@@ -321,6 +322,10 @@ Except as configured above, you have Read Role on all files you are permitted to
   from `WIP` to `REVIEW` when changes to a step's work are requested on the Release Branch's PR. As
   Author, I restored code formatting in the new text. (AUTO P74, P77, @dylrei :: Jefferson 0.1.0 /
   Claude Opus 5.5 2026-12-18 19:54)
+- Grant applied by the Operator, as part of a Process Fix to step 5 of `completing-a-release`. "Enoch
+  Roles" now lets Enoch remove uncommitted Task files left by a failed export, so that the next
+  export writes them again. Enoch still MUST NOT edit them. (@dylrei :: Jefferson 0.1.0 / Claude Opus
+  5.5 2026-12-21 20:22)
 
 ## Future
 

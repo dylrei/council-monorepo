@@ -72,13 +72,23 @@ and pushing from it stay Enoch's.
    Approval" section of the Release working copy that the approval is given on the `rc` PR, naming
    its number, and commits that file. The GitHub review is the record of the approval, so nothing
    is added to that section afterwards.
-5. **Export the remaining Tasks.** This step runs in a devcontainer session. Inside the worktree
-   (the command writes to the checkout it is run in), Enoch runs
+5. **Export the remaining Tasks.** This step runs in a devcontainer session. Before every
+   export, Enoch lists the uncommitted files in the worktree's `council/artifacts/000_tasks/`
+   (`git -C <path> status --short --untracked-files=all council/artifacts/000_tasks`), because a
+   failed export can leave files behind, possibly incomplete, and the next export skips any file
+   that exists. If all of them are new Task files of this Release, Enoch removes them, and the
+   export writes them again from the database. If anything else is there, Enoch stops and tells the
+   Operator. Then, inside the worktree (the command writes to the checkout it is run in), Enoch runs
    `council-task export --release <release-tag> --final`, and commits the files it wrote, if any.
    If it fails, a Task of the Release is still open or the export did not work: Enoch commits
-   nothing, tells the Operator what it said, and stops. No Task is made for the completion itself.
-   A host session cannot export. There, Enoch pushes the Release Branch, asks the Operator to start
-   it in a devcontainer, and stops; the new session continues from here.
+   nothing, tells the Operator what it said, and stops.
+
+   The check runs before every export, not only a rerun, because Enoch keeps no state between
+   sessions and may not know that an earlier export failed.
+
+   No Task is made for the completion itself. A host session cannot export. There, Enoch pushes the
+   Release Branch, asks the Operator to start it in a devcontainer, and stops; the new session
+   continues from here.
 6. **Run the completion.** From the current checkout,
    `make complete-release TAG=<release-tag> WORKTREE=<path>`, where `<path>` is the worktree. It
    archives the step documents to `council/releases/released/<release-tag>/`, sets the Release
@@ -180,5 +190,10 @@ applies in the UAT form, including the approval on the `rc` PR, except that:
   commit, and logs the command in the UAT form. Step 5 exports with `--final`, in a devcontainer, and
   stops when that fails. The text for the old behavior is gone. (AUTO 0.4.0 T15, @dylrei :: Jefferson
   0.1.0 / Claude Opus 5.5 2026-12-21 19:45)
+- Updated at the Operator's request in session, as a Process Fix. Before every export, step 5 now has
+  Enoch check the worktree for uncommitted Task files, remove those a failed export of this Release
+  left behind, and stop if anything else is there, because the next export skips any file that
+  exists. Proposed by Hamilton; reviewed and amended by Enoch. (@dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-21 20:22)
 
 ## Future

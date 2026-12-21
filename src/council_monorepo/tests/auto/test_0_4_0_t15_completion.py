@@ -91,7 +91,8 @@ def test_r65_the_tag_is_created_only_after_the_approval():
         "git push origin <release-tag>",
         "pr merge",
     )
-    export = procedure.index("council-task export")
-    assert "devcontainer" in procedure[max(0, export - 300) : export + 300]
+    step_5 = procedure[procedure.index("5. **export") : procedure.index("6. **run")]
+    assert "council-task export" in step_5
+    assert "devcontainer" in step_5
     for old in ("git tag -d", "local tag", "stay local", "until release 0.4.0"):
         assert old not in text, old

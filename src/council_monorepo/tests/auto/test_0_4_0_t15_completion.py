@@ -12,7 +12,7 @@ from council_monorepo.tests.auto.completion import (
     release_repo,
     run_completion,
 )
-from council_monorepo.tests.auto.texts import assert_in_order, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_in_order, skill
 from council_monorepo.tests.method.release_repo import (
     PLAN,
     RC_BRANCH,
@@ -77,7 +77,6 @@ def test_r63_an_interruption_once_the_commit_is_made_keeps_it(tmp_path, monkeypa
     assert_completed(repo, before)
 
 
-@unbuilt("T15")
 def test_r65_the_tag_is_created_only_after_the_approval():
     text = skill("completing-a-release")
     procedure = text[text.index("## procedure") :]

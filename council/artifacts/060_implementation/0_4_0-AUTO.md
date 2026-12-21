@@ -63,7 +63,8 @@ The Plans' "Dependencies" say who changes the rest:
 - The Operator applied Hamilton's ten patches on 2026-12-19, unchanged. Each is one commit, and `make check` and `make test` passed on each: at the last, 452 passed, 27 xfailed, all of which read documents Jefferson writes. Where submodules are initialized, `make test` also collects 28 tests of Superpowers' own (480 passed).
 - T10: complete (commit 29767fe; no live check).
 - T1: complete (commit 2bf4a8d; LC1 passed, run by @dylrei on 2026-12-19).
-- T2: complete (commit 9e51ef5; LC2 passed, run by @dylrei on 2026-12-19).
+- T2: commit 9e51ef5. LC2 passed on 2026-12-19, run by @dylrei. Reopened by the Operator on 2026-12-21: `/copy` saves a code block in `/tmp/claude-<uid>/copy.<type>`, not in `response.md`, so `make copy` copied older text (R6). Not complete: waits on a `Makefile` patch, which the Operator applies, and on LC2's `make copy` part again, once with a whole response and once with a code block. LC2's usage-cache part (R5) is not affected and stands.
+- T2: Ruling: `make copy` copies the newest of `copy.*` and `response.md` by modification time — R6 says what `/copy` "last saved" — cost if wrong: another file that Claude Code names `copy.*` in that folder would be copied.
 - T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3. Fixed before it, in a commit of its own that the Operator applied: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
 - T4: commits 29767fe, bce8353. Not complete: waits on LC4.
 - T5, T6, T8: commit 29767fe. Every test passes. Not complete: T5 and T6 wait on T4, and T8 on T7.
@@ -71,10 +72,10 @@ The Plans' "Dependencies" say who changes the rest:
 - T9: commit 8ef6699. Not complete: waits on T4, LC6, and Jefferson's skills (R44).
 - T11: commits 29767fe, f4055ed. Every test passes. Not complete: waits on T3 and T8.
 - T12: commits 29767fe, b820661. Not complete: waits on T11, LC7, and Jefferson's UAT skills (R59).
-- T15: commit 29767fe. Not complete: waits on Jefferson's skill (R65).
-- T16: commits 29767fe, 81c192d. Not complete: waits on LC9 (Q1) and Jefferson's skill (R70).
+- T15: complete (commits 29767fe, 792c409, and dfe2b59, which matches AUTO to it; no live check). Hamilton reviewed Jefferson's two commits against R65 and D4 on 2026-12-21: they satisfy both.
+- T16: commits 29767fe, 81c192d, a64602c. Hamilton reviewed a64602c, Jefferson's, against R70 and D15 on 2026-12-21: it satisfies both. Not complete: waits on LC9 (Q1).
 - T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 needs T12 and T13.
-- Order of the live checks: LC1 and LC2 run agent sessions, so they come before the firewall change (Plans, `T3`), in a devcontainer built at 9e51ef5. LC3 follows on the branch's head, in devcontainer 99 with no agent session. LC4-LC7 follow once the Operator decides LC3 passed, and LC8 is `T14`'s.
+- Order of the live checks: LC1 and LC2 run agent sessions, so they come before the firewall change (Plans, `T3`), in a devcontainer built at 9e51ef5. LC2's rerun does too, and needs no rebuild: only the host's `Makefile` changes. LC3 follows on the branch's head, in devcontainer 99 with no agent session. LC4-LC7 follow once the Operator decides LC3 passed, and LC8 is `T14`'s.
 - LC9: second half seen on 2026-12-19 with the module: PRs #44-#47, and every earlier step PR, are refused, each naming the older commit that was approved. No PR was available for the first half (Q1).
 
 ## Requirements Coverage
@@ -147,12 +148,12 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R62 | `test_r62_the_methodology_numbers_minor_releases_as_auto_does` | no | LC8 |
 | R63 | `test_r63_one_commit_and_no_tag`, `test_r63_no_tag_from_a_worktree`, `test_r63_an_interruption_once_the_commit_is_made_keeps_it` | yes | — |
 | R64 | `test_t4_uat.py (0.2.0 AUTO R11's)` | not marked | — |
-| R65 | `test_r65_the_tag_is_created_only_after_the_approval` | no | — |
+| R65 | `test_r65_the_tag_is_created_only_after_the_approval` | yes | — |
 | R66 | `test_r66_an_approved_step_prints_its_commit`, `test_r66_requested_changes_have_a_status_of_their_own`, `test_r66_every_failed_condition_is_named` | yes | LC9 |
 | R67 | `test_r67_the_latest_counted_review_must_approve_the_head`, `test_r67_reviews_that_only_comment_are_ignored` | yes | — |
 | R68 | `test_r68_the_steps_approver_comes_from_roles` | yes | — |
 | R69 | `test_r69_a_completion_needs_an_approver_ci_and_the_comment_first`, `test_r69_only_the_apps_earlier_comment_on_the_commit_counts` | yes | — |
-| R70 | `test_r70_release_approval_uses_the_command` | no | — |
+| R70 | `test_r70_release_approval_uses_the_command` | yes | — |
 | R71 | `test_r71_closing_a_step_does_everything_before_the_approval` | no | — |
 | R72 | `test_r72_nothing_watches_a_pr`, `test_r72_the_methodology_says_who_closes_a_step` | no | — |
 | R73 | `test_r73_t17s_rules_say_which_steps_they_apply_to`, `test_r73_t19s_rules_say_which_steps_they_apply_to` | no | — |

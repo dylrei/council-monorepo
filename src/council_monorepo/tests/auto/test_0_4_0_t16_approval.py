@@ -14,7 +14,7 @@ import sys
 import pytest
 
 from council_monorepo.tests.auto.completion import ROOT
-from council_monorepo.tests.auto.texts import assert_mentions, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_mentions, skill
 
 HEAD, OLD = "a" * 40, "b" * 40
 APP = "council-agent[bot]"
@@ -220,7 +220,6 @@ def test_r69_only_the_apps_earlier_comment_on_the_commit_counts(github):
     assert approved(github.completion(good, comments=(earlier, ASKS)))
 
 
-@unbuilt("T16")
 def test_r70_release_approval_uses_the_command():
     text = skill("release-approval")
     assert "scripts/check-approval completion" in text

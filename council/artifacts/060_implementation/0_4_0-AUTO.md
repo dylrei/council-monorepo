@@ -65,12 +65,12 @@ The Plans' "Dependencies" say who changes the rest:
 - T1: complete (commit 2bf4a8d; LC1 passed, run by @dylrei on 2026-12-19).
 - T2: complete (commits 9e51ef5 and 04739f6; LC2 passed, run by @dylrei on 2026-12-19, and its `make copy` part again on 2026-12-21, with a whole response and a code block). Reopened by the Operator on 2026-12-21, because `/copy` saves a code block in `/tmp/claude-<uid>/copy.<type>`, not in `response.md`, so `make copy` copied older text (R6); 04739f6 fixes it.
 - T2: Ruling: `make copy` copies the newest of `copy.*` and `response.md` by modification time — R6 says what `/copy` "last saved" — cost if wrong: another file that Claude Code names `copy.*` in that folder would be copied.
-- T3: commits 3207e32 (`keep-running.sh`) and 6bb913e (the firewall change, which can be reverted alone). Not complete: waits on LC3. Fixed before it, in a commit of its own that the Operator applied: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
+- T3: complete (commits 3207e32 (`keep-running.sh`), 6bb913e (the firewall change, which can be reverted alone), and 463dfb7; LC3 passed, run by @dylrei on 2026-12-22, so agent sessions MAY run behind the new firewall). Fixed before LC3, in a commit of its own that the Operator applied: the process opened only addresses new since its last pass, so one removed from the set stayed closed while DNS kept returning it. It now opens every current address on every pass.
 - T4: commits 29767fe, bce8353. Not complete: waits on LC4.
 - T5, T6, T8: commit 29767fe. Every test passes. Not complete: T5 and T6 wait on T4, and T8 on T7.
 - T7: commits 29767fe, 7ea2c38. Not complete: waits on T5 and LC5.
 - T9: commit 8ef6699. Not complete: waits on T4, LC6, and Jefferson's skills (R44).
-- T11: commits 29767fe, f4055ed. Every test passes. Not complete: waits on T3 and T8.
+- T11: commits 29767fe, f4055ed. Every test passes. Not complete: waits on T8.
 - T12: commits 29767fe, b820661. Not complete: waits on T11, LC7, and Jefferson's UAT skills (R59).
 - T15: complete (commits 29767fe, 792c409, dfe2b59, which matches AUTO to it, and 02df37a; no live check). Hamilton reviewed Jefferson's commits against R65 and D4 on 2026-12-21: they satisfy both. 02df37a has step 5 of `completing-a-release` clear a failed export's leftover Task files before every export, with the Operator's grant in `council/ROLES.md`. R65's test now looks for "devcontainer" anywhere in step 5, and still fails without it or without `--final`.
 - T16: commits 29767fe, 81c192d, a64602c. Hamilton reviewed a64602c, Jefferson's, against R70 and D15 on 2026-12-21: it satisfies both. Not complete: waits on LC9 (Q1).

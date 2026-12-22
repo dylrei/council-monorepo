@@ -20,7 +20,7 @@ from council_monorepo.tests.auto.devcontainer_repo import (
     runs_as_council,
     sets_variable,
 )
-from council_monorepo.tests.auto.texts import assert_mentions, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_mentions, skill
 
 SCRIPT = "scripts/council-task"
 REMOVE = "make remove INDEX=99"
@@ -158,7 +158,6 @@ def test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written(agent):
     assert DENIED <= {relative(p) for p in data["sandbox"]["filesystem"]["denyWrite"]}
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize(
     "name", ["commit-and-push", "completing-a-release", "uat-cleanup"]
 )

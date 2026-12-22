@@ -81,6 +81,18 @@ NOT merge PRs, push to a parent branch, or prompt Operators to merge on its beha
 into a parent branch is outside the scope of this skill. The one exception is Enoch, which MAY 
 merge pull requests a codeowner has approved (`council/ROLES.md`, "Enoch Roles").
 
+## A Denied File in a Host Session
+A host session (e.g. `make enoch LOCAL=1` or `make jefferson LOCAL=1`) cannot write the files its 
+settings deny, which include the `Makefile` and `scripts/council-task` (`permissions.deny` and 
+`sandbox.filesystem.denyWrite` in `.claude/<agent>-settings.json`; AUTO D24, Release 0.4.0). A 
+git command that would write one of them fails there: e.g. `git switch`, `git merge`, or 
+`git pull` when the file differs between the two commits. When a denied file blocks a git 
+command, the agent MUST stop and give the Operator the git command to run, as one single-line 
+command run from the repository root, and wait for the Operator to report the result, checking it 
+before going on. The agent MUST NOT try to get around the block (e.g. by editing the file another 
+way, or with a different command that writes it) or ask to run the command outside its sandbox 
+(`COUNCIL.md`, "Sandboxing and 'Technical Obstacles'").
+
 ## Open Questions
 
 ## Proposals

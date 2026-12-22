@@ -47,6 +47,12 @@ NOT try to get around the block or ask to run the command outside its sandbox (`
 "Sandboxing and 'Technical Obstacles'"). Commands that only read the worktree, writing files in it,
 and pushing from it stay Enoch's.
 
+The current checkout has a block of its own in a host session: a git command there that would 
+write a file the session's settings deny (e.g. the `Makefile` or `scripts/council-task`) fails, 
+such as `git switch` or `git merge` in step 11 when that file differs between the branches. Enoch 
+MUST stop and give the Operator that git command in the same way (`commit-and-push`, "A Denied 
+File in a Host Session").
+
 ## Procedure
 1. **Create the worktree.** Enoch creates a worktree of the Release Branch at the git-ignored path
    `.worktrees/` (`git worktree add .worktrees/<release-tag> agent/<release-tag>/rc`), and checks

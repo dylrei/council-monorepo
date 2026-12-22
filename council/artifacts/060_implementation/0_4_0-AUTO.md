@@ -72,10 +72,10 @@ The Plans' "Dependencies" say who changes the rest:
 - T8: complete (commit 29767fe; no live check).
 - T9: commit 8ef6699. Not complete: waits on LC6 and Jefferson's skills (R44).
 - T11: complete (commits 29767fe, f4055ed; no live check).
-- T12: commits 29767fe, b820661; LC7 passed, run by @dylrei on 2026-12-22. Not complete: waits on Jefferson's UAT skills (R59).
+- T12: complete (commits 29767fe, b820661, and 4244dfc, Jefferson's; LC7 passed, run by @dylrei on 2026-12-22). Hamilton reviewed 4244dfc against R59 and D13 on 2026-12-22: `uat-setup` step 1 has the Operator turn devcontainer 0's Dispatch off before any UAT branch, with whether it was on recorded in the Validation document's Environment, and `uat-cleanup` step 5 reminds the Operator to turn it on only if it was. R59's test passes.
 - T15: complete (commits 29767fe, 792c409, dfe2b59, which matches AUTO to it, and 02df37a; no live check). Hamilton reviewed Jefferson's commits against R65 and D4 on 2026-12-21: they satisfy both. 02df37a has step 5 of `completing-a-release` clear a failed export's leftover Task files before every export, with the Operator's grant in `council/ROLES.md`. R65's test now looks for "devcontainer" anywhere in step 5, and still fails without it or without `--final`.
 - T16: commits 29767fe, 81c192d, a64602c. Hamilton reviewed a64602c, Jefferson's, against R70 and D15 on 2026-12-21: it satisfies both. Not complete: waits on LC9 (Q1).
-- T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 needs T12 and T13.
+- T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 now needs only T13.
 - Order of the live checks: LC1 and LC2 run agent sessions, so they come before the firewall change (Plans, `T3`), in a devcontainer built at 9e51ef5. LC2's rerun does too, and needs no rebuild: only the host's `Makefile` changes. LC3 follows on the branch's head, in devcontainer 99 with no agent session. LC4-LC7 follow once the Operator decides LC3 passed, and LC8 is `T14`'s.
 - LC9: second half seen on 2026-12-19 with the module: PRs #44-#47, and every earlier step PR, are refused, each naming the older commit that was approved. No PR was available for the first half (Q1).
 
@@ -143,7 +143,7 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R56 | `test_r55_r56_the_limits_are_4_hours_and_8_sessions_unless_set`, `test_r56_a_family_is_held_after_its_sessions_without_the_operator`, `test_r56_an_operator_act_starts_the_count_again`, `test_r24_r56_release_family_releases_what_the_limit_held` | yes | — |
 | R57 | `test_r57_off_now_ends_the_session_and_every_process_it_started`, `test_r57_off_now_kills_what_has_not_stopped_after_30_seconds`, `test_r57_off_lets_the_session_finish`, `test_r57_make_dispatch_off_now` | yes | LC7 |
 | R58 | `test_r58_logs_are_deleted_after_14_days` | yes | — |
-| R59 | `test_r59_the_uat_skills_turn_the_real_dispatch_off_and_on_again` | no | — |
+| R59 | `test_r59_the_uat_skills_turn_the_real_dispatch_off_and_on_again` | yes | — |
 | R60 | `test_r60_the_skill_covers_every_command_and_the_workflow`, `test_r60_every_agent_is_required_to_use_it` | no | — |
 | R61 | `test_r61_the_rules_no_longer_say_that_tasks_do_not_exist` | no | — |
 | R62 | `test_r62_the_methodology_numbers_minor_releases_as_auto_does` | no | LC8 |

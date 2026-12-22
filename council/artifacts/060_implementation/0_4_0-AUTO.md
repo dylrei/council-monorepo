@@ -70,7 +70,7 @@ The Plans' "Dependencies" say who changes the rest:
 - T5, T6: complete (commit 29767fe; no live check).
 - T7: complete (commits 29767fe, 7ea2c38; LC5 passed, run by @dylrei on 2026-12-22).
 - T8: complete (commit 29767fe; no live check).
-- T9: commit 8ef6699. Not complete: waits on LC6 and Jefferson's skills (R44).
+- T9: complete (commits 8ef6699 and 17645cc, Jefferson's; LC6 passed, run by @dylrei on 2026-12-22). Hamilton reviewed 17645cc against R44 and D24 on 2026-12-22: `commit-and-push`'s new "A Denied File in a Host Session" has a host session stop and give the Operator the single-line git command a denied file blocks, and never work around the block; `completing-a-release` and `uat-cleanup` apply it to the current checkout and to switching off a UAT branch. R44's test passes.
 - T11: complete (commits 29767fe, f4055ed; no live check).
 - T12: complete (commits 29767fe, b820661, and 4244dfc, Jefferson's; LC7 passed, run by @dylrei on 2026-12-22). Hamilton reviewed 4244dfc against R59 and D13 on 2026-12-22: `uat-setup` step 1 has the Operator turn devcontainer 0's Dispatch off before any UAT branch, with whether it was on recorded in the Validation document's Environment, and `uat-cleanup` step 5 reminds the Operator to turn it on only if it was. R59's test passes.
 - T15: complete (commits 29767fe, 792c409, dfe2b59, which matches AUTO to it, and 02df37a; no live check). Hamilton reviewed Jefferson's commits against R65 and D4 on 2026-12-21: they satisfy both. 02df37a has step 5 of `completing-a-release` clear a failed export's leftover Task files before every export, with the Operator's grant in `council/ROLES.md`. R65's test now looks for "devcontainer" anywhere in step 5, and still fails without it or without `--final`.
@@ -129,7 +129,7 @@ after the code; for six of them, the code they cover was removed to see them fai
 | R41 | `test_r41_on_the_host_it_runs_in_the_devcontainer`, `test_r41_it_does_not_start_a_stopped_devcontainer`, `test_r41_on_the_host_it_refuses_what_needs_shared_files`, `test_r41_in_a_devcontainer_it_runs_the_installed_command` | yes | LC6 |
 | R42 | `test_r42_only_that_script_gains_a_way_out_of_the_sandbox` | yes | LC6 |
 | R43 | `test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written` | yes | LC6 |
-| R44 | `test_r44_the_skills_hand_over_git_commands_a_denied_file_blocks` | no | — |
+| R44 | `test_r44_the_skills_hand_over_git_commands_a_denied_file_blocks` | yes | — |
 | R45 | `test_r45_with_no_terminal_an_unusable_cache_starts_nothing`, `test_r45_with_no_terminal_an_unset_cache_starts_nothing`, `test_r45_with_no_terminal_a_cache_under_5_hours_old_starts` | yes | — |
 | R46 | `test_r46_above_95_it_says_when_that_can_change`, `test_r46_with_several_windows_above_95_it_gives_the_latest_reset` | yes | — |
 | R47 | `test_r47_at_a_terminal_it_still_starts_without_asking` | not marked | — |

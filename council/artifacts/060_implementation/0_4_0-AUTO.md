@@ -78,6 +78,7 @@ The Plans' "Dependencies" say who changes the rest:
 - T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 now needs only T13.
 - Order of the live checks: LC1 and LC2 run agent sessions, so they come before the firewall change (Plans, `T3`), in a devcontainer built at 9e51ef5. LC2's rerun does too, and needs no rebuild: only the host's `Makefile` changes. LC3 follows on the branch's head, in devcontainer 99 with no agent session. LC4-LC7 follow once the Operator decides LC3 passed, and LC8 is `T14`'s.
 - LC9: second half seen on 2026-12-19 with the module: PRs #44-#47, and every earlier step PR, are refused, each naming the older commit that was approved. No PR was available for the first half (Q1).
+- Outside the tickets, at the Operator's request on 2026-12-22: the frontmatter check (`tests/scripts/frontmatter.py`) lists Markdown files with `git ls-files --cached --others --exclude-standard`, so files git ignores (e.g. `.uv-cache/`) are not checked. Ruling: a root outside any git work tree is still searched in full, as before, since the template tests validate plain directories — cost if wrong: none; the repository is always a work tree. In this checkout the same 102 files are checked as before.
 
 ## Requirements Coverage
 Tests of behaviour chosen in this step are in `test_0_4_0_implementation.py`. They were written 

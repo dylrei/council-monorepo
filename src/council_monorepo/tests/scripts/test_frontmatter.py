@@ -1,5 +1,6 @@
 """Tests for the `owner` and profile rules in the frontmatter validation."""
 
+import subprocess
 from pathlib import Path
 
 from council_monorepo.tests.scripts.frontmatter import validate
@@ -168,4 +169,39 @@ def test_worktrees_are_not_validated(tmp_path: Path) -> None:
         ".worktrees/0.1.0/council/artifacts/010_releases/release-0_1_0.md",
         "---\nname: release-0_1_0\nstatus: TESTING\n---\n",
     )
+    assert validate(tmp_path) == []
+
+
+def git_init(root: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+
+
+def test_files_git_ignores_are_not_validated(tmp_path: Path) -> None:
+    """A folder `.gitignore` names (e.g. `.uv-cache/`, where a package's own Markdown lands) is
+    not this repository's content, whatever its name."""
+    git_init(tmp_path)
+    make_repo(tmp_path)
+    write(tmp_path, ".gitignore", ".uv-cache/\nscratch/\n")
+    write(tmp_path, ".uv-cache/pkg/NOTES.md", "no frontmatter\n")
+    write(tmp_path, "scratch/draft.md", "no frontmatter\n")
+    assert validate(tmp_path) == []
+
+
+def test_untracked_files_git_does_not_ignore_are_validated(tmp_path: Path) -> None:
+    git_init(tmp_path)
+    make_repo(tmp_path)
+    write(tmp_path, "notes.md", "no frontmatter\n")
+    assert validate(tmp_path) == [
+        "notes.md: missing frontmatter (required except in README.md files)"
+    ]
+
+
+def test_tracked_files_deleted_from_the_work_tree_are_not_validated(
+    tmp_path: Path,
+) -> None:
+    git_init(tmp_path)
+    make_repo(tmp_path)
+    write(tmp_path, "gone.md", "no frontmatter\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "gone.md"], check=True)
+    (tmp_path / "gone.md").unlink()
     assert validate(tmp_path) == []

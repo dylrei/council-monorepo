@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -167,11 +168,31 @@ def check_task(rel: Path, data: dict) -> list[str]:
     return []
 
 
+def markdown_files(root: Path) -> list[Path]:
+    """Return the Markdown files under root, leaving out those git ignores.
+
+    Under git, these are the tracked and untracked files `.gitignore` does not exclude (e.g. not
+    `.uv-cache/`). A root outside any git work tree is searched in full.
+    """
+    listed = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others"]
+        + ["--exclude-standard", "--", "*.md"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        return sorted(root.rglob("*.md"))
+    paths = {root / name for name in listed.stdout.split("\0") if name}
+    # A file still in the index but deleted from the work tree has nothing to check.
+    return sorted(path for path in paths if path.is_file())
+
+
 def validate(root: Path) -> list[str]:
     """Return a list of problems found under root."""
     errors = []
     agents = agent_names(root)
-    for path in sorted(root.rglob("*.md")):
+    for path in markdown_files(root):
         rel = path.relative_to(root)
         if SKIP_DIRS.intersection(rel.parts[:-1]) or path.name == "README.md":
             continue

@@ -72,7 +72,7 @@ The Plans' "Dependencies" say who changes the rest:
 - T8: complete (commit 29767fe; no live check).
 - T9: commit 8ef6699. Not complete: waits on LC6 and Jefferson's skills (R44).
 - T11: complete (commits 29767fe, f4055ed; no live check).
-- T12: commits 29767fe, b820661. Not complete: waits on LC7 and Jefferson's UAT skills (R59).
+- T12: commits 29767fe, b820661; LC7 passed, run by @dylrei on 2026-12-22. Not complete: waits on Jefferson's UAT skills (R59).
 - T15: complete (commits 29767fe, 792c409, dfe2b59, which matches AUTO to it, and 02df37a; no live check). Hamilton reviewed Jefferson's commits against R65 and D4 on 2026-12-21: they satisfy both. 02df37a has step 5 of `completing-a-release` clear a failed export's leftover Task files before every export, with the Operator's grant in `council/ROLES.md`. R65's test now looks for "devcontainer" anywhere in step 5, and still fails without it or without `--final`.
 - T16: commits 29767fe, 81c192d, a64602c. Hamilton reviewed a64602c, Jefferson's, against R70 and D15 on 2026-12-21: it satisfies both. Not complete: waits on LC9 (Q1).
 - T13, T14, T17-T20: not started. Jefferson writes T13 and T17-T20, and T14 needs T12 and T13.

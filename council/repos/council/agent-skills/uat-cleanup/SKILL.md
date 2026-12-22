@@ -45,6 +45,12 @@ its memory of the session, or a list it kept during setup):
    of the UAT's branches remain.
 4. Tell the Validation Author and the Operator which branches were deleted, whether the staging
    devcontainer was removed, and any `.git/config` entry left over.
+5. Read the Validation document's Environment for whether devcontainer 0's Dispatch was on before
+   the UAT (`uat-setup` step 1). If it was on, Enoch MUST remind the Operator to turn it on again
+   with `make dispatch-on`, run from the host. Turning it on is the Operator's act, not a step of
+   cleanup, so cleanup still needs no Operator action. If it was off, or the Validation document
+   does not say, Enoch MUST NOT run or suggest `make dispatch-on`; where it does not say, Enoch
+   tells the Operator so.
 
 ## A `.git/config` Lock Error
 `git branch -D` deletes the branch and then removes its entry from `.git/config`, which an agent

@@ -26,7 +26,7 @@ from council_monorepo.tests.auto.task_repo import (
     finish,
     wait_until,
 )
-from council_monorepo.tests.auto.texts import assert_mentions, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_mentions, skill
 
 TWO = {"COUNCIL_DISPATCH_MAX_SESSIONS": "2"}
 
@@ -210,7 +210,6 @@ def test_r58_logs_are_deleted_after_14_days(repo):
     assert Path(recent_log).exists()
 
 
-@unbuilt("T12")
 def test_r59_the_uat_skills_turn_the_real_dispatch_off_and_on_again():
     assert_mentions(skill("uat-setup"), "make dispatch-off", "whether it was on")
     assert_mentions(skill("uat-cleanup"), "make dispatch-on", "if it was on")

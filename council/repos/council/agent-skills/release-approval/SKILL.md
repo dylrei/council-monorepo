@@ -22,34 +22,40 @@ All of these MUST hold. If any does not, Enoch MUST stop and tell the Operator.
    Identifier (`council-identity`). The comment names the completion commit by its full hash, and
    says that approving the PR authorizes tagging that commit `<release-tag>` and merging the
    Release Branch into its parent, which it names. In the UAT form, it says instead that no tag is
-   made. If this commit already has such a comment, Enoch does not add another.
+   made. Enoch posts it with `scripts/agent-gh`, since only a comment by the Council GitHub App
+   counts, and MUST NOT edit it afterwards, since an edited comment counts from its last edit. If
+   this commit already has such a comment, Enoch does not add another.
 2. **Wait for the review.** Enoch tells the Operator that the PR is ready, and the Operator tells
    Enoch once it is reviewed. Enoch MUST NOT watch the PR in its session (`commit-and-push`,
    "Watching for Approval").
-3. **Read the review.** Enoch reads the PR's head (`scripts/agent-gh pr view <number> --json
-   state,headRefOid`) and its reviews (`scripts/agent-gh api --paginate
-   repos/<owner>/<repo>/pulls/<number>/reviews`), and takes each approver's latest review.
-   - An approval: go to step 4.
-   - A refusal or a request for changes: the outcome is "refused" or "changes requested". Enoch
-     judges what the review means, and asks the Operator when it is unclear which of the two it is.
-   - Anything else (e.g. only a comment, or a dismissed review) is not an approval. Enoch tells the
-     Operator and returns to step 2.
-4. **Check the approval.** All of these MUST hold:
-   - CI passed on the PR's head commit (`scripts/agent-gh pr checks <number>`). If it is still
-     running, Enoch waits for it.
-   - The PR's head commit is the completion commit.
-   - The approver's latest review is the approval, its `commit_id` is that head commit, and it was
-     submitted after the comment from step 1. Enoch MUST read each review's `commit_id`, and MUST
-     NOT rely on `reviewDecision` alone, because GitHub can keep an approval after a later push.
-   - The reviewer is an approver ("Approvers" below).
+3. **Check the approval.** Enoch runs `scripts/check-approval completion <number>`, which changes
+   nothing on GitHub. Enoch MUST NOT work out the answer from the PR's reviews itself. The exit
+   status says what comes next:
+   - **0**: every condition holds, and it prints the approved commit. If that is the completion
+     commit, the outcome is "approved", for that commit only. If it is not, Enoch tells the Operator
+     and stops.
+   - **3**: the approver's latest review requests changes. Enoch reads what the approver wrote on
+     the PR, and the outcome is "refused" or "changes requested". When it is unclear which of the two
+     it is, Enoch asks the Operator.
+   - **1**: not approved. It names each condition that failed, or says why the approval cannot be
+     checked. If CI is named and is still running (`scripts/agent-gh pr view <number> --json
+     statusCheckRollup`), Enoch waits for it to finish and runs the command again. Otherwise, Enoch
+     tells the Operator each condition named and returns to step 2, or stops if CI failed or the
+     approval cannot be checked.
+   - **Anything else** is an error in running the command. Enoch tells the Operator and stops.
 
-   If all hold, the outcome is "approved", for that commit only. If any does not, Enoch tells the
-   Operator which one and stops: nothing is tagged on origin or merged.
+   Until the outcome is "approved", nothing is tagged or merged.
 
-## Approvers
-Only an Operator listed as an approver counts (today, `approvers` in `council/slack.yaml`), matched
-by GitHub login: the Operator Handle without its `@`. An approval by anyone else, or by an App,
-does not count.
+## What Counts as an Approval
+`scripts/check-approval completion` succeeds only when all of these hold:
+ - The approver's latest review, not counting reviews that only comment, approves the PR's current
+   head.
+ - The approver is an Operator listed as one (today, `approvers` in `council/slack.yaml`), matched by
+   GitHub login: the Operator Handle without its `@`. An approval by anyone else, or by an App, does
+   not count.
+ - CI passed on the head.
+ - The approval came after the comment from step 1. An approval given before it does not count, and
+   the Operator has to approve again.
 
 ## Rules
  - Enoch MUST NOT push the tag or merge the Release Branch unless the outcome is "approved".
@@ -69,5 +75,9 @@ does not count.
   the exact head commit, in place of the Slack request, the typed Confirmation, and `record`. It
   stays a separate skill, which `completing-a-release` step 8 follows. (AUTO P74, @dylrei ::
   Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18 19:29)
+- Built AUTO 0.4.0 `T16` (R70), at the Operator's request in session. `scripts/check-approval
+  completion` replaces the instructions for reading reviews and checking CI, and step 3 says what
+  each exit status leads to. "What Counts as an Approval" replaces "Approvers". (AUTO 0.4.0 T16,
+  @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-21 19:45)
 
 ## Future

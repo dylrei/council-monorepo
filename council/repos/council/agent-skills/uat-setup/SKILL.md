@@ -1,7 +1,7 @@
 ---
 name: uat-setup
 status: REVIEW
-description: Use when a Validation Author asks Enoch to set up a UAT, to create the stand-in for main and the trivial Release and Project with their reserved tags and code, before the UAT Script's first step.
+description: Use when a Validation Author asks Enoch to set up a UAT, to have the Operator turn devcontainer 0's Dispatch off and create the stand-in for main and the trivial Release and Project with their reserved tags and code, before the UAT Script's first step.
 ---
 
 # UAT Setup Skill
@@ -35,23 +35,34 @@ leaves no entry in `.git/config` to remove:
  - pushing: `git push origin <branch>`, without `-u` or `--set-upstream`
 
 ## Steps
-1. `git fetch origin`
-2. Create the stand-in for `main`, `agent/uat/<version>/main`, at the commit under test, and push
+1. Turn off devcontainer 0's Dispatch, so that it starts no session on a real Task during the UAT
+   (AUTO D13, Release 0.4.0). Enoch cannot reach devcontainer 0 from the staging devcontainer, so
+   it asks the Operator to:
+   - say whether devcontainer 0's Dispatch is on: `council-task dispatch status`, run in
+     devcontainer 0 (e.g. `make exec`), says "Dispatch is on" or "Dispatch is off"
+   - turn it off from the host with `make dispatch-off`, which lets a running session finish
+
+   Enoch MUST NOT go on to step 2 until the Operator confirms that Dispatch is off. It tells the
+   Validation Author whether it was on, and the Validation Author records whether it was on in the
+   Validation document's Environment, where `uat-cleanup` reads it (Enoch keeps no state of its
+   own).
+2. `git fetch origin`
+3. Create the stand-in for `main`, `agent/uat/<version>/main`, at the commit under test, and push
    it (`git push origin <commit>:refs/heads/agent/uat/<version>/main`). It gets no commits of its
    own: everything that would merge to `main` during the UAT merges into it instead.
-3. Write the trivial Project file in `council/projects/`, with `code: UATX`, and the trivial
+4. Write the trivial Project file in `council/projects/`, with `code: UATX`, and the trivial
    Release documents in `council/releases/` (e.g. `release-999_0_0.md`, `release-998_1_0.md`), as
    the Test Plan describes. Each trivial Release document's "Validation" section MUST name a
    one-step UAT script in which the Operator confirms the trivial feature is present.
-4. Start the trivial major release, 999.0.0, as `METHODOLOGY.md` "Release" describes, in the UAT
+5. Start the trivial major release, 999.0.0, as `METHODOLOGY.md` "Release" describes, in the UAT
    form: every branch is `agent/uat/<release-tag>/<name>` (e.g. `agent/uat/999.0.0/rc`), and
    `agent/uat/<version>/main` stands in for `main` as the base of the Release Branch and the target
-   of its PR. The documents from step 3 are committed on the Release Branch, as a Release's plan
+   of its PR. The documents from step 4 are committed on the Release Branch, as a Release's plan
    and working copy are. Enoch MUST NOT start 998.1.0 yet ("Reaching 998.1.0").
-5. Every PR the UAT opens MUST have a title starting with `UAT:`.
-6. Enoch MUST NOT create or push any tag during the UAT; where a skill or `make` target would tag,
+6. Every PR the UAT opens MUST have a title starting with `UAT:`.
+7. Enoch MUST NOT create or push any tag during the UAT; where a skill or `make` target would tag,
    it logs the `git tag` command instead (`council/ROLES.md` "UAT Branches").
-7. Tell the Validation Author and the Operator which branches and PRs were created, that 999.0.0's
+8. Tell the Validation Author and the Operator which branches and PRs were created, that 999.0.0's
    step runs come next, and that every clone used in the UAT follows "No Upstream Tracking". The
    UAT's Script then starts.
 
@@ -61,7 +72,7 @@ Choices, and Plans MUST be run before 998.1.0 starts. They are ordinary step run
 own Author and with each step's PR approved, on UAT-form branches (`agent/uat/999.0.0/intent`,
 `design_choices`, `plans`), with minimal documents.
 
-Once 999.0.0's Plans are Accepted, Enoch starts 998.1.0 the same way as step 4, with
+Once 999.0.0's Plans are Accepted, Enoch starts 998.1.0 the same way as step 5, with
 `agent/uat/999.0.0/plans` as the base of `agent/uat/998.1.0/rc` and the target of its PR.
 
 ## Open Questions

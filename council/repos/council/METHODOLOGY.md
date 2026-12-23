@@ -163,7 +163,7 @@ Primarily owned by Council Operators, and refined with the Council Agent that ho
 
 ### Tasks
 
-Tasks assign work to a Council Agent and record its progress. Open Tasks are kept in a database, not in git, and are reached only through the `council-task` command. Completed Tasks are committed to the repository as records, once each, in `000_tasks/<author-name>/`. Tasks follow the rules in "Agent Tasking" in `council/projects/council-automation.md`. Release 0.4.0 builds the database and `council-task`; until then, there are no Tasks.
+Tasks assign work to a Council Agent and record its progress. Open Tasks are kept in a database, not in git, and are reached only through the `council-task` command. Completed Tasks are committed to the repository as records, once each, in `000_tasks/<author-name>/`. Tasks follow the rules in "Agent Tasking" in `council/projects/council-automation.md`, and Council Agents work with them as the `agent-tasking` skill says.
 
 ### Release
 

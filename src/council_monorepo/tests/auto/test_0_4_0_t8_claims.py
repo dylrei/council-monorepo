@@ -8,7 +8,6 @@ import signal
 import pytest
 
 from council_monorepo.tests.auto.task_repo import TaskRepo, ask, finish, wait_until
-from council_monorepo.tests.auto.texts import unbuilt
 
 
 @pytest.fixture
@@ -29,7 +28,6 @@ def start_session(repo: TaskRepo, name: str, then: str):
     return process
 
 
-@unbuilt("T8")
 def test_r38_a_claimed_task_refuses_a_second_session(repo):
     name = repo.create("hamilton")
     process = start_session(repo, name, ask(name))
@@ -50,7 +48,6 @@ def test_r38_a_claimed_task_refuses_a_second_session(repo):
     assert task["claimed"] is False and task["held"] is None
 
 
-@unbuilt("T8")
 def test_r39_a_claim_left_by_a_crash_is_cleared_and_its_task_held(repo):
     name = repo.create("hamilton")
     process = start_session(repo, name, "true")
@@ -61,7 +58,6 @@ def test_r39_a_claim_left_by_a_crash_is_cleared_and_its_task_held(repo):
     assert task["held"]
 
 
-@unbuilt("T8")
 @pytest.mark.parametrize(
     "script", ["true", "council-task status {name} REVIEW", "{ask} && exit 3"]
 )
@@ -72,7 +68,6 @@ def test_r40_a_session_that_moves_nothing_forward_holds_its_task(repo, script):
     assert repo.show(name)["held"]
 
 
-@unbuilt("T8")
 @pytest.mark.parametrize("script", [ask, finish])
 def test_r40_a_session_that_moves_its_task_forward_does_not_hold_it(repo, script):
     name = repo.create("hamilton", agent="enoch")
@@ -81,7 +76,6 @@ def test_r40_a_session_that_moves_its_task_forward_does_not_hold_it(repo, script
     assert repo.show(name)["held"] is None
 
 
-@unbuilt("T8")
 def test_r40_the_owners_session_is_judged_by_what_the_owner_left(repo):
     name = repo.create("hamilton", agent="enoch")
     repo.ok("ask", name, "Which?", agent="hamilton")

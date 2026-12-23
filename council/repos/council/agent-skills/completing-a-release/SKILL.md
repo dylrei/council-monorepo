@@ -47,6 +47,12 @@ NOT try to get around the block or ask to run the command outside its sandbox (`
 "Sandboxing and 'Technical Obstacles'"). Commands that only read the worktree, writing files in it,
 and pushing from it stay Enoch's.
 
+The current checkout has a block of its own in a host session: a git command there that would 
+write a file the session's settings deny (e.g. the `Makefile` or `scripts/council-task`) fails, 
+such as `git switch` or `git merge` in step 11 when that file differs between the branches. Enoch 
+MUST stop and give the Operator that git command in the same way (`commit-and-push`, "A Denied 
+File in a Host Session").
+
 ## Procedure
 1. **Create the worktree.** Enoch creates a worktree of the Release Branch at the git-ignored path
    `.worktrees/` (`git worktree add .worktrees/<release-tag> agent/<release-tag>/rc`), and checks
@@ -72,18 +78,29 @@ and pushing from it stay Enoch's.
    Approval" section of the Release working copy that the approval is given on the `rc` PR, naming
    its number, and commits that file. The GitHub review is the record of the approval, so nothing
    is added to that section afterwards.
-5. **Export the remaining Tasks.** This step applies only once Release 0.4.0 has built
-   `council-task`; until then, Enoch skips it. Enoch runs `council-task export` and commits the
-   exported Tasks of the Release in the worktree. If any Task of the Release is still open, Enoch
-   stops and tells the Operator. No Task is made for the completion itself.
+5. **Export the remaining Tasks.** This step runs in a devcontainer session. Before every
+   export, Enoch lists the uncommitted files in the worktree's `council/artifacts/000_tasks/`
+   (`git -C <path> status --short --untracked-files=all council/artifacts/000_tasks`), because a
+   failed export can leave files behind, possibly incomplete, and the next export skips any file
+   that exists. If all of them are new Task files of this Release, Enoch removes them, and the
+   export writes them again from the database. If anything else is there, Enoch stops and tells the
+   Operator. Then, inside the worktree (the command writes to the checkout it is run in), Enoch runs
+   `council-task export --release <release-tag> --final`, and commits the files it wrote, if any.
+   If it fails, a Task of the Release is still open or the export did not work: Enoch commits
+   nothing, tells the Operator what it said, and stops.
+
+   The check runs before every export, not only a rerun, because Enoch keeps no state between
+   sessions and may not know that an earlier export failed.
+
+   No Task is made for the completion itself. A host session cannot export. There, Enoch pushes the
+   Release Branch, asks the Operator to start it in a devcontainer, and stops; the new session
+   continues from here.
 6. **Run the completion.** From the current checkout,
    `make complete-release TAG=<release-tag> WORKTREE=<path>`, where `<path>` is the worktree. It
    archives the step documents to `council/releases/released/<release-tag>/`, sets the Release
    working copy to `RELEASED` and the step documents to `COMPLETED`, writes the working copy back
    to the plan in `council/releases/`, and makes one commit on the worktree's Release Branch,
-   leaving the current checkout unchanged. Until Release 0.4.0 changes it to make only the commit,
-   it also makes the tag `<release-tag>`, which MUST stay local until step 9. Enoch checks the
-   result:
+   leaving the current checkout unchanged. It makes no tag. Enoch checks the result:
    - Exit status 1: a check failed and nothing was changed. Enoch reports the failed checks to
      the Operator and stops.
    - Exit status 2: the completion failed after its checks passed, and it tried to restore what
@@ -92,17 +109,20 @@ and pushing from it stay Enoch's.
 7. **Check and push the completion commit.** Enoch runs `make -C <path> check` and
    `make -C <path> test` on the completion commit. If either fails, Enoch pushes nothing, tells the
    Operator, and stops. If both pass, it runs `git push origin agent/<release-tag>/rc`. It MUST NOT
-   push the tag here (e.g. with `--tags` or `--follow-tags`). The completion runs before the
-   approval because `main`'s ruleset dismisses approvals when commits are pushed.
+   push the tag or create it here. The completion runs before the approval because `main`'s ruleset
+   dismisses approvals when commits are pushed.
 8. **Obtain approval on the `rc` PR.** Enoch follows the `release-approval` skill, which comments
-   on the PR saying what approval authorizes, and, once the Operator has reviewed it, checks CI and
-   that the approval was given on the exact head commit. Only its outcome "approved" leads to step
-   9. A refusal or a request for changes goes to "Refusal or Requested Changes" below.
-9. **Push the tag.** Enoch checks that the local tag points to the approved commit
-   (`git rev-parse "<release-tag>^{commit}"`); if it does not, Enoch stops and tells the Operator.
-   Once `make complete-release` no longer makes the tag, Enoch creates it here, at the approved
-   commit (`git tag -a <release-tag> -m "Release <release-tag>" <approved-commit>`). Then
-   `git push origin <release-tag>`, as "Enoch Roles" in `council/ROLES.md` allows.
+   on the PR saying what approval authorizes, and, once the Operator has reviewed it, checks with
+   `scripts/check-approval` that the approval was given on the exact head commit and that CI passed.
+   Only its outcome "approved" leads to step 9, and the commit it names is `<approved-commit>`
+   below. A refusal or a request for changes goes to
+   "Refusal or Requested Changes" below.
+9. **Create and push the tag.** Enoch creates the tag at the approved commit
+   (`git tag -a <release-tag> -m "Release <release-tag>" <approved-commit>`), checks that it points
+   there (`git rev-parse "<release-tag>^{commit}"`), and pushes it
+   (`git push origin <release-tag>`), as "Enoch Roles" in `council/ROLES.md` allows. If the tag
+   already exists at the approved commit (e.g. an earlier session stopped before pushing it), Enoch
+   only pushes it. If it exists at any other commit, Enoch stops and tells the Operator.
 10. **Merge the Release Branch into its parent**, with a merge commit, and only at the approved
     commit: `scripts/agent-gh pr merge <number> --merge --match-head-commit <approved-commit>`. If
     the session cannot merge (e.g. its settings deny merging), Enoch says so and asks the Operator
@@ -136,12 +156,6 @@ After a refusal, Enoch then tells the Operator and stops. When changes are reque
    each with a new PR if its PR was closed, and the approval of Validation starts this procedure
    again.
 
-While `make complete-release` still makes the tag, the completion cannot run again until the
-unpushed local tag is gone. Enoch MUST NOT move or delete a tag, so it asks the Operator to delete
-it (`git tag -d <release-tag>`), after checking that the tag is not on origin
-(`git ls-remote --tags origin <release-tag>`). If it is on origin, Enoch stops and tells the
-Operator.
-
 ## UAT Form
 A Release Branch is in the UAT form when it is named `agent/uat/<release-tag>/rc`, as every branch
 of a UAT is named `agent/uat/<release-tag>/<name>` (AUTO "UAT Isolation"). The same procedure
@@ -149,8 +163,9 @@ applies in the UAT form, including the approval on the `rc` PR, except that:
  - where the Release Branch's parent would be `main` (steps 4, 10, and 11), it is
    `agent/uat/<version>/main`, where `<version>` is the tag of the Release whose UAT it is; a
    minor Release's parent is its major release's UAT-form `plans` branch, as usual
- - no tag is made or pushed: the completion logs the `git tag` command it would have run instead
-   of tagging (step 6), the comment in step 8 says that no tag is made, and step 9 is skipped
+ - no tag is made or pushed: the comment in step 8 says so, and in step 9 Enoch logs the `git tag`
+   command, with the approved commit, instead of running it, and tells the Operator. The completion
+   also logs a `git tag` command (step 6)
 
 ## Open Questions
 
@@ -176,5 +191,15 @@ applies in the UAT form, including the approval on the `rc` PR, except that:
 - Adopted AUTO P77. Step 5 exports and commits the Release's remaining Tasks, only once Release
   0.4.0 has built `council-task`. (AUTO P77, @dylrei :: Jefferson 0.1.0 / Claude Opus 5.5 2026-12-18
   19:29)
+- Built AUTO 0.4.0 `T15` (R65), at the Operator's request in session. The completion no longer makes
+  a tag, so Enoch creates and pushes it in step 9, after the `rc` PR is approved on the completion
+  commit, and logs the command in the UAT form. Step 5 exports with `--final`, in a devcontainer, and
+  stops when that fails. The text for the old behavior is gone. (AUTO 0.4.0 T15, @dylrei :: Jefferson
+  0.1.0 / Claude Opus 5.5 2026-12-21 19:45)
+- Updated at the Operator's request in session, as a Process Fix. Before every export, step 5 now has
+  Enoch check the worktree for uncommitted Task files, remove those a failed export of this Release
+  left behind, and stop if anything else is there, because the next export skips any file that
+  exists. Proposed by Hamilton; reviewed and amended by Enoch. (@dylrei :: Jefferson 0.1.0 / Claude
+  Opus 5.5 2026-12-21 20:22)
 
 ## Future

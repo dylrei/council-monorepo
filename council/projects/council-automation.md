@@ -474,9 +474,8 @@ needed:
    approval by anyone else, or by an App, does not
  - Then create the tag at that commit, push it, and merge the Release Branch into its parent, with 
    a merge commit: `main`, or, for a minor Release, its major release's `plans` branch (PARK P8)
- - Today `make complete-release` makes the commit and the tag together. Release 0.4.0 changes it to 
-   make only the commit. Until then, the tag it makes stays local, and once the PR is approved, 
-   Enoch checks that it points to the approved commit and pushes it
+ - From Release 0.4.0, `make complete-release` makes only the commit, on any branch, so no tag exists 
+   until Enoch creates it after the approval
  - On a refusal or a request for changes, nothing is tagged on `origin` or merged. Enoch reverts the 
    completion commit with a new commit, which puts the Release back to `TESTING` and its step 
    documents back to `WIP` in their step folders. After a refusal, Enoch then stops. When changes 
@@ -488,8 +487,6 @@ needed:
      every step after it from `WIP` to `REVIEW`. Those steps run the "High-Level Sequence" again, 
      each with a new PR if its PR was closed, and the approval of Validation starts the completion 
      again
-   - While `make complete-release` still tags, the Operator deletes the unpushed local tag before 
-     the completion is run again, since agents MUST NOT move or delete a tag
  - The Release says `RELEASED` on its Release Branch before the PR is approved, as a step's 
    documents say `WIP`; the approval is what makes it count
  - In the UAT form, the same applies, except that no tag is made or pushed
@@ -501,12 +498,12 @@ needed:
    `main`'s favor, and push each branch
  - `make complete-release` can take the path of a worktree of the Release Branch it completes (e.g. 
    `make complete-release TAG=0.1.0 WORKTREE=<path>`): it runs its checks and actions there and 
-   leaves the commit and tag on that Release Branch, and only the tool's code comes from the 
-   current checkout. The worktree is the completion's repository root for every check and action, 
-   and a further check requires it to be a worktree of the same repository, so the tag lands in 
-   the shared refs. Without the option, it works on the current checkout. This lets a newer 
-   Release's tooling complete an older Release Branch (e.g. 0.2.0's tooling completing 0.1.0) 
-   without merging the newer Release's code into the older one's tag
+   leaves the commit on that Release Branch, and only the tool's code comes from the current 
+   checkout. The worktree is the completion's repository root for every check and action, and a 
+   further check requires it to be a worktree of the same repository, so the commit lands in the 
+   shared refs. Without the option, it works on the current checkout. This lets a newer Release's 
+   tooling complete an older Release Branch (e.g. 0.2.0's tooling completing 0.1.0) without merging 
+   the newer Release's code into the older one's tag
  - The worktree sits at a git-ignored path (`.worktrees/`). Enoch creates and removes it, and runs 
    the git commands and the completion in it, where its session allows that (e.g. in a 
    devcontainer). Where it does not (a host session, whose sandbox keeps `.git/worktrees` 
@@ -665,8 +662,8 @@ A UAT run in this repo is designed to be thrown away:
    `.git/config`, `uat-cleanup` checks whether the branch is gone and reports any leftover entry 
    to the Operator, not a failed deletion
  - The UAT never tags the repo. Its records note each point where a release would be tagged and 
-   log the `git tag` command that would have run, without running it. `make complete-release` 
-   (which tags today) and the `make-release` skill need a way to do this
+   log the `git tag` command that would have run, without running it. In the UAT 
+   form, `make complete-release` (which tags on no branch) and the `make-release` skill log it
  - Once UAT Isolation is built, every later Release runs its Validation under it. It uses a 
    trivial release only when its features need one to test, and otherwise tests them directly. 
    When it does, the Validation Author prepares the trivial Project as part of the Test Plan, and 
@@ -1131,6 +1128,10 @@ A UAT run in this repo is designed to be thrown away:
   "Devcontainer", "Agent Tasking", "Enoch", "Listener and Dispatch", "Build Workflow", "Completing a
   Release", "Workflow Streamlining", and "UAT Isolation" now match them (0.4.0 AUTO D1, D3, D6-D18,
   and D20-D23). (P84, @dylrei :: Rosalind 0.1.0 / Claude Opus 5.5 2026-12-18 23:28)
+- Updated at the Operator's request in session, to match 0.4.0 AUTO `T15`. "Completing a Release" and
+  "UAT Isolation" now say that `make complete-release` makes only the completion commit and no tag,
+  and the text for the unpushed local tag is gone. (@dylrei :: Jefferson 0.1.0 / Claude Opus 5.5
+  2026-12-21 19:55)
 
 ## Future
 - Use cases for running more than one devcontainer (e.g. Validation testing), and what each needs

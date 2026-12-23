@@ -1,0 +1,42 @@
+#!/bin/sh
+# council-task (AUTO 0.4.0 R41). In a devcontainer, runs the installed command. On the host, runs it
+# in running devcontainer INDEX (default 0). Host sessions may run this script, and no other new
+# command, outside Claude Code's sandbox, and may not change it (R42, R43).
+set -eu
+
+if [ -n "${COUNCIL_TASKS_DIR:-}" ]; then
+  exec council-task "$@"
+fi
+
+fail() {
+  echo "scripts/council-task: $1" >&2
+  exit 1
+}
+
+# These use files, which the devcontainer does not share with the host.
+case "${1:-}" in
+  export) fail "export writes files to a clone: run it in a devcontainer session" ;;
+  create)
+    for argument in "$@"; do
+      case "$argument" in
+        --body-file | --body-file=*) fail "give the body on standard input, not with --body-file" ;;
+      esac
+    done
+    ;;
+esac
+
+index="${INDEX:-0}"
+case "$index" in
+  *[!0-9]*) fail "INDEX must be a number, not '$index'" ;;
+esac
+command -v docker >/dev/null 2>&1 || fail "docker was not found"
+cd "$(dirname "$0")/.."
+compose() {
+  COUNCIL_INDEX="$index" docker compose -f .devcontainer/compose.local.yaml -p "council-$index" "$@"
+}
+running="$(compose ps --status running --quiet devcontainer </dev/null)" \
+  || fail "docker compose ps failed, as shown above"
+[ -n "$running" ] || fail "devcontainer $index is not running; start it with: make start INDEX=$index"
+
+compose exec -T -u council -w /workspace/council-monorepo \
+  ${COUNCIL_AGENT:+-e "COUNCIL_AGENT=$COUNCIL_AGENT"} devcontainer council-task "$@"

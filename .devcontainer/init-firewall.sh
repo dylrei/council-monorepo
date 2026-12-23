@@ -2,7 +2,7 @@
 # The devcontainer's default-deny outbound firewall (AUTO R7). Run as root by the entrypoint.
 # Allows loopback, DNS to the container's resolvers, replies, and the hosts in the allowlist;
 # every other outbound connection is rejected. Each host is allowed at the addresses it resolves
-# to now. GitHub rotates the addresses behind its hosts, so two hosts also bring in GitHub's
+# to now, and refresh_hosts.py keeps them up to date from then on. GitHub rotates the addresses behind its hosts, so two hosts also bring in GitHub's
 # published ranges for them, and only while they are on the allowlist: `github.com` the "web" and
 # "git" ranges, and `api.github.com` the "api" ranges. Only the filter table is reset, so Docker's
 # own DNS rules (nat table) are kept.
@@ -57,6 +57,10 @@ for cidr in $github_ranges; do
   ipset add -exist "$SET" "$cidr"
 done
 
+# The addresses opened for hosts, which refresh_hosts.py closes once they are out of use.
+install -d -m 0755 /run/council
+: > /run/council/opened-addresses
+
 for host in "${hosts[@]}"; do
   addresses="$(dig +short +time=5 +tries=2 A "$host" | grep -E '^[0-9]+(\.[0-9]+){3}$' || true)"
   if [ -z "$addresses" ]; then
@@ -65,6 +69,7 @@ for host in "${hosts[@]}"; do
   fi
   for address in $addresses; do
     ipset add -exist "$SET" "$address"
+    echo "$address" >> /run/council/opened-addresses
   done
 done
 

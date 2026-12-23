@@ -20,7 +20,7 @@ from council_monorepo.tests.auto.devcontainer_repo import (
     runs_as_council,
     sets_variable,
 )
-from council_monorepo.tests.auto.texts import assert_mentions, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_mentions, skill
 
 SCRIPT = "scripts/council-task"
 REMOVE = "make remove INDEX=99"
@@ -70,7 +70,6 @@ class Calls:
         return [call for call in self.calls if call.tool == tool]
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize(("extra", "index"), [({}, "0"), ({"INDEX": "2"}, "2")])
 def test_r41_on_the_host_it_runs_in_the_devcontainer(tmp_path, extra, index):
     repo = MakeRepo(tmp_path)
@@ -94,7 +93,6 @@ def test_r41_on_the_host_it_runs_in_the_devcontainer(tmp_path, extra, index):
     assert call.stdin == "the body"
 
 
-@unbuilt("T9")
 def test_r41_it_does_not_start_a_stopped_devcontainer(tmp_path):
     repo = MakeRepo(tmp_path)
     repo.write_compose_local()
@@ -104,7 +102,6 @@ def test_r41_it_does_not_start_a_stopped_devcontainer(tmp_path):
     assert all("ps" in call["argv"] for call in calls)
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize(
     ("args", "instead"),
     [
@@ -123,7 +120,6 @@ def test_r41_on_the_host_it_refuses_what_needs_shared_files(tmp_path, args, inst
     assert all("exec" not in call["argv"] for call in calls)
 
 
-@unbuilt("T9")
 def test_r41_in_a_devcontainer_it_runs_the_installed_command(tmp_path):
     repo = MakeRepo(tmp_path)
     (repo.bin / "council-task").symlink_to(repo.bin / "claude")
@@ -136,7 +132,6 @@ def settings(agent: str) -> dict:
     return json.loads((ROOT / f".claude/{agent}-settings.json").read_text())
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize("agent", ["enoch", "jefferson"])
 def test_r42_only_that_script_gains_a_way_out_of_the_sandbox(agent):
     data = settings(agent)
@@ -147,7 +142,6 @@ def test_r42_only_that_script_gains_a_way_out_of_the_sandbox(agent):
     assert data["sandbox"].get("allowUnsandboxedCommands") is not True
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize("agent", ["enoch", "jefferson"])
 def test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written(agent):
     data = settings(agent)
@@ -164,7 +158,6 @@ def test_r43_the_files_that_run_outside_the_sandbox_cannot_be_written(agent):
     assert DENIED <= {relative(p) for p in data["sandbox"]["filesystem"]["denyWrite"]}
 
 
-@unbuilt("T9")
 @pytest.mark.parametrize(
     "name", ["commit-and-push", "completing-a-release", "uat-cleanup"]
 )

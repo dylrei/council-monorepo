@@ -75,9 +75,8 @@ where its work is done, in the form `agent/<release-tag>/<step>` (e.g.
 itself: a Task grants no other role or permission.
 
 ### Tasks
-Release 0.4.0 builds the Task database and the `council-task` command. Until then, neither exists 
-and there are no Tasks; the Task rules in this document apply from that Release on 
-(`council/projects/council-automation.md`, "Agent Tasking").
+Tasks follow "Agent Tasking" in `council/projects/council-automation.md`, and Council Agents work 
+with them as the `agent-tasking` skill says.
  - Open Tasks are kept in the database, not in git. Council Agents and Operators MUST create, read, 
    and change them only through `council-task`.
  - Completed Tasks are committed to the repository as records, once each. `council-task export` 

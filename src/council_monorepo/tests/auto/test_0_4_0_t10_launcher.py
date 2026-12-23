@@ -19,7 +19,6 @@ from council_monorepo.tests.auto.test_0_3_0_t7_launcher import (
     launch_at_terminal,
     run_module,
 )
-from council_monorepo.tests.auto.texts import unbuilt
 
 NOT_STARTED = 75
 WINDOW = {"used_percentage": 10, "resets_at": FUTURE}
@@ -49,7 +48,6 @@ def cache_with(tmp_path, content: str | None):
     return cache
 
 
-@unbuilt("T10")
 @pytest.mark.parametrize("state", UNUSABLE)
 def test_r45_with_no_terminal_an_unusable_cache_starts_nothing(tmp_path, state):
     marker = tmp_path / "started"
@@ -60,7 +58,6 @@ def test_r45_with_no_terminal_an_unusable_cache_starts_nothing(tmp_path, state):
     assert "interactive session" in result.stderr
 
 
-@unbuilt("T10")
 def test_r45_with_no_terminal_an_unset_cache_starts_nothing(tmp_path):
     marker = tmp_path / "started"
     result = run_module(None, "enoch", "--", *command(marker))
@@ -78,7 +75,6 @@ def test_r45_with_no_terminal_a_cache_under_5_hours_old_starts(tmp_path):
     assert marker.exists()
 
 
-@unbuilt("T10")
 def test_r46_above_95_it_says_when_that_can_change(tmp_path):
     marker = tmp_path / "started"
     soon = datetime.now(UTC).replace(microsecond=0) + timedelta(hours=2)
@@ -97,7 +93,6 @@ def test_r46_above_95_it_says_when_that_can_change(tmp_path):
     assert soon.strftime("%Y-%m-%dT%H:%M") not in result.stderr
 
 
-@unbuilt("T10")
 def test_r46_with_several_windows_above_95_it_gives_the_latest_reset(tmp_path):
     marker = tmp_path / "started"
     soon = datetime.now(UTC).replace(microsecond=0) + timedelta(hours=2)

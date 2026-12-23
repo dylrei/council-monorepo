@@ -12,7 +12,7 @@ from council_monorepo.tests.auto.completion import (
     release_repo,
     run_completion,
 )
-from council_monorepo.tests.auto.texts import assert_in_order, skill, unbuilt
+from council_monorepo.tests.auto.texts import assert_in_order, skill
 from council_monorepo.tests.method.release_repo import (
     PLAN,
     RC_BRANCH,
@@ -33,7 +33,6 @@ def assert_completed(repo, before: str) -> None:
     assert repo.git("tag", "--list") == ""
 
 
-@unbuilt("T15")
 def test_r63_one_commit_and_no_tag(tmp_path):
     repo = release_repo(tmp_path)
     before = repo.git("rev-parse", "HEAD")
@@ -43,7 +42,6 @@ def test_r63_one_commit_and_no_tag(tmp_path):
     assert "tagged" not in result.stdout.replace("not tagged", "")
 
 
-@unbuilt("T15")
 def test_r63_no_tag_from_a_worktree(tmp_path):
     checkout = release_repo(tmp_path)
     checkout.git("switch", "-q", "-c", "agent/1.0.0/rc")
@@ -56,7 +54,6 @@ def test_r63_no_tag_from_a_worktree(tmp_path):
     assert checkout.git("tag", "--list") == ""
 
 
-@unbuilt("T15")
 def test_r63_an_interruption_once_the_commit_is_made_keeps_it(tmp_path, monkeypatch):
     repo = release_repo(tmp_path)
     for role in ("AUTHOR", "COMMITTER"):
@@ -80,7 +77,6 @@ def test_r63_an_interruption_once_the_commit_is_made_keeps_it(tmp_path, monkeypa
     assert_completed(repo, before)
 
 
-@unbuilt("T15")
 def test_r65_the_tag_is_created_only_after_the_approval():
     text = skill("completing-a-release")
     procedure = text[text.index("## procedure") :]
@@ -95,7 +91,8 @@ def test_r65_the_tag_is_created_only_after_the_approval():
         "git push origin <release-tag>",
         "pr merge",
     )
-    export = procedure.index("council-task export")
-    assert "devcontainer" in procedure[max(0, export - 300) : export + 300]
+    step_5 = procedure[procedure.index("5. **export") : procedure.index("6. **run")]
+    assert "council-task export" in step_5
+    assert "devcontainer" in step_5
     for old in ("git tag -d", "local tag", "stay local", "until release 0.4.0"):
         assert old not in text, old

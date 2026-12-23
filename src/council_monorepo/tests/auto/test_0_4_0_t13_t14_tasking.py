@@ -20,7 +20,6 @@ COMMANDS = (
 )
 
 
-@unbuilt("T13")
 def test_r60_the_skill_covers_every_command_and_the_workflow():
     text = skill("agent-tasking")
     assert_mentions(text, *(f"council-task {command}" for command in COMMANDS))
@@ -38,7 +37,6 @@ def test_r60_every_agent_is_required_to_use_it():
     assert path in rules(SKILLS / "REQUIRED.md")
 
 
-@unbuilt("T13")
 def test_r61_the_rules_no_longer_say_that_tasks_do_not_exist():
     for path in (FRAMEWORK, METHODOLOGY):
         text = rules(path)

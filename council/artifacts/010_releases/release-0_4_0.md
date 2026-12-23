@@ -158,6 +158,11 @@ failed live check blocks its ticket, except as the Plans' "Risks" say for `T3`. 
 passed, 196 xfailed. The step produced no AUTO Proposals.
 
 ## Implementation
+Paused by the Operator on 2026-12-22, until the way roles and access are organized is improved; no
+further work on 0.4.0 is done until the Operator resumes it. At the pause, T1-T4, T7-T12, and T15
+are complete, with LC1-LC7 passed, and Dispatch is off in devcontainers 0 and 99. T13's
+`agent-tasking` skill and its rule changes are committed as they stood, with `make check` and `make
+test` passing, but not reviewed. T14 and T17-T20 are not started, and T16 waits on LC9.
 
 ## Verification
 
@@ -191,5 +196,8 @@ passed, 196 xfailed. The step produced no AUTO Proposals.
 - Decided by the Operator in session: Enoch writes the Intent and Design Choices summaries on 
   `agent/0.4.0/plans`, not on each approved step's branch as AUTO "Approving a Step" says, because the 
   Plans branch already existed and both PRs were approved. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-18 23:32)
+- Decided by the Operator in session: 0.4.0 is paused after committing and pushing its work as it
+  stands, until the way roles and access are organized is improved. "Implementation" says where it
+  stopped. (@dylrei :: Enoch 0.1.0 / Claude Opus 5.5 2026-12-22 17:00)
 
 ## Future
